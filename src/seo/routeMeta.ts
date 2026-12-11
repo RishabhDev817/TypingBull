@@ -19,19 +19,19 @@ export interface RouteMeta {
 export const ROUTE_META = {
   learn: {
     path: '/learn/',
-    title: 'Learn Touch Typing Free: Great Typing Railway | TypingBull',
+    title: 'Learn Typing Free: Touch Typing Lessons | TypingBull',
     description:
-      'Learn touch typing step by step with a free, game-style course: home row, upper row, shift, numbers and more. Earn stars and track your WPM as you go.',
-    h1: 'Learn touch typing, one station at a time',
+      'Learn typing free with step-by-step touch typing lessons for kids and adults: home row, top row, shift, numbers and more. Earn stars and track your WPM.',
+    h1: 'Learn typing free, one touch typing lesson at a time',
     intro:
       'The Great Typing Railway is a structured, free touch typing course. Start with the home row, then add upper and lower rows, shift, numbers and symbols, earning stars as your speed and accuracy grow.',
   },
   play: {
     path: '/play/',
-    title: 'Free Typing Games for Kids & Adults | TypingBull Arcade',
+    title: 'Typing Games for Kids Free: Online Arcade | TypingBull',
     description:
-      'Play free typing games online: Lilypad Leap for young typists and Neon Velocity for fast, high-speed flow. Build speed and accuracy while having fun.',
-    h1: 'Typing games that make practice fun',
+      'Free typing games for kids and adults: Lilypad Leap for young typists and Neon Velocity for fast typists. Build speed and accuracy while you play.',
+    h1: 'Free typing games for kids and adults',
     intro:
       'Pick an arcade mode and type to play. Lilypad Leap is gentle and great for beginners; Neon Velocity rewards fast, accurate typing with a highway-speed rush.',
   },
@@ -46,10 +46,10 @@ export const ROUTE_META = {
   },
   practice: {
     path: '/practice/',
-    title: 'Typing Speed Test & WPM Practice (Free) | TypingBull',
+    title: 'Typing Practice Paragraphs: Timed WPM Drills | TypingBull',
     description:
-      'Take a free typing test and practise with timed drills across 12 difficulty levels. See your WPM and accuracy instantly, including code and prose passages.',
-    h1: 'Typing speed practice and WPM test',
+      'Free typing practice paragraphs across 12 levels, from short stories to essays and code. Type timed passages and see your WPM and accuracy instantly.',
+    h1: 'Typing practice paragraphs with live WPM',
     intro:
       'Work through 12 difficulty tiers of timed passages, from fables to essays and code, and see words per minute and accuracy as you type.',
   },
