@@ -44,8 +44,12 @@ try {
   const { getLocalizedFaqData } = await vite.ssrLoadModule('/src/i18n/faqData.ts');
   const { CLASSROOM_LANDING_A } = await vite.ssrLoadModule('/src/i18n/classroomLandingAI18n.ts');
   const { TYPING_TEST_FAQ, AVERAGE_SPEED_FAQ } = await vite.ssrLoadModule('/src/seo/pageFaqs.ts');
+  const { HOME_SEO_CONTENT } = await vite.ssrLoadModule('/src/seo/homeContent.ts');
 
   const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
+  if (!template.includes('<div id="root"></div>')) {
+    throw new Error('dist/index.html was already pre-rendered. Run the full `npm run build`, not this script alone.');
+  }
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const url = (lang, path) => `${ORIGIN}${lang === 'en' ? '' : `/${lang}`}${path}`;
 
@@ -66,7 +70,7 @@ try {
     html.replace(/[ \t]*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\n?/g, (m) => (test(m) ? '' : m));
 
   /** Builds one static page from the shared template. */
-  function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, links, home, noindex, extraJsonLd = [] }) {
+  function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, sections = [], faq = [], faqHeading = 'FAQ', links, home, noindex, extraJsonLd = [] }) {
     const canonical = noindex ? null : url(lang, path);
     let html = template;
     html = html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
@@ -118,15 +122,22 @@ try {
       html = html.replace('</head>', `    ${jsonLd(obj)}\n  </head>`);
     }
 
-    // Crawlable fallback content inside #root (React replaces it on mount).
+    // Crawlable content inside #root: real, visible HTML (not <noscript>, which search engines
+    // give little weight). Users see it until React mounts; createRoot then replaces it.
     const linkHtml = links.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('');
+    const sectionHtml = sections.map((x) => `<h2>${esc(x.h2)}</h2><p>${esc(x.text)}</p>`).join('');
+    const faqHtml = faq.length
+      ? `<h2>${esc(faqHeading)}</h2>${faq.map((i) => `<h3>${esc(i.question)}</h3><p>${esc(i.answer)}</p>`).join('')}`
+      : '';
     const body = `<div id="root">
-      <noscript>
+      <main class="seo-shell">
         <h1>${esc(h1)}</h1>
         <p>${esc(intro)}</p>
         <nav aria-label="TypingBull"><ul>${linkHtml}</ul></nav>
-      </noscript>
+        ${sectionHtml}${faqHtml}
+      </main>
     </div>`;
+    html = html.replace('</head>', `    <style>.seo-shell{min-height:100vh;box-sizing:border-box;padding:48px max(20px,calc((100% - 760px) / 2));font-family:Nunito,system-ui,sans-serif;line-height:1.6;background:#0b0a13;color:#e5e7eb}.seo-shell h1{font-size:2rem;line-height:1.2}.seo-shell a{color:#c4b5fd}.seo-shell ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}[data-theme=light] .seo-shell{background:#f8fafc;color:#1f2937}[data-theme=light] .seo-shell a{color:#6d28d9}</style>\n  </head>`);
     html = html.replace('<div id="root"></div>', body);
     return html;
   }
@@ -137,24 +148,23 @@ try {
     writeFileSync(file, html);
   };
 
-  const navLinks = (lang) => [
-    [url(lang, '/learn/'), 'Learn touch typing'],
-    [url(lang, '/typing-test/'), 'Free typing test'],
-    [url(lang, '/average-typing-speed/'), 'Average typing speed'],
-    [url(lang, '/practice/'), 'Typing speed practice'],
-    [url(lang, '/play/'), 'Typing games'],
-    [url(lang, '/practice-ground/'), 'Multiplayer typing races'],
-    [url(lang, '/classroom/'), 'Classroom mode for teachers'],
-    [url(lang, '/guidelines/'), 'Touch typing guide'],
-  ];
+  const LINK_PATHS = {
+    learn: '/learn/', typingTest: '/typing-test/', averageTypingSpeed: '/average-typing-speed/', practice: '/practice/',
+    play: '/play/', practiceGround: '/practice-ground/', classroom: '/classroom/', guidelines: '/guidelines/',
+  };
+  const navLinks = (lang) =>
+    Object.entries(LINK_PATHS).map(([key, path]) => [url(lang, path), HOME_SEO_CONTENT[lang].links[key]]);
 
   // ---- Home page, one per language ----
   for (const lang of LOCALES) {
     const seo = SEO_DATA_BY_LANG[lang];
+    const content = HOME_SEO_CONTENT[lang];
     write(lang === 'en' ? 'index.html' : `${lang}/index.html`, render({
       lang, path: '/', title: seo.title, description: seo.description,
       ogTitle: seo.ogTitle, ogDescription: seo.ogDescription,
-      h1: seo.ogTitle, intro: seo.description, links: navLinks(lang), home: true,
+      h1: content.h1, intro: content.intro, sections: content.sections,
+      faq: getLocalizedFaqData(lang).slice(0, 6), faqHeading: content.faqHeading,
+      links: navLinks(lang), home: true,
     }));
   }
 
@@ -184,7 +194,7 @@ try {
   for (const p of pages) {
     write(`${p.path.slice(1)}index.html`, render({
       lang: 'en', path: p.path, title: p.title, description: p.description,
-      h1: p.h1, intro: p.intro, links: navLinks('en'),
+      h1: p.h1, intro: p.intro, links: navLinks('en'), faq: p.faq || [], faqHeading: 'Frequently asked questions',
       extraJsonLd: [crumbs(p.crumb, p.path), ...(p.faq ? [faqSchema(p.faq)] : [])],
     }));
   }

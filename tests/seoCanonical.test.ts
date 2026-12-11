@@ -46,3 +46,26 @@ test('landing page FAQs are complete and non-trivial', async () => {
     }
   }
 });
+
+test('localized home titles and descriptions fit snippets and lead with a target keyword', async () => {
+  const { SEO_DATA_BY_LANG } = await import('../src/seo/localizedMeta.ts');
+  for (const [lang, seo] of Object.entries(SEO_DATA_BY_LANG)) {
+    assert.ok(seo.title.length <= 60, `${lang} title is ${seo.title.length} chars`);
+    assert.ok(seo.description.length >= 70 && seo.description.length <= 160, `${lang} description is ${seo.description.length} chars`);
+    const targets = seo.keywords.split(',').map((k) => k.trim().toLowerCase());
+    const text = `${seo.title} ${seo.description}`.toLowerCase();
+    assert.ok(targets.some((k) => text.includes(k)), `${lang} title/description uses none of its target keywords`);
+  }
+});
+
+test('every locale has crawlable home content with all nav links', async () => {
+  const { HOME_SEO_CONTENT } = await import('../src/seo/homeContent.ts');
+  const { SEO_DATA_BY_LANG } = await import('../src/seo/localizedMeta.ts');
+  const keys = ['learn', 'typingTest', 'practice', 'play', 'practiceGround', 'classroom', 'guidelines', 'averageTypingSpeed'];
+  for (const lang of Object.keys(SEO_DATA_BY_LANG)) {
+    const c = HOME_SEO_CONTENT[lang];
+    assert.ok(c, `${lang} has no home content`);
+    assert.ok(c.h1 && c.intro.length > 80 && c.sections.length >= 3, `${lang} home content is thin`);
+    for (const k of keys) assert.ok(c.links[k], `${lang} is missing the ${k} link label`);
+  }
+});
