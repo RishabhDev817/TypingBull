@@ -1,280 +1,275 @@
-# 🐂 TypingBull
+<p align="center">
+  <img src="public/favicon.svg" alt="TypingBull logo" width="96" height="96" />
+</p>
+
+<h1 align="center">TypingBull</h1>
 
 <p align="center">
-  <img src="public/favicon.svg" alt="TypingBull Logo" width="96" height="96" />
+  <strong>Free, gamified touch-typing for kids, students and adults.</strong><br />
+  Structured lessons, a WPM typing test, arcade games, live multiplayer races, a classroom mode for teachers and an AI tutor, in 9 languages.
 </p>
 
 <p align="center">
-  <strong>Next-Gen Gamified Touch Typing Platform with Real-Time Multiplayer, 3D Virtual Hands, Classroom Lab & AI Tutor</strong>
+  <a href="https://typingbull.com"><strong>typingbull.com</strong></a> ·
+  <a href="https://typingbull.com/learn/">Learn</a> ·
+  <a href="https://typingbull.com/typing-test/">Typing Test</a> ·
+  <a href="https://typingbull.com/play/">Games</a> ·
+  <a href="https://typingbull.com/classroom/">Classroom</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black" alt="React 19" /></a>
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white" alt="TypeScript" /></a>
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/Vite-8.2-646CFF?logo=vite&logoColor=white" alt="Vite" /></a>
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/TailwindCSS-v4-38B2AC?logo=tailwind-css&logoColor=white" alt="Tailwind CSS v4" /></a>
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/Three.js-3D_Hands-black?logo=three.js&logoColor=white" alt="Three.js" /></a>
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/Cloudflare-Workers_%26_Durable_Objects-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare" /></a>
-  <a href="https://github.com/RishabhDev817/TypingBull"><img src="https://img.shields.io/badge/i18n-9_Languages-blue" alt="i18n Supported" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwind-css&logoColor=white" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Cloudflare-Pages_%26_Durable_Objects-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare" />
+  <img src="https://img.shields.io/badge/i18n-9_languages-blue" alt="9 languages" />
 </p>
 
 ---
 
-## 📖 Overview
+## Contents
 
-**TypingBull** is a high-performance, immersive touch-typing platform built from the ground up to make typing mastery captivating, pedagogically sound, and competitively exciting.
-
-Moving beyond dry, monotone typing drills, TypingBull integrates:
-- **Real-Time Multiplayer Speedway** powered by Cloudflare Durable Objects.
-- **TypingBull Classroom Lab** for schools and computer labs with live teacher monitoring.
-- **BullBot AI Tutor** driven by Google Gemini for keystroke diagnostics and targeted drill generation.
-- **Interactive 3D Virtual Hands & Keyboard** for authentic touch-typing ergonomics.
-- **Phaser & Three.js Gamified Arcade Modes** for typists of all ages.
-- **Universal 9-Language Localization (i18n)**, viral glassmorphic score cards, and rich feedback loops.
-
----
-
-## ✨ Key Features & What's New
-
-### 🏎️ Real-Time Multiplayer Speedway (Practice Ground)
-- **Live Head-to-Head Racing**: Compete in real-time against live human typists or intelligent AI challenger bots across custom lobbies or quick-match queues.
-- **Edge-Powered WebSockets**: Ultra-low latency state synchronization utilizing Cloudflare Workers & Durable Objects (with a standalone Node.js fallback server).
-- **Anti-Cheat & Result Validation**: Paste and bulk-insert blocking in every typing box, plus server-side pacing checks (a human speed limit from the first update) and completion validation to keep races fair.
-- **Race Telemetry & Podiums**: Live raceway progress bars, real-time WPM feeds, dynamic car placement, and post-race winner podiums.
-- **Instant Invite Links**: Shareable room links (`?room=ROOM_CODE`) supporting spectator and racer modes.
-
-### 🏫 TypingBull Classroom Mode (For Schools & Labs)
-- **Zero-Account Setup**: Privacy-first design requiring no student accounts, emails, or passwords; analytics never load on classroom pages.
-- **Teacher Live Control Center**:
-  - Launch rooms instantly with 6-character access codes.
-  - Choose from curated curriculum passages or input custom assignments.
-  - Live synchronized countdowns and test starts.
-  - Real-time student progress dashboard (WPM, accuracy %, errors, active position, completion status).
-  - Detailed end-of-session grade books.
-- **Student Experience**:
-  - Instant join with room code and display name.
-  - Fun animal avatar selection (Bull, Fox, Owl, Panda, Lion, Falcon, etc.).
-  - Distraction-free synchronized typing canvas with instant accuracy feedback.
-  - Post-test scorecards and performance summaries.
-
-### 🤖 BullBot AI Tutor (Google Gemini)
-- **Intelligent Cadence Diagnostics**: Analyzes typing flow to detect hesitation spikes, finger fatigue, and troublesome bigrams/trigrams.
-- **Weak-Key Remediation**: Identifies problematic key clusters and dynamically generates custom practice drills to rewire muscle memory.
-- **Comprehensive AI Tutor Reports**: Generates deep diagnostic evaluations, encouraging advice, and milestone badges.
-- **Resilient Fallback**: Automatic failover between Gemini models, rate-limit resilience, and input sanitization.
-
-### 🖐️ Interactive 3D Virtual Hands & Keyboard
-- **Anatomical Touch-Typing Guides**: Translucent 3D hands overlay showing optimal finger placement (home row resting positions, reach angles, and thumb spacebar handling).
-- **Dynamic Key Animations**: Real-time 3D key depression with tactile audio feedback powered by Howler.js.
-- **Ergonomic Customization**: Switchable skin tones, hand transparency toggles, and visual finger-to-key color coding.
-
-### 🎮 Arcade Mini-Games Hub
-- **Lilypad Leap**: A vibrant, educational river hopping adventure tailored for young typists and beginners—hop across water lilies by typing target words accurately before they submerge.
-- **Neon Velocity**: A high-cadence synthwave cyber-highway runner built with Phaser—dodge traffic and shift lanes through raw typing velocity.
-
-### 📈 Structured Curriculum & Custom Drills
-- **Progressive Learning Path**: Modular stations from Home Row fundamentals, Upper & Bottom rows, to Numbers, Symbols, Punctuation, and Capitalization.
-- **Interactive Train Map**: Visual chapter map with station milestones, star ratings, and unlockable achievements.
-- **Flexible Practice Suite**: Timed tests (15s, 30s, 60s, 120s), word count goals, custom text drill uploads, and streak tracking.
-
-### 🌍 Dynamic 9-Language Localization (i18n)
-TypingBull is fully translated and localized across 9 major languages:
-- 🇺🇸 **English** (`en`)
-- 🇪🇸 **Spanish** (`es`)
-- 🇯🇵 **Japanese** (`ja`)
-- 🇫🇷 **French** (`fr`)
-- 🇩🇪 **German** (`de`)
-- 🇧🇷 **Portuguese** (`pt`)
-- 🇰🇷 **Korean** (`ko`)
-- 🇮🇹 **Italian** (`it`)
-- 🇮🇳 **Hindi** (`hi`)
-
-*Includes fully localized navigation, lessons, practice texts, games, feedback modals, and legal pages.*
-
-### 📸 Viral Glassmorphic Score Sharing
-- **1-Click Shareable Cards**: Generates high-resolution branded glassmorphic score cards on an HTML5 canvas (`html-to-image`).
-- **Universal Social Sharing**: Direct sharing to X (Twitter), WhatsApp, LinkedIn, Web Share API, and one-click image download / clipboard copy.
-- **Tiered Badges**: Custom ranking badges (Typing Prodigy, Speed Demon, Swift Typist, Steady Typer) based on verified WPM and accuracy metrics.
-
-### 📬 Built-in User Feedback & Resend Integration
-- Integrated in-app Feedback & Review modal for feature requests, bug reports, and ratings.
-- Cloudflare Pages serverless function (`functions/api/feedback.ts`) connected to **Resend** for instant HTML alert emails to maintainers.
-
-### ⚡ Enterprise SEO & Performance
-- **React 19 Code-Splitting**: Route-level lazy loading (`React.lazy` + `Suspense`) for sub-second First Contentful Paint.
-- **Google Search Central Compliant**: Multi-resolution SVG/ICO favicon suite, 1200x630 OpenGraph cards, JSON-LD structured schemas, dynamic XML sitemaps with XSL styling, and strict H1 semantic hierarchy.
+- [Why TypingBull](#why-typingbull)
+- [Features](#features)
+- [Languages](#languages)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Testing](#testing)
+- [Architecture](#architecture)
+- [SEO and pre-rendering](#seo-and-pre-rendering)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
 
 ---
 
-## 🛠️ Tech Stack
+## Why TypingBull
 
-| Domain | Technologies |
+- **Free, no sign-up.** Progress is saved in the browser. A progress code lets you move it to another device.
+- **Learn, then prove it.** Guided lessons build the habit; the typing test and games measure it.
+- **Made for classrooms.** Teachers start a room with a 6-character code. Students join with a name only: no accounts, no emails, no analytics.
+- **Runs in the browser.** Lessons, the test and games need no server. The AI tutor, races and classrooms are optional extras.
+
+## Features
+
+### Learn: structured touch-typing path
+- 12 progressive practice levels: home row, top and bottom rows, numbers, symbols, punctuation and capitals.
+- Interactive train map with stations, star ratings and achievements.
+- On-screen keyboard and hand overlay show which finger presses each key.
+- Weak-key panel spots your most-missed keys and starts a targeted drill.
+
+### Typing test
+- Timed tests from 30 seconds to 5 minutes.
+- Net WPM and accuracy shown the moment the timer ends.
+- Shareable score card (X, WhatsApp, LinkedIn, Web Share API, image download).
+
+### Arcade games
+- **Lilypad Leap:** hop a frog across lily pads by typing words. Built for young and new typists.
+- **Neon Velocity:** a synthwave highway runner. Type fast to dodge traffic.
+
+### Practice Ground: live multiplayer races
+- Race other typists or AI bots in quick-match or private rooms (`?room=CODE` invite links).
+- Real-time sync over WebSockets on Cloudflare Durable Objects.
+- Anti-cheat: paste blocking, server-side pace checks and result validation.
+- Live progress bars, WPM feed and a podium at the finish.
+
+### Classroom mode
+- **Teacher:** create a room, pick a curated passage or paste your own, start a synchronized countdown, watch live WPM, accuracy and errors per student, and review end-of-session results.
+- **Student:** join with the room code and a display name, pick an animal avatar, type in a distraction-free view, see a scorecard at the end.
+
+### BullBot AI tutor
+- Powered by Google Gemini through a server-side endpoint (`functions/api/chat.ts`). The key never reaches the browser.
+- Reads your typing stats to find slow keys and hesitation, then suggests drills.
+- Falls back across Gemini models and to local heuristics when no key is set.
+
+### Also included
+- Dashboard with streaks, history and progress backup.
+- In-app feedback form, delivered by email through Resend (`functions/api/feedback.ts`).
+- Light and dark themes, keystroke sounds, reduced-motion friendly UI.
+
+## Languages
+
+The whole interface, lessons, game words and FAQ are translated into 9 languages. Each has its own localized home page at `/<code>/`.
+
+| Code | Language | Code | Language | Code | Language |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `en` | English | `de` | German | `ja` | Japanese |
+| `es` | Spanish | `pt` | Portuguese | `ko` | Korean |
+| `fr` | French | `it` | Italian | `hi` | Hindi |
+
+## Tech stack
+
+| Area | Tools |
 | :--- | :--- |
-| **Frontend Framework** | React 19, TypeScript 6, Vite 8 |
-| **Styling & Design System** | Tailwind CSS v4, Framer Motion 13, GSAP 3 |
-| **3D & Game Engines** | Three.js, Phaser 4, Howler.js |
-| **Real-Time Networking** | Cloudflare Workers, Durable Objects, Node.js `ws` |
-| **AI & LLM Services** | Google Gemini (`@google/generative-ai`) |
-| **Serverless & Emails** | Cloudflare Pages Functions, Resend API |
-| **Icons & Media** | Lucide React, HTML-to-Image |
-| **Linting & Code Quality**| Oxlint, TypeScript strict mode |
+| App | React 19, TypeScript 6, Vite 8, React Router 7 |
+| Styling and motion | Tailwind CSS v4, Framer Motion, GSAP |
+| 3D, games, audio | Three.js, Phaser 4, Howler.js |
+| Real-time | Cloudflare Workers + Durable Objects, Node.js `ws` for local servers |
+| AI | Google Gemini (`@google/generative-ai`) |
+| Serverless and email | Cloudflare Pages Functions, Resend |
+| Quality | Oxlint, TypeScript strict mode, Node's built-in test runner |
 
----
+## Getting started
 
-## 📁 Project Structure
+### Requirements
+- **Node.js 22.6 or newer.** The test runner and local servers use `--experimental-strip-types`.
+- npm
+- Optional: a free [Google Gemini API key](https://aistudio.google.com/app/apikey) for the AI tutor.
 
-```text
-TypingBull/
-├── functions/                     # Cloudflare Pages Serverless Functions
-│   └── api/
-│       └── feedback.ts            # Resend email feedback dispatcher
-├── public/                        # Static assets, favicons, sitemaps, robots.txt
-│   ├── assets/                    # High-res logos & OpenGraph images
-│   ├── audio/                     # Keystroke & game sound effects
-│   └── videos/                    # Classroom video tutorials & posters
-├── server/                        # Standalone WebSocket & API servers
-│   ├── classroom/                 # ClassroomManager, Room state & cleanup
-│   ├── multiplayer/               # Speedway room & anti-cheat ResultValidator
-│   ├── standaloneClassroom.ts     # Standalone Node.js classroom server (:3002)
-│   ├── standaloneMultiplayer.ts   # Standalone Node.js multiplayer server (:3001)
-│   └── geminiChat.ts              # Gemini API handler & sanitization
-├── src/
-│   ├── components/
-│   │   ├── classroom/             # Teacher/student lobbies, monitoring & typing arena
-│   │   ├── educational/           # SEO pedagogical guide sections
-│   │   ├── feedback/              # Native feedback modal & star ratings
-│   │   ├── game/                  # Lilypad Leap & Neon Velocity games
-│   │   ├── keyboard/              # 3D interactive keyboard & hand overlays
-│   │   ├── navigation/            # Header, Sidebar, BottomNav, Footer
-│   │   ├── practice-ground/       # Multiplayer Speedway UI & race tracks
-│   │   └── social/                # Viral Score Card generator & sharing
-│   ├── context/                   # React Contexts (i18n, Theme, Audio, Stats)
-│   ├── data/                      # Lessons, practice corpora, classroom curricula
-│   ├── engine/                    # Typing telemetry, WPM calculators & diagnostics
-│   ├── hooks/                     # Custom React hooks (sockets, SEO, audio, timer)
-│   ├── i18n/                      # 9-Language dictionaries and translator utilities
-│   ├── pages/                     # Lazy-loaded page routes
-│   │   ├── ClassroomLandingPage.tsx
-│   │   ├── ClassroomPage.tsx
-│   │   ├── DashboardPage.tsx
-│   │   ├── LearnPage.tsx
-│   │   ├── PlayPage.tsx
-│   │   ├── PracticePage.tsx
-│   │   └── RoadmapPage.tsx
-│   └── App.tsx                    # Top-level routing, suspense, and layout
-├── workers/
-│   └── multiplayer/               # Cloudflare Worker with Durable Objects
-└── vite.config.ts                 # Vite config with dev WebSocket plugins
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- **Node.js**: v18.0.0 or higher (v20+ recommended)
-- **npm** or **pnpm**
-- *(Optional)* A free **Google Gemini API Key** from [Google AI Studio](https://aistudio.google.com/app/apikey) for the AI Tutor.
-
-### 1. Clone & Install
+### Install and run
 
 ```bash
-# Clone the repository
 git clone https://github.com/RishabhDev817/TypingBull.git
-
-# Navigate to project directory
-cd TypingBull
-
-# Install dependencies
-npm install
 ```
-
-### 2. Environment Configuration
-
-Copy the example environment file:
 
 ```bash
-cp .env.example .env
+cd TypingBull && npm install
 ```
-
-Open `.env` and configure your keys:
-
-```env
-# Google Gemini API Key for BullBot AI Tutor
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# (Optional) Cloudflare / Resend keys for production feedback
-# RESEND_API_KEY=re_xxxxxxxxx
-```
-
-> **Note:** TypingBull runs completely out of the box even without an API key! If no Gemini key is provided, BullBot gracefully switches to smart local heuristics.
-
-### 3. Run Local Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open <http://localhost:5173>. The Vite dev server also serves the multiplayer and classroom WebSockets (`/practice-ground-ws` and `/classroom-ws`), so races and classrooms work locally with no extra setup.
 
-> 💡 **Built-in WebSockets:** Vite dev server automatically proxies live multiplayer and classroom WebSockets (`/practice-ground-ws` and `/classroom-ws`) right out of the box!
+### Environment variables
 
----
+Create a `.env` file in the project root. It is git-ignored. Every variable is optional for local development.
 
-## 🕹️ Available Scripts
+```env
+# AI tutor. Without it, BullBot uses local heuristics.
+GEMINI_API_KEY=your_gemini_api_key
 
-| Command | Description |
+# Feedback emails (Cloudflare Pages Functions)
+RESEND_API_KEY=re_xxxxxxxx
+FEEDBACK_TO_EMAIL=you@example.com
+
+# Ports for the standalone Node servers
+MULTIPLAYER_PORT=3001
+CLASSROOM_PORT=3002
+```
+
+In production, set `GEMINI_API_KEY`, `RESEND_API_KEY` and `FEEDBACK_TO_EMAIL` as Cloudflare Pages secrets, not in the repo.
+
+## Scripts
+
+| Command | What it does |
 | :--- | :--- |
-| `npm run dev` | Starts Vite development server with built-in WebSocket proxies |
-| `npm run build` | Compiles TypeScript and builds production bundle into `dist/` |
-| `npm run preview` | Previews production build locally with full WebSocket support |
-| `npm run lint` | Runs ultra-fast Oxlint check across the codebase |
-| `npm run multiplayer` | Starts standalone Node.js multiplayer server on port 3001 |
-| `npm run classroom` | Starts standalone Node.js classroom server on port 3002 |
-| `npm run deploy` | Builds the app and deploys to Cloudflare Pages |
-| `npm run deploy:worker` | Deploys multiplayer Durable Objects to Cloudflare Workers |
+| `npm run dev` | Vite dev server with built-in WebSocket servers |
+| `npm run build` | Type-check, build to `dist/`, then pre-render SEO pages |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run the unit tests in `tests/` |
+| `npm run lint` | Lint with Oxlint |
+| `npm run multiplayer` | Standalone multiplayer server on port 3001 |
+| `npm run classroom` | Standalone classroom server on port 3002 |
+| `npm run deploy` | Build and deploy to Cloudflare Pages |
+| `npm run deploy:worker` | Deploy the multiplayer and classroom Worker |
 
----
+## Testing
 
-## 🌐 Deployment
+```bash
+npm test
+```
 
-### Cloudflare Pages (Frontend & Functions)
-TypingBull is fully configured for Cloudflare Pages with single-command deployments:
+Tests use Node's built-in runner and cover anti-cheat, matchmaking, API security, typing stats and events, drill words, key labels, progress codes, classroom i18n, and SEO canonical and metadata rules.
+
+Run `npm run lint` and `npm run build` before opening a pull request.
+
+## Architecture
+
+```text
+Browser (React SPA)
+  ├─ static pages ─────────────► Cloudflare Pages (dist/, pre-rendered HTML per route and locale)
+  ├─ /api/chat, /api/feedback ─► Pages Functions ─► Gemini API / Resend
+  └─ WebSocket ────────────────► Cloudflare Worker ─► Durable Object (races and classrooms)
+```
+
+- **Frontend:** single-page app with route-level code splitting (`React.lazy` + `Suspense`).
+- **Real-time:** one Worker (`workers/multiplayer/`) hosts races and classrooms in a Durable Object. The same room logic in `server/` runs under Node for local development.
+- **Privacy:** typing data stays in the browser unless you use the AI tutor, multiplayer or classroom. Classroom pages never load analytics.
+
+## SEO and pre-rendering
+
+`scripts/prerender-seo.mjs` runs after `vite build`. For every indexable route and every locale it writes static HTML with:
+
+- a localized `<title>`, meta description, H1, intro and FAQ, visible to crawlers before JavaScript runs;
+- canonical URLs and full `hreflang` clusters;
+- FAQPage and Breadcrumb JSON-LD;
+- `sitemap.xml`.
+
+React replaces this content when the app mounts. Metadata sources:
+
+| File | Holds |
+| :--- | :--- |
+| `src/seo/routeMeta.ts` | Title, description, H1 and intro per route |
+| `src/seo/localizedMeta.ts` | Localized home-page titles and descriptions |
+| `src/seo/homeContent.ts` | Localized home-page body text and link labels |
+| `src/hooks/usePageSEO.ts` | Client-side title, canonical and `hreflang` tags |
+
+Keep titles at 60 characters or fewer and descriptions at 160 or fewer. `tests/seoCanonical.test.ts` enforces this.
+
+## Deployment
+
+The site runs on Cloudflare Pages. The real-time server runs on a Cloudflare Worker.
 
 ```bash
 npm run deploy
 ```
 
-Static routing redirects (`public/_redirects`), security headers (`public/_headers`), and serverless API endpoints (`functions/`) are automatically applied.
-
-### Cloudflare Workers (Global Multiplayer & Classroom)
-To deploy the edge WebSocket server:
-
 ```bash
 npm run deploy:worker
 ```
 
----
+`public/_redirects` and `public/_headers` set routing and security headers. Files in `functions/` deploy as API endpoints.
 
-## 🤝 Contributing
+When deploying from a branch other than `main`, add `--branch=main` to the `wrangler pages deploy` command. Otherwise Cloudflare creates a preview deployment, not production.
 
-Contributions are warmly welcomed! Whether you want to add new typing mini-games, expand curriculum passages, contribute new language translations, or optimize keyboard layouts:
+## Project structure
 
-1. Fork the Project.
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`).
-3. Commit your Changes (`git commit -m 'feat: add AmazingFeature'`).
-4. Push to the Branch (`git push origin feature/AmazingFeature`).
-5. Open a Pull Request.
+```text
+TypingBull/
+├── functions/api/          # Pages Functions: chat.ts (Gemini), feedback.ts (Resend)
+├── public/                 # Static assets, favicons, _headers, _redirects, robots.txt
+├── scripts/
+│   └── prerender-seo.mjs   # Post-build static HTML, hreflang and sitemap
+├── server/
+│   ├── classroom/          # Classroom rooms, state and cleanup
+│   ├── multiplayer/        # Races, matchmaking, anti-cheat validation
+│   ├── apiSecurity.ts      # Origin checks, CORS, rate limits
+│   └── geminiChat.ts       # Gemini request handling and sanitizing
+├── src/
+│   ├── components/         # UI: classroom, game, keyboard, navigation, practice-ground, social
+│   ├── context/            # i18n, theme, audio, stats
+│   ├── data/               # Lessons, practice levels, passages, game words
+│   ├── engine/             # WPM, accuracy and keystroke analysis
+│   ├── hooks/              # Sockets, SEO, audio, timers
+│   ├── i18n/               # Dictionaries for 9 languages
+│   ├── pages/              # Lazy-loaded routes
+│   └── seo/                # Route and localized SEO metadata
+├── tests/                  # Node test runner suites
+└── workers/multiplayer/    # Cloudflare Worker + Durable Object
+```
 
----
+## Contributing
 
-## 📜 License
+Contributions are welcome: new games, lessons and passages, translations, accessibility fixes and bug reports.
 
-Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more information.
+1. Fork the repo and create a branch: `git checkout -b feat/your-change`.
+2. Make the change. Run `npm test`, `npm run lint` and `npm run build`.
+3. Commit with a [Conventional Commits](https://www.conventionalcommits.org/) message, for example `feat: add Dvorak lessons`.
+4. Push and open a pull request that explains what changed and why.
+
+Found a bug or have an idea? Open an [issue](https://github.com/RishabhDev817/TypingBull/issues) or use the feedback button on [typingbull.com](https://typingbull.com).
+
+## License
+
+Released under the MIT License.
 
 ---
 
 <p align="center">
-  Built with ❤️ by <a href="https://github.com/RishabhDev817">Rishabh</a> & the TypingBull Community.
+  Built by <a href="https://github.com/RishabhDev817">Rishabh</a> and contributors.
 </p>
