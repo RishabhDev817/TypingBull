@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { corsHeaders, escapeHtml, isAllowedOrigin, readJsonBody, takeRateLimit } from '../server/apiSecurity.ts';
+import { corsHeaders, escapeHtml, isAllowedOrigin, isRateLimited, readJsonBody, takeRateLimit } from '../server/apiSecurity.ts';
 
 test('origin allowlist accepts the site, its previews and localhost only', () => {
   assert.equal(isAllowedOrigin('https://typingbull.com'), true);
@@ -36,4 +36,15 @@ test('readJsonBody refuses oversized and invalid bodies', async () => {
   assert.equal(await readJsonBody(big, 100), null);
   const bad = new Request('https://x/', { method: 'POST', body: 'not json' });
   assert.equal(await readJsonBody(bad, 100), null);
+});
+
+test('isRateLimited reports a used-up bucket without counting an attempt', () => {
+  const key = `test:${Math.random()}`;
+  assert.equal(isRateLimited(key, 2, 0), false);
+  takeRateLimit(key, 2, 1000, 0);
+  assert.equal(isRateLimited(key, 2, 10), false);
+  takeRateLimit(key, 2, 1000, 20);
+  assert.equal(isRateLimited(key, 2, 30), true);
+  assert.equal(isRateLimited(key, 2, 30), true);
+  assert.equal(isRateLimited(key, 2, 1001), false);
 });
