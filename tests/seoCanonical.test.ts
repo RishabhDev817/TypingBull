@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildCanonicalUrl } from '../src/seo/canonical.ts';
+import { buildCanonicalUrl, canonicalFor, hreflangAlternates } from '../src/seo/canonical.ts';
 import { ROUTE_META } from '../src/seo/routeMeta.ts';
 
 test('English home canonical is the bare origin', () => {
@@ -68,4 +68,19 @@ test('every locale has crawlable home content with all nav links', async () => {
     assert.ok(c.h1 && c.intro.length > 80 && c.sections.length >= 3, `${lang} home content is thin`);
     for (const k of keys) assert.ok(c.links[k], `${lang} is missing the ${k} link label`);
   }
+});
+
+test('only the home page is localized: sub-pages canonicalize to English with en/x-default hreflang', () => {
+  assert.equal(canonicalFor('/es/', 'es'), 'https://typingbull.com/es/');
+  assert.equal(canonicalFor('/', 'ja'), 'https://typingbull.com/ja/');
+  assert.equal(canonicalFor('/es/learn/', 'es'), 'https://typingbull.com/learn/');
+  assert.equal(canonicalFor('/typing-test', 'de'), 'https://typingbull.com/typing-test/');
+
+  const sub = hreflangAlternates('/es/learn/');
+  assert.deepEqual(sub, [['x-default', 'https://typingbull.com/learn/'], ['en', 'https://typingbull.com/learn/']]);
+
+  const home = hreflangAlternates('/fr/');
+  assert.equal(home.length, 10);
+  assert.deepEqual(home[0], ['x-default', 'https://typingbull.com/']);
+  assert.ok(home.some(([h, href]) => h === 'hi' && href === 'https://typingbull.com/hi/'));
 });
