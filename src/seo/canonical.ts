@@ -1,4 +1,5 @@
-/** Canonical URL helpers. Pure functions with no app imports so they can be unit-tested. */
+/** Canonical URL helpers. Pure functions (data imports only) so they can be unit-tested. */
+import { LOCALIZED_SUBPATHS } from './localizedRouteMeta.ts';
 
 export const PRODUCTION_DOMAIN = 'https://typingbull.com';
 
@@ -43,22 +44,26 @@ export function buildCanonicalUrl(path: string, lang: string = 'en'): string {
 
 const HREFLANG_LOCALES = ['en', 'es', 'fr', 'de', 'pt', 'it', 'ja', 'ko', 'hi'];
 
-/** True when the path (with or without a locale prefix) is a home page. */
-export function isHomePath(path: string): boolean {
-  return buildCanonicalUrl(path, 'en') === `${PRODUCTION_DOMAIN}/`;
+/**
+ * True when the page exists in every language: the home page and the sub-pages listed in
+ * localizedRouteMeta.ts. The path may carry a locale prefix (/es/learn/).
+ */
+export function isLocalizedPath(path: string): boolean {
+  const pure = buildCanonicalUrl(path, 'en').slice(PRODUCTION_DOMAIN.length);
+  return pure === '/' || LOCALIZED_SUBPATHS.includes(pure);
 }
 
 /**
- * Canonical URL for a page. Only the home page is translated; every other page exists in English
- * only, so /es/learn/ and friends point at the English URL instead of claiming to be Spanish pages.
+ * Canonical URL for a page. Pages that exist only in English (typing test, about, ...) point
+ * at the English URL instead of claiming to be, say, a Spanish page.
  */
 export function canonicalFor(path: string, lang: string): string {
-  return buildCanonicalUrl(path, isHomePath(path) ? lang : 'en');
+  return buildCanonicalUrl(path, isLocalizedPath(path) ? lang : 'en');
 }
 
-/** [hreflang, href] pairs: all languages for the home page, English plus x-default for the rest. */
+/** [hreflang, href] pairs: all languages for localized pages, English plus x-default for the rest. */
 export function hreflangAlternates(path: string): [string, string][] {
   const en = buildCanonicalUrl(path, 'en');
-  if (!isHomePath(path)) return [['x-default', en], ['en', en]];
+  if (!isLocalizedPath(path)) return [['x-default', en], ['en', en]];
   return [['x-default', en], ...HREFLANG_LOCALES.map((l): [string, string] => [l, buildCanonicalUrl(path, l)])];
 }

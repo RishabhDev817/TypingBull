@@ -6,7 +6,7 @@ import { LilypadLeapGame } from '../components/game/lilypad/LilypadLeapGame';
 import { NeonVelocityGame } from '../components/game/neon/NeonVelocityGame';
 import { PracticeGroundView } from '../components/practice-ground/PracticeGroundView';
 import { usePageSEO } from '../hooks/usePageSEO';
-import { ROUTE_META } from '../seo/routeMeta';
+import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { useI18n } from '../context/I18nContext';
 import { PlayGuideSection } from '../components/educational/PlayGuideSection';
 import { SiteFooter } from '../components/navigation/SiteFooter';
@@ -28,10 +28,8 @@ export const PlayPage: React.FC = () => {
   usePageSEO({
     lang: currentLang,
     canonicalPath: isPracticeGroundRoute ? '/practice-ground/' : '/play/',
-    title: isPracticeGroundRoute ? ROUTE_META.practiceGround.title : ROUTE_META.play.title,
-    description: isPracticeGroundRoute
-      ? ROUTE_META.practiceGround.description
-      : ROUTE_META.play.description,
+    title: routeMetaFor(isPracticeGroundRoute ? 'practiceGround' : 'play', currentLang).title,
+    description: routeMetaFor(isPracticeGroundRoute ? 'practiceGround' : 'play', currentLang).description,
     noindex: Boolean(roomParam),
   });
 

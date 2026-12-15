@@ -14,7 +14,7 @@ import { useI18n } from '../context/I18nContext';
 import { ProductRoadmap } from '../components/ProductRoadmap';
 import { SiteFooter } from '../components/navigation/SiteFooter';
 import { usePageSEO } from '../hooks/usePageSEO';
-import { ROUTE_META } from '../seo/routeMeta';
+import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { PracticeGuideSection } from '../components/educational/PracticeGuideSection';
 import { KeyboardNotice } from '../components/KeyboardNotice';
 import { PASTE_GUARD_PROPS, isBulkInsert } from '../utils/typingGuard';
@@ -27,8 +27,8 @@ export const PracticePage: React.FC = () => {
   usePageSEO({
     lang: currentLang,
     canonicalPath: '/practice/',
-    title: ROUTE_META.practice.title,
-    description: ROUTE_META.practice.description,
+    title: routeMetaFor('practice', currentLang).title,
+    description: routeMetaFor('practice', currentLang).description,
   });
   // Level & Passage State (12 Levels)
   const [currentLevelNum, setCurrentLevelNum] = useState<number>(1);

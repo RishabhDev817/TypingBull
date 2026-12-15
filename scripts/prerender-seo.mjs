@@ -8,8 +8,10 @@
  * What it writes into dist/:
  *   /index.html, /<lang>/index.html       home page in all 9 languages (localized meta + FAQ schema)
  *   /learn/ /play/ /practice/ ...         one HTML file per indexable route
+ *   /<lang>/learn/ /<lang>/play/ ...      translated sub-pages (src/seo/localizedRouteMeta.ts)
+ *   /_redirects                           public/_redirects plus rewrites for English-only pages under /<lang>/
  *   /404.html                             noindex page, served with a real 404 status by Cloudflare Pages
- *   /sitemap.xml                          all indexable URLs, with hreflang clusters for the home page
+ *   /sitemap.xml                          all indexable URLs, with hreflang clusters for translated pages
  *
  * Metadata comes from the same modules the app uses (src/seo/routeMeta.ts, usePageSEO.ts,
  * faqData.ts) so the static and client-side values cannot drift apart.
@@ -42,7 +44,7 @@ try {
   const { ROUTE_META } = await vite.ssrLoadModule('/src/seo/routeMeta.ts');
   const { SEO_DATA_BY_LANG } = await vite.ssrLoadModule('/src/hooks/usePageSEO.ts');
   const { getLocalizedFaqData } = await vite.ssrLoadModule('/src/i18n/faqData.ts');
-  const { CLASSROOM_LANDING_A } = await vite.ssrLoadModule('/src/i18n/classroomLandingAI18n.ts');
+  const { LOCALIZED_PATHS, routeMetaFor } = await vite.ssrLoadModule('/src/seo/localizedRouteMeta.ts');
   const { TYPING_TEST_FAQ, AVERAGE_SPEED_FAQ } = await vite.ssrLoadModule('/src/seo/pageFaqs.ts');
   const { HOME_SEO_CONTENT } = await vite.ssrLoadModule('/src/seo/homeContent.ts');
 
@@ -70,7 +72,7 @@ try {
     html.replace(/[ \t]*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\n?/g, (m) => (test(m) ? '' : m));
 
   /** Builds one static page from the shared template. */
-  function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, sections = [], faq = [], faqHeading = 'FAQ', links, home, noindex, extraJsonLd = [] }) {
+  function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, sections = [], faq = [], faqHeading = 'FAQ', links, home, localized = home, noindex, extraJsonLd = [] }) {
     const canonical = noindex ? null : url(lang, path);
     let html = template;
     html = html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
@@ -88,8 +90,8 @@ try {
     if (canonical) {
       html = html.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`);
       html = setMeta(html, 'property', 'og:url', canonical);
-      // hreflang: the home page exists in every language; sub-pages only in English here.
-      const alts = home
+      // hreflang: translated pages list every language; English-only pages list just English.
+      const alts = localized
         ? [['x-default', url('en', path)], ...LOCALES.map((l) => [l, url(l, path)])]
         : [['x-default', canonical], ['en', canonical]];
       const altHtml = alts.map(([h, href]) => `    <link rel="alternate" hreflang="${h}" href="${href}" />`).join('\n');
@@ -98,7 +100,7 @@ try {
       html = html.replace(/[ \t]*<link rel="canonical"[^>]*\/>\n/, '');
       html = html.replace(/[ \t]*<meta property="og:url"[^>]*\/>\n/, '');
     }
-    if (home) {
+    if (localized) {
       // locale alternates for Open Graph
       const alt = LOCALES.filter((l) => l !== lang).map((l) => `    <meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`).join('\n');
       html = html.replace(/(<meta property="og:locale" content="[^"]*" \/>\n)/, `$1${alt}\n`);
@@ -169,18 +171,17 @@ try {
   }
 
   // ---- Sub-pages (English) ----
-  const crumbs = (name, path) => ({
+  const crumbs = (name, path, lang = 'en') => ({
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'TypingBull', item: `${ORIGIN}/` },
-      { '@type': 'ListItem', position: 2, name, item: `${ORIGIN}${path}` },
+      { '@type': 'ListItem', position: 1, name: 'TypingBull', item: url(lang, '/') },
+      { '@type': 'ListItem', position: 2, name, item: url(lang, path) },
     ],
   });
   const faqSchema = (items) => ({
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: items.map((i) => ({ '@type': 'Question', name: i.question, acceptedAnswer: { '@type': 'Answer', text: i.answer } })),
   });
-  const classroom = CLASSROOM_LANDING_A.en;
   const pages = [
     { ...ROUTE_META.learn, crumb: 'Learn' },
     { ...ROUTE_META.play, crumb: 'Games' },
@@ -189,15 +190,42 @@ try {
     { ...ROUTE_META.guidelines, crumb: 'Guidelines' },
     { ...ROUTE_META.typingTest, crumb: 'Typing test', faq: TYPING_TEST_FAQ },
     { ...ROUTE_META.averageTypingSpeed, crumb: 'Average typing speed', faq: AVERAGE_SPEED_FAQ },
-    { path: '/classroom/', title: classroom.seoTitle, description: classroom.seoDesc, h1: classroom.seoTitle, intro: classroom.seoDesc, crumb: 'Classroom' },
+    { ...ROUTE_META.classroom, crumb: 'Classroom' },
   ];
+  const localizedKeyByPath = Object.fromEntries(Object.entries(LOCALIZED_PATHS).map(([k, p]) => [p, k]));
   for (const p of pages) {
     write(`${p.path.slice(1)}index.html`, render({
       lang: 'en', path: p.path, title: p.title, description: p.description,
       h1: p.h1, intro: p.intro, links: navLinks('en'), faq: p.faq || [], faqHeading: 'Frequently asked questions',
+      localized: Boolean(localizedKeyByPath[p.path]),
       extraJsonLd: [crumbs(p.crumb, p.path), ...(p.faq ? [faqSchema(p.faq)] : [])],
     }));
   }
+
+  // ---- Translated sub-pages: /<lang>/learn/ etc. ----
+  let translatedCount = 0;
+  for (const [key, path] of Object.entries(LOCALIZED_PATHS)) {
+    for (const lang of LOCALES.filter((l) => l !== 'en')) {
+      const m = routeMetaFor(key, lang);
+      write(`${lang}${path}index.html`, render({
+        lang, path, title: m.title, description: m.description, h1: m.h1, intro: m.intro,
+        links: navLinks(lang), localized: true,
+        extraJsonLd: [crumbs(m.crumb, path, lang)],
+      }));
+      translatedCount++;
+    }
+  }
+
+  // ---- _redirects: English-only pages under /<lang>/ go to the noindex app shell ----
+  // Generated so the list follows LOCALES and LOCALIZED_PATHS. Translated pages are not listed,
+  // so their static files above are served; anything else under /<lang>/ is a 404.
+  const englishOnly = ['typing-test', 'average-typing-speed', 'roadmap', 'about', 'contact', 'privacy', 'terms', 'guide'];
+  const appRoutes = ['learn', 'classroom', 'practice', 'play', 'practice-ground'];
+  const localeRules = LOCALES.filter((l) => l !== 'en').flatMap((l) => [
+    ...englishOnly.flatMap((p) => [`/${l}/${p} /app-shell/ 200`, `/${l}/${p}/ /app-shell/ 200`]),
+    ...appRoutes.flatMap((p) => [`/${l}/${p}/:a /app-shell/ 200`, `/${l}/${p}/:a/ /app-shell/ 200`]),
+  ]);
+  writeFileSync(resolve(dist, '_redirects'), `${readFileSync(resolve(root, 'public/_redirects'), 'utf8').trimEnd()}\n\n# Generated by scripts/prerender-seo.mjs\n${localeRules.join('\n')}\n`);
 
   // ---- App shell for client-only routes (lessons, classroom join/create, roadmap, /xx/<page>/) ----
   // public/_redirects rewrites those URLs here. Before this they got the home HTML, whose canonical
@@ -244,7 +272,16 @@ try {
     ['/terms/', 'terms/index.html src/pages/TermsPage.tsx'],
   ];
   for (const [path, files] of sitePages) {
-    entries.push(`  <url>\n    <loc>${ORIGIN}${path}</loc>\n    <lastmod>${lastmodFor(...files.split(' '))}</lastmod>\n  </url>`);
+    const lastmod = lastmodFor(...files.split(' '), ...(localizedKeyByPath[path] ? ['src/seo/localizedRouteMeta.ts'] : []));
+    if (!localizedKeyByPath[path]) {
+      entries.push(`  <url>\n    <loc>${ORIGIN}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`);
+      continue;
+    }
+    const alts = [['x-default', url('en', path)], ...LOCALES.map((l) => [l, url(l, path)])]
+      .map(([h, href]) => `    <xhtml:link rel="alternate" hreflang="${h}" href="${href}"/>`).join('\n');
+    for (const lang of LOCALES) {
+      entries.push(`  <url>\n    <loc>${url(lang, path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alts}\n  </url>`);
+    }
   }
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
@@ -254,7 +291,7 @@ ${entries.join('\n')}
 </urlset>
 `);
 
-  console.log(`prerender-seo: wrote ${LOCALES.length} home pages, ${pages.length} route pages, app shell, 404.html and sitemap.xml (${entries.length} URLs)`);
+  console.log(`prerender-seo: wrote ${LOCALES.length} home pages, ${pages.length} route pages, ${translatedCount} translated pages, app shell, 404.html and sitemap.xml (${entries.length} URLs)`);
 } finally {
   await vite.close();
 }

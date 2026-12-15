@@ -80,4 +80,13 @@ export const ROUTE_META = {
     intro:
       'Most adults type around 40 words per minute, while professional roles often expect 50 to 70. See where each speed band sits, what jobs usually ask for, and how to get faster.',
   },
+  classroom: {
+    path: '/classroom/',
+    title: 'Typing Classroom for Teachers: Live and Free | TypingBull',
+    description:
+      'A live typing classroom for teachers: create a room, share the code, and watch each student’s speed and accuracy in real time. No student accounts needed.',
+    h1: 'Live typing classroom for teachers',
+    intro:
+      'The teacher creates a room with a 6-character code and students join with just a name. Follow the whole class’s progress, speed and accuracy live.',
+  },
 } satisfies Record<string, RouteMeta>;

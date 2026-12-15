@@ -19,11 +19,11 @@ import { PASSAGE_OPTIONS, CLASSROOM_GAMES } from '../components/classroom/Teache
 import { getLessonById, type LessonDef } from '../data/lessonData';
 import type { ClassroomAssignment } from '../types/classroom';
 import { useI18n } from '../context/I18nContext';
-import { CLASSROOM_LANDING_A } from '../i18n/classroomLandingAI18n';
+import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 
 export const ClassroomPage: React.FC = () => {
   const { currentLang } = useI18n();
-  const seo = CLASSROOM_LANDING_A[currentLang] ?? CLASSROOM_LANDING_A.en;
+  const seo = routeMetaFor('classroom', currentLang);
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -60,9 +60,10 @@ export const ClassroomPage: React.FC = () => {
   const isPrivateSession = Boolean(codeParam || isCreateRoute || isJoinRoute || isInActiveRoom || room);
 
   usePageSEO({
+    lang: currentLang,
     canonicalPath: '/classroom/',
-    title: seo.seoTitle,
-    description: seo.seoDesc,
+    title: seo.title,
+    description: seo.description,
     noindex: isPrivateSession,
   });
 
