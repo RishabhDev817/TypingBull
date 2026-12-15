@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { SupportedLocale } from '../i18n/ui';
-import { PRODUCTION_DOMAIN, normalizeCanonicalPath, buildCanonicalUrl } from '../seo/canonical';
+import { PRODUCTION_DOMAIN, normalizeCanonicalPath, buildCanonicalUrl, canonicalFor, hreflangAlternates } from '../seo/canonical';
 import { SEO_DATA_BY_LANG } from '../seo/localizedMeta';
 
 export type { LocalizedSEOMetadata } from '../seo/localizedMeta';
@@ -107,7 +107,7 @@ export function usePageSEO(optionsOrLang: SupportedLocale | PageSEOOptions = 'en
     }
 
     // 4. Canonical URL
-    const canonicalUrl = buildCanonicalUrl(currentPath, lang);
+    const canonicalUrl = canonicalFor(currentPath, lang);
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');
@@ -136,30 +136,16 @@ export function usePageSEO(optionsOrLang: SupportedLocale | PageSEOOptions = 'en
     document.documentElement.lang = lang;
 
     // 8. Dynamic Hreflang Alternates mapped to this specific subpage
+    // Remove the previous route's set first: the SPA keeps <head> between pages.
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
     if (!isNoIndex) {
-      const locales: { langCode: string; hreflang: string }[] = [
-        { langCode: 'en', hreflang: 'x-default' },
-        { langCode: 'en', hreflang: 'en' },
-        { langCode: 'es', hreflang: 'es' },
-        { langCode: 'fr', hreflang: 'fr' },
-        { langCode: 'de', hreflang: 'de' },
-        { langCode: 'pt', hreflang: 'pt' },
-        { langCode: 'it', hreflang: 'it' },
-        { langCode: 'ja', hreflang: 'ja' },
-        { langCode: 'ko', hreflang: 'ko' },
-        { langCode: 'hi', hreflang: 'hi' },
-      ];
-
-      locales.forEach(({ langCode, hreflang }) => {
-        let link = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`) as HTMLLinkElement | null;
-        if (!link) {
-          link = document.createElement('link');
-          link.setAttribute('rel', 'alternate');
-          link.setAttribute('hreflang', hreflang);
-          document.head.appendChild(link);
-        }
-        link.setAttribute('href', buildCanonicalUrl(currentPath, langCode as SupportedLocale));
-      });
+      for (const [hreflang, href] of hreflangAlternates(currentPath)) {
+        const link = document.createElement('link');
+        link.setAttribute('rel', 'alternate');
+        link.setAttribute('hreflang', hreflang);
+        link.setAttribute('href', href);
+        document.head.appendChild(link);
+      }
     }
 
     // 9. FAQ Schema (FAQPage JSON-LD) — strictly Homepage only

@@ -199,6 +199,17 @@ try {
     }));
   }
 
+  // ---- App shell for client-only routes (lessons, classroom join/create, roadmap, /xx/<page>/) ----
+  // public/_redirects rewrites those URLs here. Before this they got the home HTML, whose canonical
+  // says "/", so Google saw them as copies of the home page. None of them is meant to be indexed.
+  write('app-shell/index.html', render({
+    lang: 'en', path: '/', noindex: true,
+    title: 'TypingBull: Free Typing Practice',
+    description: 'Free touch-typing lessons, typing tests, games and live classrooms.',
+    h1: 'TypingBull', intro: 'Loading TypingBull. If nothing appears, enable JavaScript or start from one of these pages.',
+    links: navLinks('en'),
+  }));
+
   // ---- 404 (Cloudflare Pages serves this with a real 404 status) ----
   write('404.html', render({
     lang: 'en', path: '/404', noindex: true,
@@ -243,7 +254,7 @@ ${entries.join('\n')}
 </urlset>
 `);
 
-  console.log(`prerender-seo: wrote ${LOCALES.length} home pages, ${pages.length} route pages, 404.html and sitemap.xml (${entries.length} URLs)`);
+  console.log(`prerender-seo: wrote ${LOCALES.length} home pages, ${pages.length} route pages, app shell, 404.html and sitemap.xml (${entries.length} URLs)`);
 } finally {
   await vite.close();
 }

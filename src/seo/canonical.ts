@@ -40,3 +40,25 @@ export function buildCanonicalUrl(path: string, lang: string = 'en'): string {
 
   return `${PRODUCTION_DOMAIN}/${lang}${pureSubpath}`;
 }
+
+const HREFLANG_LOCALES = ['en', 'es', 'fr', 'de', 'pt', 'it', 'ja', 'ko', 'hi'];
+
+/** True when the path (with or without a locale prefix) is a home page. */
+export function isHomePath(path: string): boolean {
+  return buildCanonicalUrl(path, 'en') === `${PRODUCTION_DOMAIN}/`;
+}
+
+/**
+ * Canonical URL for a page. Only the home page is translated; every other page exists in English
+ * only, so /es/learn/ and friends point at the English URL instead of claiming to be Spanish pages.
+ */
+export function canonicalFor(path: string, lang: string): string {
+  return buildCanonicalUrl(path, isHomePath(path) ? lang : 'en');
+}
+
+/** [hreflang, href] pairs: all languages for the home page, English plus x-default for the rest. */
+export function hreflangAlternates(path: string): [string, string][] {
+  const en = buildCanonicalUrl(path, 'en');
+  if (!isHomePath(path)) return [['x-default', en], ['en', en]];
+  return [['x-default', en], ...HREFLANG_LOCALES.map((l): [string, string] => [l, buildCanonicalUrl(path, l)])];
+}
