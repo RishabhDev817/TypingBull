@@ -10,7 +10,7 @@ import { Mascot } from '../components/Mascot';
 import { CoinCounter } from '../components/CoinCounter';
 import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
-import { ROUTE_META } from '../seo/routeMeta';
+import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { LearnGuideSection } from '../components/educational/LearnGuideSection';
 import { SiteFooter } from '../components/navigation/SiteFooter';
 
@@ -31,8 +31,8 @@ export const LearnPage: React.FC = () => {
   usePageSEO({
     lang: currentLang,
     canonicalPath: '/learn/',
-    title: ROUTE_META.learn.title,
-    description: ROUTE_META.learn.description,
+    title: routeMetaFor('learn', currentLang).title,
+    description: routeMetaFor('learn', currentLang).description,
   });
   const totalStars = getTotalStars();
   const completedCount = getCompletedLessonCount();

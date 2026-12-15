@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCanonicalUrl, canonicalFor, hreflangAlternates } from '../src/seo/canonical.ts';
+import { LOCALIZED_ROUTE_META } from '../src/seo/localizedRouteMeta.ts';
 import { ROUTE_META } from '../src/seo/routeMeta.ts';
 
 test('English home canonical is the bare origin', () => {
@@ -70,17 +71,34 @@ test('every locale has crawlable home content with all nav links', async () => {
   }
 });
 
-test('only the home page is localized: sub-pages canonicalize to English with en/x-default hreflang', () => {
+test('localized pages keep their language; English-only pages canonicalize to English', () => {
   assert.equal(canonicalFor('/es/', 'es'), 'https://typingbull.com/es/');
   assert.equal(canonicalFor('/', 'ja'), 'https://typingbull.com/ja/');
-  assert.equal(canonicalFor('/es/learn/', 'es'), 'https://typingbull.com/learn/');
-  assert.equal(canonicalFor('/typing-test', 'de'), 'https://typingbull.com/typing-test/');
+  assert.equal(canonicalFor('/es/learn/', 'es'), 'https://typingbull.com/es/learn/');
+  assert.equal(canonicalFor('/de/typing-test/', 'de'), 'https://typingbull.com/typing-test/');
+  assert.equal(canonicalFor('/es/about', 'es'), 'https://typingbull.com/about/');
 
-  const sub = hreflangAlternates('/es/learn/');
-  assert.deepEqual(sub, [['x-default', 'https://typingbull.com/learn/'], ['en', 'https://typingbull.com/learn/']]);
+  assert.deepEqual(hreflangAlternates('/es/typing-test/'), [
+    ['x-default', 'https://typingbull.com/typing-test/'],
+    ['en', 'https://typingbull.com/typing-test/'],
+  ]);
+  for (const path of ['/fr/', '/play/', '/ko/classroom/']) {
+    const alts = hreflangAlternates(path);
+    assert.equal(alts.length, 10, path);
+    assert.ok(alts.some(([h, href]) => h === 'hi' && href.startsWith('https://typingbull.com/hi/')), path);
+  }
+});
 
-  const home = hreflangAlternates('/fr/');
-  assert.equal(home.length, 10);
-  assert.deepEqual(home[0], ['x-default', 'https://typingbull.com/']);
-  assert.ok(home.some(([h, href]) => h === 'hi' && href === 'https://typingbull.com/hi/'));
+test('every localized sub-page has meta within length limits in every language', () => {
+  for (const [lang, pages] of Object.entries(LOCALIZED_ROUTE_META)) {
+    for (const [key, m] of Object.entries(pages)) {
+      const id = `${lang}/${key}`;
+      assert.ok(m.title.length <= 60, `${id} title ${m.title.length}`);
+      assert.ok(m.title.endsWith('| TypingBull'), `${id} title brand`);
+      // Japanese and Korean characters are about twice as wide in results, so the range is shorter.
+      const [min, max] = lang === 'ja' || lang === 'ko' ? [40, 120] : [70, 160];
+      assert.ok(m.description.length >= min && m.description.length <= max, `${id} description ${m.description.length}`);
+      assert.ok(m.h1 && m.intro.length > (min === 40 ? 40 : 60) && m.crumb, `${id} h1/intro/crumb`);
+    }
+  }
 });

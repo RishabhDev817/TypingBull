@@ -10,7 +10,8 @@
 /coming-soon /roadmap/ 301
 
 # Client-side routes that have no static file of their own (lesson pages, classroom join/create,
-# localized sub-pages). Named placeholders are used on purpose: a trailing /* would also match
+# roadmap). Rules for English-only pages under /<lang>/ are appended at build time by
+# scripts/prerender-seo.mjs. Named placeholders are used on purpose: a trailing /* would also match
 # the pre-rendered pages (/learn/, /es/) and replace them with the generic home HTML.
 # Anything that matches nothing here falls through to 404.html, which Cloudflare Pages
 # serves with a genuine 404 status. The target is a noindex copy of the app (written by
@@ -27,35 +28,3 @@
 /practice-ground/:a/ /app-shell/ 200
 /roadmap /app-shell/ 200
 /roadmap/ /app-shell/ 200
-/es/:a /app-shell/ 200
-/es/:a/ /app-shell/ 200
-/es/:a/:b /app-shell/ 200
-/es/:a/:b/ /app-shell/ 200
-/fr/:a /app-shell/ 200
-/fr/:a/ /app-shell/ 200
-/fr/:a/:b /app-shell/ 200
-/fr/:a/:b/ /app-shell/ 200
-/de/:a /app-shell/ 200
-/de/:a/ /app-shell/ 200
-/de/:a/:b /app-shell/ 200
-/de/:a/:b/ /app-shell/ 200
-/pt/:a /app-shell/ 200
-/pt/:a/ /app-shell/ 200
-/pt/:a/:b /app-shell/ 200
-/pt/:a/:b/ /app-shell/ 200
-/it/:a /app-shell/ 200
-/it/:a/ /app-shell/ 200
-/it/:a/:b /app-shell/ 200
-/it/:a/:b/ /app-shell/ 200
-/ja/:a /app-shell/ 200
-/ja/:a/ /app-shell/ 200
-/ja/:a/:b /app-shell/ 200
-/ja/:a/:b/ /app-shell/ 200
-/ko/:a /app-shell/ 200
-/ko/:a/ /app-shell/ 200
-/ko/:a/:b /app-shell/ 200
-/ko/:a/:b/ /app-shell/ 200
-/hi/:a /app-shell/ 200
-/hi/:a/ /app-shell/ 200
-/hi/:a/:b /app-shell/ 200
-/hi/:a/:b/ /app-shell/ 200

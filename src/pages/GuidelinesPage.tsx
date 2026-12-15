@@ -8,7 +8,7 @@ import { Mascot } from '../components/Mascot';
 import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
-import { ROUTE_META } from '../seo/routeMeta';
+import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 
 const FINGER_MAP_DATA = [
   {
@@ -75,8 +75,8 @@ export const GuidelinesPage: React.FC = () => {
   usePageSEO({
     lang: currentLang,
     canonicalPath: '/guidelines/',
-    title: ROUTE_META.guidelines.title,
-    description: ROUTE_META.guidelines.description,
+    title: routeMetaFor('guidelines', currentLang).title,
+    description: routeMetaFor('guidelines', currentLang).description,
   });
   const [hoveredFingerIdx, setHoveredFingerIdx] = useState<number | null>(null);
   const [colorblindAssist, setColorblindAssist] = useState(true);
