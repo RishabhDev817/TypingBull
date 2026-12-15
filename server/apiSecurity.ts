@@ -58,6 +58,12 @@ export function takeRateLimit(key: string, limit: number, windowMs: number, now 
   return true;
 }
 
+/** True when `key` has used up `limit` in its current window. Unlike takeRateLimit, this does not count an attempt. */
+export function isRateLimited(key: string, limit: number, now = Date.now()): boolean {
+  const bucket = buckets.get(key);
+  return !!bucket && bucket.resetAt > now && bucket.count >= limit;
+}
+
 export function escapeHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

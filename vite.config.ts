@@ -149,6 +149,8 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    // Hashed build output only, so public/_headers can cache it as immutable. public/assets holds unhashed images.
+    assetsDir: 'static',
     rollupOptions: {
       input: {
         main: resolve(process.cwd(), 'index.html'),

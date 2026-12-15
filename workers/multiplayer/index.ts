@@ -21,6 +21,13 @@ import {
   type ClientMessage as ClassroomClientMessage,
   type ServerMessage as ClassroomServerMessage,
 } from '../../server/classroom/types.ts';
+import { clientIp, isAllowedOrigin, isRateLimited, takeRateLimit } from '../../server/apiSecurity.ts';
+
+// Failed room joins (wrong code, full room) allowed per IP per minute. Only failures count,
+// because a whole school can share one IP; this stops scripts guessing room codes.
+const MAX_FAILED_JOINS = 30;
+const FAILED_JOIN_WINDOW_MS = 60_000;
+const JOIN_LIMIT_ERROR = { code: 'RATE_LIMITED', message: 'Too many wrong room codes. Wait a minute and try again.' };
 
 export class MultiplayerArena extends DurableObject {
   public roomManager: RoomManager;
@@ -39,6 +46,7 @@ export class MultiplayerArena extends DurableObject {
     { sessionToken: string; playerId: string; code?: string; role?: 'teacher' | 'student' }
   >();
   private classroomRoomSockets = new Map<string, Set<UniversalWebSocket>>();
+  private socketIps = new WeakMap<object, string>();
   private classroomSessionTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor(ctx: DurableObjectState, env: any) {
@@ -112,6 +120,7 @@ export class MultiplayerArena extends DurableObject {
     // so the object must stay resident while anyone is connected; with the Hibernation API
     // Cloudflare could evict it between messages and every room would vanish.
     server.accept();
+    this.socketIps.set(server, clientIp(request));
     server.addEventListener('message', (event: MessageEvent) => {
       void this.webSocketMessage(server, event.data as string | ArrayBuffer);
     });
@@ -150,6 +159,14 @@ export class MultiplayerArena extends DurableObject {
       status: 101,
       webSocket: client,
     });
+  }
+
+  private joinBlocked(socket: object): boolean {
+    return isRateLimited(`badjoin:${this.socketIps.get(socket) ?? 'unknown'}`, MAX_FAILED_JOINS);
+  }
+
+  private noteFailedJoin(socket: object): void {
+    takeRateLimit(`badjoin:${this.socketIps.get(socket) ?? 'unknown'}`, MAX_FAILED_JOINS, FAILED_JOIN_WINDOW_MS);
   }
 
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
@@ -301,6 +318,10 @@ export class MultiplayerArena extends DurableObject {
 
       case 'JOIN_ROOM': {
         const { roomCode, name, avatarEmoji, sessionToken } = message.payload;
+        if (this.joinBlocked(socket)) {
+          this.connectionManager.sendToSocket(socket, { type: 'ERROR', payload: JOIN_LIMIT_ERROR });
+          return;
+        }
         if (!roomCode) {
           this.connectionManager.sendToSocket(socket, {
             type: 'ERROR',
@@ -358,6 +379,7 @@ export class MultiplayerArena extends DurableObject {
 
         const joinResult = this.roomManager.joinRoom(roomCode, player);
         if (!joinResult.success || !joinResult.room) {
+          this.noteFailedJoin(socket);
           this.connectionManager.sendToSocket(socket, {
             type: 'ERROR',
             payload: { code: 'JOIN_FAILED', message: joinResult.error || 'Failed to join room.' },
@@ -867,6 +889,10 @@ export class MultiplayerArena extends DurableObject {
 
       case 'JOIN_CLASSROOM': {
         const { code, studentName, avatarEmoji, sessionToken } = msg.payload;
+        if (this.joinBlocked(socket)) {
+          this.sendToClassroomSocket(socket, { type: 'ERROR', payload: JOIN_LIMIT_ERROR });
+          return;
+        }
         const effectiveSessionToken = sessionToken || meta.sessionToken;
         const result = this.classroomManager.joinRoom(
           code,
@@ -877,6 +903,7 @@ export class MultiplayerArena extends DurableObject {
         );
 
         if ('error' in result) {
+          this.noteFailedJoin(socket);
           this.sendToClassroomSocket(socket, {
             type: 'ERROR',
             payload: result.error,
@@ -1178,6 +1205,10 @@ export class MultiplayerArena extends DurableObject {
 
 export default {
   async fetch(request: Request, env: { ARENA: DurableObjectNamespace<MultiplayerArena> }) {
+    // Only the TypingBull site may open sockets; browsers always send Origin on WebSocket upgrades.
+    if (request.headers.get('Upgrade')?.toLowerCase() === 'websocket' && !isAllowedOrigin(request.headers.get('Origin'))) {
+      return new Response('Forbidden origin', { status: 403 });
+    }
     const id = env.ARENA.idFromName('global-practice-ground');
     const stub = env.ARENA.get(id);
     return stub.fetch(request);
