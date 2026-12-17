@@ -49,6 +49,7 @@ try {
   const { HOME_SEO_CONTENT } = await vite.ssrLoadModule('/src/seo/homeContent.ts');
   const { LANGUAGES } = await vite.ssrLoadModule('/src/i18n/ui.ts');
   const { PAGE_GUIDES } = await vite.ssrLoadModule('/src/seo/pageGuides.ts');
+  const { speedPagesText } = await vite.ssrLoadModule('/src/i18n/speedPages/index.ts');
   // Static footer links: the React footer and language switcher only exist after JS runs,
   // so without these the pages below are reachable only through the sitemap.
   const FOOTER_LINKS = [['/about/', 'About'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']];
@@ -217,14 +218,28 @@ try {
   }
 
   // ---- Translated sub-pages: /<lang>/learn/ etc. ----
+  // The typing test and average-speed pages carry their translated guide text and FAQ too.
+  const speedBody = (key, lang) => {
+    const t = speedPagesText(lang);
+    if (key === 'typingTest') {
+      return { sections: [{ h2: t.test.howH2, text: t.test.howP1 }, { h2: t.test.tipsH2, text: t.test.tips.join(' ') }], faq: t.test.faq, faqHeading: t.test.faqH2 };
+    }
+    if (key === 'averageTypingSpeed') {
+      const bands = Object.values(t.bands).map((b) => `${b.label}: ${b.blurb}`).join(' ');
+      const raise = t.speed.raise.map((r) => `${r.before}${r.link ? r.link.text : ''}${r.after || ''}`).join(' ');
+      return { sections: [{ h2: t.speed.bandsH2, text: bands }, { h2: t.speed.raiseH2, text: raise }], faq: t.speed.faq, faqHeading: t.speed.faqH2 };
+    }
+    return {};
+  };
   let translatedCount = 0;
   for (const [key, path] of Object.entries(LOCALIZED_PATHS)) {
     for (const lang of LOCALES.filter((l) => l !== 'en')) {
       const m = routeMetaFor(key, lang);
+      const body = speedBody(key, lang);
       write(`${lang}${path}index.html`, render({
         lang, path, title: m.title, description: m.description, h1: m.h1, intro: m.intro,
-        links: navLinks(lang), localized: true,
-        extraJsonLd: [crumbs(m.crumb, path, lang)],
+        links: navLinks(lang), localized: true, ...body,
+        extraJsonLd: [crumbs(m.crumb, path, lang), ...(body.faq ? [faqSchema(body.faq)] : [])],
       }));
       translatedCount++;
     }
@@ -233,7 +248,7 @@ try {
   // ---- _redirects: English-only pages under /<lang>/ go to the noindex app shell ----
   // Generated so the list follows LOCALES and LOCALIZED_PATHS. Translated pages are not listed,
   // so their static files above are served; anything else under /<lang>/ is a 404.
-  const englishOnly = ['typing-test', 'average-typing-speed', 'roadmap', 'about', 'contact', 'privacy', 'terms', 'guide'];
+  const englishOnly = ['roadmap', 'about', 'contact', 'privacy', 'terms', 'guide'];
   const appRoutes = ['learn', 'classroom', 'practice', 'play', 'practice-ground'];
   const localeRules = LOCALES.filter((l) => l !== 'en').flatMap((l) => [
     ...englishOnly.flatMap((p) => [`/${l}/${p} /app-shell/ 200`, `/${l}/${p}/ /app-shell/ 200`]),
@@ -291,8 +306,8 @@ try {
   }
   const sitePages = [
     ['/practice-ground/', 'src/pages/PlayPage.tsx'], ['/play/', 'src/pages/PlayPage.tsx'],
-    ['/typing-test/', 'src/pages/TypingTestPage.tsx src/components/TypingTest.tsx'],
-    ['/average-typing-speed/', 'src/pages/AverageTypingSpeedPage.tsx src/seo/typingStats.ts'],
+    ['/typing-test/', 'src/pages/TypingTestPage.tsx src/components/TypingTest.tsx src/i18n/speedPages'],
+    ['/average-typing-speed/', 'src/pages/AverageTypingSpeedPage.tsx src/seo/typingStats.ts src/i18n/speedPages'],
     ['/learn/', 'src/pages/LearnPage.tsx'], ['/practice/', 'src/pages/PracticePage.tsx'],
     ['/classroom/', 'src/pages/ClassroomPage.tsx src/pages/ClassroomLandingPage.tsx'],
     ['/guidelines/', 'src/pages/GuidelinesPage.tsx'], ['/about/', 'about/index.html src/pages/AboutPage.tsx'],

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { buildCanonicalUrl, canonicalFor, hreflangAlternates } from '../src/seo/canonical.ts';
 import { LOCALIZED_ROUTE_META } from '../src/seo/localizedRouteMeta.ts';
 import { ROUTE_META } from '../src/seo/routeMeta.ts';
+import { SPEED_PAGES_TEXT } from '../src/i18n/speedPages/index.ts';
 
 test('English home canonical is the bare origin', () => {
   assert.equal(buildCanonicalUrl('/', 'en'), 'https://typingbull.com/');
@@ -75,14 +76,15 @@ test('localized pages keep their language; English-only pages canonicalize to En
   assert.equal(canonicalFor('/es/', 'es'), 'https://typingbull.com/es/');
   assert.equal(canonicalFor('/', 'ja'), 'https://typingbull.com/ja/');
   assert.equal(canonicalFor('/es/learn/', 'es'), 'https://typingbull.com/es/learn/');
-  assert.equal(canonicalFor('/de/typing-test/', 'de'), 'https://typingbull.com/typing-test/');
+  assert.equal(canonicalFor('/de/typing-test/', 'de'), 'https://typingbull.com/de/typing-test/');
+  assert.equal(canonicalFor('/pt/average-typing-speed/', 'pt'), 'https://typingbull.com/pt/average-typing-speed/');
   assert.equal(canonicalFor('/es/about', 'es'), 'https://typingbull.com/about/');
 
-  assert.deepEqual(hreflangAlternates('/es/typing-test/'), [
-    ['x-default', 'https://typingbull.com/typing-test/'],
-    ['en', 'https://typingbull.com/typing-test/'],
+  assert.deepEqual(hreflangAlternates('/es/about/'), [
+    ['x-default', 'https://typingbull.com/about/'],
+    ['en', 'https://typingbull.com/about/'],
   ]);
-  for (const path of ['/fr/', '/play/', '/ko/classroom/']) {
+  for (const path of ['/fr/', '/play/', '/ko/classroom/', '/es/typing-test/', '/ja/average-typing-speed/']) {
     const alts = hreflangAlternates(path);
     assert.equal(alts.length, 10, path);
     assert.ok(alts.some(([h, href]) => h === 'hi' && href.startsWith('https://typingbull.com/hi/')), path);
@@ -90,7 +92,9 @@ test('localized pages keep their language; English-only pages canonicalize to En
 });
 
 test('every localized sub-page has meta within length limits in every language', () => {
-  for (const [lang, pages] of Object.entries(LOCALIZED_ROUTE_META)) {
+  for (const [lang, base] of Object.entries(LOCALIZED_ROUTE_META)) {
+    const speed = SPEED_PAGES_TEXT[lang as keyof typeof SPEED_PAGES_TEXT];
+    const pages = { ...base, typingTest: speed.testMeta, averageTypingSpeed: speed.speedMeta };
     for (const [key, m] of Object.entries(pages)) {
       const id = `${lang}/${key}`;
       assert.ok(m.title.length <= 60, `${id} title ${m.title.length}`);
