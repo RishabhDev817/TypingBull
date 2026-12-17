@@ -52,6 +52,12 @@ const CONTINUE_LESSON: Copy = {
   en: 'Continue where you left off', es: 'Continúa donde lo dejaste', ja: '続きから再開', fr: 'Reprendre là où vous en étiez', de: 'Dort weitermachen, wo du warst',
   pt: 'Continue de onde parou', ko: '이어서 학습하기', it: 'Riprendi da dove eri rimasto', hi: 'जहाँ छोड़ा था वहीं से जारी रखें',
 };
+/** Hidden heading so the quick-action cards (h3) sit under an h2, not straight under the h1. */
+const QUICK_ACTIONS_HEADING: Copy = {
+  en: 'Quick practice and tools', es: 'Práctica rápida y herramientas', ja: 'クイック練習とツール', fr: 'Pratique rapide et outils',
+  de: 'Schnelles Üben und Werkzeuge', pt: 'Prática rápida e ferramentas', ko: '빠른 연습과 도구', it: 'Pratica veloce e strumenti',
+  hi: 'झटपट अभ्यास और टूल',
+};
 const CLASSROOM_CARD: Record<string, { title: string; body: string; create: string; join: string }> = {
   en: { title: 'Teaching a class?', body: 'Run a live typing lesson or race with a 6-character code. Students need no account.', create: 'Create a classroom', join: 'Join with a code' },
   es: { title: '¿Das clase?', body: 'Dirige una lección o carrera en vivo con un código de 6 caracteres. Los alumnos no necesitan cuenta.', create: 'Crear un aula', join: 'Unirse con un código' },
@@ -150,6 +156,7 @@ export const DashboardPage: React.FC = () => {
             </motion.div>
 
             {/* 2. Quick Actions (4 Cards) */}
+            <h2 className="sr-only">{QUICK_ACTIONS_HEADING[currentLang] || QUICK_ACTIONS_HEADING.en}</h2>
             <motion.div
               variants={itemVariants}
               className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3 mb-3.5 items-stretch"
