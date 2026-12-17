@@ -48,6 +48,7 @@ try {
   const { TYPING_TEST_FAQ, AVERAGE_SPEED_FAQ } = await vite.ssrLoadModule('/src/seo/pageFaqs.ts');
   const { HOME_SEO_CONTENT } = await vite.ssrLoadModule('/src/seo/homeContent.ts');
   const { LANGUAGES } = await vite.ssrLoadModule('/src/i18n/ui.ts');
+  const { PAGE_GUIDES } = await vite.ssrLoadModule('/src/seo/pageGuides.ts');
   // Static footer links: the React footer and language switcher only exist after JS runs,
   // so without these the pages below are reachable only through the sitemap.
   const FOOTER_LINKS = [['/about/', 'About'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']];
@@ -74,6 +75,12 @@ try {
 
   const removeJsonLd = (html, test) =>
     html.replace(/[ \t]*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\n?/g, (m) => (test(m) ? '' : m));
+
+  const SHELL_STYLE = `<style>.seo-shell{min-height:100vh;box-sizing:border-box;padding:48px max(20px,calc((100% - 760px) / 2));font-family:Nunito,system-ui,sans-serif;line-height:1.6;background:#0b0a13;color:#e5e7eb}.seo-shell h1{font-size:2rem;line-height:1.2}.seo-shell a{color:#c4b5fd}.seo-shell ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}[data-theme=light] .seo-shell{background:#f8fafc;color:#1f2937}[data-theme=light] .seo-shell a{color:#6d28d9}</style>`;
+  const shellFooter = () => `<footer>
+          <nav aria-label="Site"><ul>${FOOTER_LINKS.map(([href, label]) => `<li><a href="${ORIGIN}${href}">${label}</a></li>`).join('')}</ul></nav>
+          <nav aria-label="Languages"><ul>${LOCALES.map((l) => `<li><a href="${url(l, '/')}" hreflang="${l}" lang="${l}">${esc(LANGUAGES[l].nativeName)}</a></li>`).join('')}</ul></nav>
+        </footer>`;
 
   /** Builds one static page from the shared template. */
   function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, sections = [], faq = [], faqHeading = 'FAQ', links, home, localized = home, noindex, extraJsonLd = [] }) {
@@ -141,13 +148,10 @@ try {
         <p>${esc(intro)}</p>
         <nav aria-label="TypingBull"><ul>${linkHtml}</ul></nav>
         ${sectionHtml}${faqHtml}
-        <footer>
-          <nav aria-label="Site"><ul>${FOOTER_LINKS.map(([href, label]) => `<li><a href="${ORIGIN}${href}">${label}</a></li>`).join('')}</ul></nav>
-          <nav aria-label="Languages"><ul>${LOCALES.map((l) => `<li><a href="${url(l, '/')}" hreflang="${l}" lang="${l}">${esc(LANGUAGES[l].nativeName)}</a></li>`).join('')}</ul></nav>
-        </footer>
+        ${shellFooter()}
       </main>
     </div>`;
-    html = html.replace('</head>', `    <style>.seo-shell{min-height:100vh;box-sizing:border-box;padding:48px max(20px,calc((100% - 760px) / 2));font-family:Nunito,system-ui,sans-serif;line-height:1.6;background:#0b0a13;color:#e5e7eb}.seo-shell h1{font-size:2rem;line-height:1.2}.seo-shell a{color:#c4b5fd}.seo-shell ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}[data-theme=light] .seo-shell{background:#f8fafc;color:#1f2937}[data-theme=light] .seo-shell a{color:#6d28d9}</style>\n  </head>`);
+    html = html.replace('</head>', `    ${SHELL_STYLE}\n  </head>`);
     html = html.replace('<div id="root"></div>', body);
     return html;
   }
@@ -191,22 +195,24 @@ try {
     mainEntity: items.map((i) => ({ '@type': 'Question', name: i.question, acceptedAnswer: { '@type': 'Answer', text: i.answer } })),
   });
   const pages = [
-    { ...ROUTE_META.learn, crumb: 'Learn' },
-    { ...ROUTE_META.play, crumb: 'Games' },
-    { ...ROUTE_META.practiceGround, crumb: 'Practice Ground' },
-    { ...ROUTE_META.practice, crumb: 'Practice' },
-    { ...ROUTE_META.guidelines, crumb: 'Guidelines' },
+    { ...ROUTE_META.learn, crumb: 'Learn', guide: PAGE_GUIDES.learn },
+    { ...ROUTE_META.play, crumb: 'Games', guide: PAGE_GUIDES.play },
+    { ...ROUTE_META.practiceGround, crumb: 'Practice Ground', guide: PAGE_GUIDES.practiceGround },
+    { ...ROUTE_META.practice, crumb: 'Practice', guide: PAGE_GUIDES.practice },
+    { ...ROUTE_META.guidelines, crumb: 'Guidelines', guide: PAGE_GUIDES.guidelines },
     { ...ROUTE_META.typingTest, crumb: 'Typing test', faq: TYPING_TEST_FAQ },
     { ...ROUTE_META.averageTypingSpeed, crumb: 'Average typing speed', faq: AVERAGE_SPEED_FAQ },
     { ...ROUTE_META.classroom, crumb: 'Classroom' },
   ];
   const localizedKeyByPath = Object.fromEntries(Object.entries(LOCALIZED_PATHS).map(([k, p]) => [p, k]));
   for (const p of pages) {
+    const faq = p.faq || p.guide?.faq;
     write(`${p.path.slice(1)}index.html`, render({
       lang: 'en', path: p.path, title: p.title, description: p.description,
-      h1: p.h1, intro: p.intro, links: navLinks('en'), faq: p.faq || [], faqHeading: 'Frequently asked questions',
+      h1: p.h1, intro: p.intro, links: navLinks('en'), sections: p.guide?.sections || [],
+      faq: faq || [], faqHeading: p.guide?.faqHeading || 'Frequently asked questions',
       localized: Boolean(localizedKeyByPath[p.path]),
-      extraJsonLd: [crumbs(p.crumb, p.path), ...(p.faq ? [faqSchema(p.faq)] : [])],
+      extraJsonLd: [crumbs(p.crumb, p.path), ...(faq ? [faqSchema(faq)] : [])],
     }));
   }
 
@@ -254,6 +260,20 @@ try {
     h1: 'Page not found', intro: 'That page does not exist or has moved. Try one of these instead.',
     links: navLinks('en'),
   }));
+
+  // ---- Static info pages (about, contact, terms): their own Vite entries ship the fallback text
+  // inside <noscript>, which crawlers that skip JavaScript give little weight. Show it as real HTML
+  // with the shared links; React replaces #root on mount. Privacy stays as is until its copy is reviewed.
+  for (const page of ['about', 'contact', 'terms']) {
+    const file = resolve(dist, page, 'index.html');
+    let html = readFileSync(file, 'utf8');
+    const m = html.match(/<noscript>\s*([\s\S]*?)\s*<\/noscript>/);
+    if (!m) throw new Error(`${page}/index.html: fallback <noscript> block not found`);
+    const homeLink = `<nav aria-label="TypingBull"><ul><li><a href="${ORIGIN}/">TypingBull home</a></li>${navLinks('en').map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul></nav>`;
+    html = html.replace(m[0], `<main class="seo-shell">\n        ${m[1]}\n        ${homeLink}\n        ${shellFooter()}\n      </main>`);
+    html = html.replace('</head>', `    ${SHELL_STYLE}\n  </head>`);
+    writeFileSync(file, html);
+  }
 
   // ---- Sitemap ----
   const lastmodFor = (...files) => {

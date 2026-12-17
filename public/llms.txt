@@ -1,0 +1,21 @@
+# TypingBull
+
+> Free touch typing lessons, typing games for kids, a typing speed test, live typing races and a live classroom mode for teachers. Runs in the browser, no sign-up. Available in English, Spanish, French, German, Portuguese, Italian, Japanese, Korean and Hindi.
+
+## Main pages
+
+- [Learn touch typing](https://typingbull.com/learn/): 685 short lessons in 25 chapters, from the home row to numbers and symbols, with up to 3 stars per lesson.
+- [Typing test](https://typingbull.com/typing-test/): 30-second to 5-minute test with net WPM and accuracy.
+- [Average typing speed](https://typingbull.com/average-typing-speed/): WPM bands from beginner to expert and common job targets.
+- [Typing practice](https://typingbull.com/practice/): timed passages across 12 levels, from short stories to stamina essays.
+- [Typing games](https://typingbull.com/play/): Lilypad Leap (5 levels, for young and new typists) and Neon Velocity (speed).
+- [Practice Ground](https://typingbull.com/practice-ground/): live multiplayer typing races for 2 to 8 players, with private room codes or bots.
+- [Classroom](https://typingbull.com/classroom/): a teacher creates a room with a 6-character code; students join with a name and the teacher sees speed and accuracy live.
+- [Touch typing guide](https://typingbull.com/guidelines/): home row finger placement, which finger types each key, posture.
+
+## About
+
+- [About](https://typingbull.com/about/)
+- [Contact](https://typingbull.com/contact/): support@typingbull.com
+- [Privacy](https://typingbull.com/privacy/)
+- [Terms](https://typingbull.com/terms/)

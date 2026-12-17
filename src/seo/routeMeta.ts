@@ -42,7 +42,7 @@ export const ROUTE_META = {
       'Race real players in live multiplayer typing races, or play a quick match against bots. Create a private room with a code to challenge friends or classmates.',
     h1: 'Practice Ground: live multiplayer typing races',
     intro:
-      'Jump into Quick Match, or create a private room and share the 5-digit code. Everyone types the same passage after a 3-2-1 countdown, with live progress bars and WPM for each racer.',
+      'Jump into Quick Match, or create a private room and share the 5-character code. Everyone types the same passage after a 3-2-1 countdown, with live progress bars and WPM for each racer.',
   },
   practice: {
     path: '/practice/',

@@ -9,6 +9,8 @@ import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
+import { PageGuide } from '../components/PageGuide';
+import { PAGE_GUIDES } from '../seo/pageGuides';
 
 const FINGER_MAP_DATA = [
   {
@@ -418,6 +420,8 @@ export const GuidelinesPage: React.FC = () => {
             <ArrowRight className="w-5 h-5" />
           </motion.button>
         </motion.div>
+
+        {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.guidelines} />}
     </motion.div>
   );
 };

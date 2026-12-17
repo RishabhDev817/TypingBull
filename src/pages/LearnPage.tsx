@@ -13,6 +13,8 @@ import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { LearnGuideSection } from '../components/educational/LearnGuideSection';
 import { SiteFooter } from '../components/navigation/SiteFooter';
+import { PageGuide } from '../components/PageGuide';
+import { PAGE_GUIDES } from '../seo/pageGuides';
 
 const SKIP_AHEAD_LABEL: Record<string, string> = {
   en: 'Already know the basics? Unlock all chapters',
@@ -255,6 +257,8 @@ export const LearnPage: React.FC = () => {
       <div className="max-w-6xl mx-auto w-full px-2">
         <LearnGuideSection />
       </div>
+
+      {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.learn} className="mt-10 px-2" />}
 
       <div className="mt-12 max-w-6xl mx-auto w-full">
         <SiteFooter />
