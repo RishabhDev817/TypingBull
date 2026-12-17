@@ -47,6 +47,10 @@ try {
   const { LOCALIZED_PATHS, routeMetaFor } = await vite.ssrLoadModule('/src/seo/localizedRouteMeta.ts');
   const { TYPING_TEST_FAQ, AVERAGE_SPEED_FAQ } = await vite.ssrLoadModule('/src/seo/pageFaqs.ts');
   const { HOME_SEO_CONTENT } = await vite.ssrLoadModule('/src/seo/homeContent.ts');
+  const { LANGUAGES } = await vite.ssrLoadModule('/src/i18n/ui.ts');
+  // Static footer links: the React footer and language switcher only exist after JS runs,
+  // so without these the pages below are reachable only through the sitemap.
+  const FOOTER_LINKS = [['/about/', 'About'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']];
 
   const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
   if (!template.includes('<div id="root"></div>')) {
@@ -137,6 +141,10 @@ try {
         <p>${esc(intro)}</p>
         <nav aria-label="TypingBull"><ul>${linkHtml}</ul></nav>
         ${sectionHtml}${faqHtml}
+        <footer>
+          <nav aria-label="Site"><ul>${FOOTER_LINKS.map(([href, label]) => `<li><a href="${ORIGIN}${href}">${label}</a></li>`).join('')}</ul></nav>
+          <nav aria-label="Languages"><ul>${LOCALES.map((l) => `<li><a href="${url(l, '/')}" hreflang="${l}" lang="${l}">${esc(LANGUAGES[l].nativeName)}</a></li>`).join('')}</ul></nav>
+        </footer>
       </main>
     </div>`;
     html = html.replace('</head>', `    <style>.seo-shell{min-height:100vh;box-sizing:border-box;padding:48px max(20px,calc((100% - 760px) / 2));font-family:Nunito,system-ui,sans-serif;line-height:1.6;background:#0b1020;color:#e5e7eb}.seo-shell h1{font-size:2rem;line-height:1.2}.seo-shell a{color:#f0922e}.seo-shell ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}[data-theme=light] .seo-shell{background:#f8fafc;color:#1f2937}[data-theme=light] .seo-shell a{color:#b45309}</style>\n  </head>`);
