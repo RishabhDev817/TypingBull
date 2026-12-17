@@ -7,7 +7,7 @@ export const BoardRow: React.FC<{ label: string; text: string; chars?: number }>
   while (tiles.length < chars) tiles.push(' ');
   return (
     <div className="flex items-center gap-2">
-      <span className="w-10 shrink-0 text-[9px] font-black uppercase tracking-widest text-amber-200/70">{label}</span>
+      <span className="w-10 shrink-0 text-[10px] font-medium text-amber-200/70">{label}</span>
       <div className="flex gap-[2px]" aria-hidden="true">
         {tiles.map((ch, i) => (
           <motion.span

@@ -13,6 +13,7 @@ import {
   type Waypoint,
 } from './lilypadData';
 import { lilypadAudio } from './lilypadAudio';
+import { applyBufferedKeys, MAX_BUFFERED_KEYS } from './typingBuffer';
 import { soundEngine } from '../../../utils/audio';
 import { AITutorReport } from '../../AITutorReport';
 import type { SessionResult } from '../../../engine/typingEngine';
@@ -70,6 +71,8 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
 
   const errorMapRef = useRef<Record<string, number>>({});
   const totalsMapRef = useRef<Record<string, number>>({});
+  // Keys typed mid-jump, applied to the next word on landing
+  const bufferRef = useRef<string[]>([]);
 
   const hiddenInputRef = useRef<HTMLInputElement>(null);
 
@@ -102,6 +105,7 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
       setTotalKeystrokes(0);
       setCorrectKeystrokes(0);
       errorMapRef.current = {};
+      bufferRef.current = [];
       totalsMapRef.current = {};
 
       if (newWaypoints.length > 0) {
@@ -232,7 +236,11 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
   // Keystroke input logic
   const handleCharInput = useCallback(
     (char: string) => {
-      if (isJumping || isVictory || !targetWord) return;
+      if (isVictory || !targetWord) return;
+      if (isJumping) {
+        if (bufferRef.current.length < MAX_BUFFERED_KEYS) bufferRef.current.push(char);
+        return;
+      }
 
       // Start timer on first keystroke and ensure ambient audio is playing
       if (!startTime) {
@@ -272,6 +280,30 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
     },
     [isJumping, isVictory, targetWord, startTime, typedInput, currentPadIndex, executeJump]
   );
+
+  // On landing, play back keys typed during the jump against the new word
+  useEffect(() => {
+    if (isJumping || isVictory || !targetWord || bufferRef.current.length === 0) return;
+    const keys = bufferRef.current;
+    bufferRef.current = [];
+    const r = applyBufferedKeys(targetWord, typedInput, keys);
+    for (const e of r.expected) totalsMapRef.current[e] = (totalsMapRef.current[e] || 0) + 1;
+    for (const m of r.missed) errorMapRef.current[m] = (errorMapRef.current[m] || 0) + 1;
+    setTotalKeystrokes((prev) => prev + r.total);
+    setCorrectKeystrokes((prev) => prev + r.correct);
+    setTypedInput(r.typed);
+    if (r.missed.length) {
+      setIsError(true);
+      lilypadAudio.playKeyError();
+      setTimeout(() => setIsError(false), 380);
+    } else if (r.correct) {
+      lilypadAudio.playKeyClick();
+    }
+    if (r.typed.length === targetWord.length) {
+      bufferRef.current = r.rest;
+      executeJump(currentPadIndex + 1, targetWord);
+    }
+  }, [isJumping, isVictory, targetWord, typedInput, currentPadIndex, executeJump]);
 
   // Global Keyboard Listener
   useEffect(() => {

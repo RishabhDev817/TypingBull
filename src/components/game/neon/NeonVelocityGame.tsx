@@ -31,6 +31,10 @@ import {
   getMultiplier
 } from './neonData';
 import { neonAudio } from './neonAudio';
+import {
+  createTrauma, addTrauma, stepTrauma, shakeOffset,
+  createHitStop, triggerHitStop, hitStopScale, prefersReducedMotion, easeOutBack,
+} from '../juice';
 import { soundEngine } from '../../../utils/audio';
 import { Mascot } from '../../Mascot';
 import { AITutorReport } from '../../AITutorReport';
@@ -113,7 +117,9 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     lastSpawnTime: 0,
     lastTime: 0,
     gridOffset: 0,
-    screenShake: 0,
+    trauma: createTrauma(),
+    hitStop: createHitStop(),
+    pops: [] as { x: number; y: number; text: string; age: number; color: string }[],
     redFlashAlpha: 0,
     animationFrameId: 0,
     isTurboActive: false,
@@ -155,7 +161,9 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     engine.lastSpawnTime = performance.now();
     engine.lastTime = performance.now();
     engine.gridOffset = 0;
-    engine.screenShake = 0;
+    engine.trauma = createTrauma();
+    engine.hitStop = createHitStop();
+    engine.pops = [];
     engine.redFlashAlpha = 0;
     engine.isTurboActive = false;
     engine.gameOverTriggered = false;
@@ -327,12 +335,14 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
 
           const canvas = canvasRef.current;
           if (canvas) {
+            // Work in CSS pixels: the loop draws after ctx.scale(dpr)
+            const { width: cssW, height: cssH } = canvas.getBoundingClientRect();
             const laneCenterRatio = (activeWord.lane + 0.5) / LANES_COUNT;
-            const vanishingX = canvas.width / 2;
-            const vanishingY = canvas.height * 0.28;
-            const playerY = canvas.height * 0.88;
-            const bottomTrackWidth = Math.min(960, canvas.width * 0.94);
-            const bottomTrackLeft = (canvas.width - bottomTrackWidth) / 2;
+            const vanishingX = cssW / 2;
+            const vanishingY = cssH * 0.28;
+            const playerY = cssH * 0.88;
+            const bottomTrackWidth = Math.min(960, cssW * 0.94);
+            const bottomTrackLeft = (cssW - bottomTrackWidth) / 2;
 
             const z = activeWord.progress;
             const topTrackWidth = bottomTrackWidth * 0.18;
@@ -380,12 +390,13 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
 
             const canvas = canvasRef.current;
             if (canvas) {
+              const { width: cssW, height: cssH } = canvas.getBoundingClientRect();
               const laneCenterRatio = (activeWord.lane + 0.5) / LANES_COUNT;
-              const vanishingX = canvas.width / 2;
-              const vanishingY = canvas.height * 0.28;
-              const playerY = canvas.height * 0.88;
-              const bottomTrackWidth = Math.min(960, canvas.width * 0.94);
-              const bottomTrackLeft = (canvas.width - bottomTrackWidth) / 2;
+              const vanishingX = cssW / 2;
+              const vanishingY = cssH * 0.28;
+              const playerY = cssH * 0.88;
+              const bottomTrackWidth = Math.min(960, cssW * 0.94);
+              const bottomTrackLeft = (cssW - bottomTrackWidth) / 2;
 
               const z = activeWord.progress;
               const topTrackWidth = bottomTrackWidth * 0.18;
@@ -396,6 +407,10 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
               const expY = vanishingY + (playerY - vanishingY) * z;
 
               const particleColor = activeWord.isTurboWord ? '#fbbf24' : LANE_COLORS[activeWord.lane].border;
+              // Medium feedback for a word, large for a turbo word
+              addTrauma(engine.trauma, activeWord.isTurboWord ? 0.45 : 0.22);
+              if (activeWord.isTurboWord) triggerHitStop(engine.hitStop, performance.now(), 60);
+              engine.pops.push({ x: expX, y: expY, text: `+${Math.round(wordBonus)}`, age: 0, color: particleColor });
               for (let i = 0; i < 28; i++) {
                 const angle = Math.random() * Math.PI * 2;
                 const spd = 90 + Math.random() * 280;
@@ -429,7 +444,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
           setIsTurbo(false);
           setMultiplier(1);
           setStreak(0);
-          engine.screenShake = 6;
+          addTrauma(engine.trauma, 0.18);
         }
       } else {
         neonAudio.playTypoZap();
@@ -465,6 +480,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     if (!ctx) return;
 
     let isRunning = true;
+    const reducedMotion = prefersReducedMotion();
 
     const handleResize = () => {
       if (!canvas) return;
@@ -484,6 +500,8 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
       const engine = engineRef.current;
       const dt = Math.min(0.08, (currentTime - engine.lastTime) / 1000);
       engine.lastTime = currentTime;
+      // Words slow almost to a stop during a hit-stop; player input and effects keep real time
+      const simDt = dt * hitStopScale(engine.hitStop, currentTime);
 
       const rect = canvas.getBoundingClientRect();
       const width = rect.width;
@@ -529,7 +547,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
 
         for (let i = engine.words.length - 1; i >= 0; i--) {
           const w = engine.words[i];
-          w.progress += w.speed * dt;
+          w.progress += w.speed * simDt;
 
           if (w.progress >= 1.0) {
             // Player hit / Shield damage
@@ -543,8 +561,10 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
             setStreak(0);
             setMultiplier(1);
 
-            engine.screenShake = 18;
-            engine.redFlashAlpha = 0.55;
+            addTrauma(engine.trauma, 0.8);
+            triggerHitStop(engine.hitStop, currentTime, 100);
+            // Reduced motion swaps the strong flash for a light tint
+            engine.redFlashAlpha = reducedMotion ? 0.18 : 0.45;
 
             if (engine.lockedWordId === w.id) {
               engine.lockedWordId = null;
@@ -562,9 +582,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
         engine.playerLaneX += (engine.targetPlayerLaneX - engine.playerLaneX) * lerpSpeed;
       }
 
-      if (engine.screenShake > 0) {
-        engine.screenShake = Math.max(0, engine.screenShake - 45 * dt);
-      }
+      stepTrauma(engine.trauma, dt);
       if (engine.redFlashAlpha > 0) {
         engine.redFlashAlpha = Math.max(0, engine.redFlashAlpha - 1.8 * dt);
       }
@@ -572,10 +590,9 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
       // 2. RENDERING
       ctx.save();
 
-      if (engine.screenShake > 0) {
-        const sx = (Math.random() - 0.5) * engine.screenShake;
-        const sy = (Math.random() - 0.5) * engine.screenShake;
-        ctx.translate(sx, sy);
+      if (engine.trauma.value > 0) {
+        const o = shakeOffset(engine.trauma, 14, reducedMotion ? 0 : 1);
+        ctx.translate(o.x, o.y);
       }
 
       // Sky Gradient
@@ -1051,6 +1068,24 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
       }
 
       ctx.restore();
+
+      // Score pops: rise, overshoot in, fade out
+      const POP_LIFE = 0.9;
+      engine.pops = engine.pops.filter((p) => (p.age += dt) < POP_LIFE);
+      if (engine.pops.length) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const p of engine.pops) {
+          const k = p.age / POP_LIFE;
+          const scale = 0.6 + 0.4 * easeOutBack(Math.min(1, p.age / 0.2));
+          ctx.globalAlpha = k < 0.65 ? 1 : 1 - (k - 0.65) / 0.35;
+          ctx.font = `700 ${Math.round(18 * scale)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y - 36 * (1 - (1 - k) * (1 - k)));
+        }
+        ctx.restore();
+      }
 
       if (engine.redFlashAlpha > 0) {
         ctx.fillStyle = `rgba(239, 68, 68, ${engine.redFlashAlpha})`;

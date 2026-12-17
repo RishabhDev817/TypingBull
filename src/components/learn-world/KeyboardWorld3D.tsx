@@ -2,19 +2,28 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { gsap } from 'gsap';
+import { Lock } from 'lucide-react';
 import { trackPoint, stationT, shortestTarget, seededRandom, type Vec3 } from './worldMath';
 
 export interface WorldStation {
   id: string;
   label: string;
-  icon: string;
   color: string;
   unlocked: boolean;
 }
 
+export type WorldTheme = 'light' | 'dark';
+
+/** Light, sky and window colours for day and night. The planet keeps its own colours. */
+const THEMES = {
+  light: { hemiSky: 0xfff6e8, hemiGround: 0x7a9a6a, hemi: 1.45, sun: 0xfff1d6, sunI: 2.3, glow: 0xffffff, glowO: 0.18, window: 0xcfe3ec, cloud: 0xffffff, cloudO: 0.95, stars: false },
+  dark: { hemiSky: 0x8ea2d8, hemiGround: 0x1d1730, hemi: 0.95, sun: 0xb8c8ff, sunI: 1.2, glow: 0x8b7cf6, glowO: 0.08, window: 0xffcf66, cloud: 0x9aa3c7, cloudO: 0.55, stars: true },
+} as const;
+
 interface KeyboardWorld3DProps {
   stations: WorldStation[];
   selected: number;
+  theme: WorldTheme;
   reducedMotion: boolean;
   onSelect: (index: number) => void;
   onDepart?: () => void;
@@ -50,6 +59,7 @@ function basisQuaternion(up: THREE.Vector3, forward: THREE.Vector3) {
 export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
   stations,
   selected,
+  theme,
   reducedMotion,
   onSelect,
   onDepart,
@@ -59,9 +69,9 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
   const hostRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLButtonElement | null)[]>([]);
   // Live values the render loop reads without restarting the scene
-  const live = useRef({ selected, reducedMotion, onSelect, onDepart, onArrive, onUnsupported });
-  live.current = { selected, reducedMotion, onSelect, onDepart, onArrive, onUnsupported };
-  const api = useRef<{ travelTo: (i: number) => void; recolor: (s: WorldStation[]) => void } | null>(null);
+  const live = useRef({ selected, theme, reducedMotion, onSelect, onDepart, onArrive, onUnsupported });
+  live.current = { selected, theme, reducedMotion, onSelect, onDepart, onArrive, onUnsupported };
+  const api = useRef<{ travelTo: (i: number) => void; recolor: (s: WorldStation[]) => void; setTheme: (t: WorldTheme) => void } | null>(null);
 
   const n = stations.length;
 
@@ -94,8 +104,9 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
     controls.zoomSpeed = 0.6;
 
     // ── Light and sky ────────────────────────────────────────────
-    scene.add(new THREE.HemisphereLight(0xffe7cc, 0x3b2a55, 1.25));
-    const sun = new THREE.DirectionalLight(0xfff0d8, 2.1);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffffff, 1);
     scene.add(sun);
     // The sun rides with the camera so the side being looked at is always lit
     camera.add(sun);
@@ -110,12 +121,11 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
       starPos.set([d.x, d.y, d.z], i * 3);
     }
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff4e0, size: 0.06, sizeAttenuation: true })));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff4e0, size: 0.06, sizeAttenuation: true }));
+    scene.add(stars);
 
-    const glow = new THREE.Mesh(
-      new THREE.SphereGeometry(1.16, 48, 32),
-      new THREE.MeshBasicMaterial({ color: 0xff9ec4, transparent: true, opacity: 0.1, side: THREE.BackSide, depthWrite: false }),
-    );
+    const glowMat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false });
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(1.16, 48, 32), glowMat);
     scene.add(glow);
 
     // ── Railway curve ────────────────────────────────────────────
@@ -206,7 +216,7 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
     const platformGeo = new THREE.BoxGeometry(0.11, 0.008, 0.06);
     const houseMat = new THREE.MeshStandardMaterial({ color: 0xf3e6cf, roughness: 0.8 });
     const platformMat = new THREE.MeshStandardMaterial({ color: 0xcdbfa8, roughness: 0.9 });
-    const windowMat = new THREE.MeshBasicMaterial({ color: 0xffd36b });
+    const windowMat = new THREE.MeshBasicMaterial();
     const windowGeo = new THREE.BoxGeometry(0.014, 0.014, 0.002);
 
     stations.forEach((s, i) => {
@@ -417,10 +427,25 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
         },
       });
     };
+    const setTheme = (t: WorldTheme) => {
+      const th = THEMES[t];
+      hemi.color.set(th.hemiSky);
+      hemi.groundColor.set(th.hemiGround);
+      hemi.intensity = th.hemi;
+      sun.color.set(th.sun);
+      sun.intensity = th.sunI;
+      glowMat.color.set(th.glow);
+      glowMat.opacity = th.glowO;
+      windowMat.color.set(th.window);
+      cloudMat.color.set(th.cloud);
+      cloudMat.opacity = th.cloudO;
+      stars.visible = th.stars;
+    };
+    setTheme(live.current.theme);
     const recolor = (list: WorldStation[]) => {
       list.forEach((s, i) => roofMats[i]?.color.set(s.unlocked ? s.color : LOCKED_ROOF));
     };
-    api.current = { travelTo, recolor };
+    api.current = { travelTo, recolor, setTheme };
 
     // ── Picking ──────────────────────────────────────────────────
     const raycaster = new THREE.Raycaster();
@@ -482,11 +507,7 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
       const dt = Math.min(clock.getDelta(), 0.05);
       if (!visible) return;
       const motion = !live.current.reducedMotion;
-      if (motion) {
-        clouds.rotation.y += dt * 0.02;
-        const pulse = 1 + Math.sin(clock.elapsedTime * 3) * 0.12;
-        ring.scale.setScalar(pulse);
-      }
+      if (motion) clouds.rotation.y += dt * 0.02;
 
       // Steam while the train is moving
       if (state.riding && motion) {
@@ -560,6 +581,7 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
 
   useEffect(() => { api.current?.travelTo(selected); }, [selected]);
   useEffect(() => { api.current?.recolor(stations); }, [stations]);
+  useEffect(() => { api.current?.setTheme(theme); }, [theme]);
 
   return (
     <div ref={hostRef} className="absolute inset-0 overflow-hidden" style={{ cursor: 'grab' }}>
@@ -571,16 +593,18 @@ export const KeyboardWorld3D: React.FC<KeyboardWorld3DProps> = ({
           onClick={() => onSelect(i)}
           aria-label={s.label}
           aria-current={i === selected ? 'true' : undefined}
-          className={`absolute left-0 top-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-extrabold shadow-lg backdrop-blur-md transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${
+          className={`absolute left-0 top-0 flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium shadow-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
             i === selected
-              ? 'bg-amber-300 text-slate-900'
+              ? 'bg-amber-400 text-slate-950'
               : s.unlocked
-              ? 'bg-slate-900/75 text-white hover:bg-slate-800'
-              : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800'
+              ? 'bg-white/90 text-slate-800 hover:bg-white dark:bg-slate-950/80 dark:text-slate-100 dark:hover:bg-slate-900'
+              : 'bg-white/70 text-slate-500 hover:bg-white/90 dark:bg-slate-950/60 dark:text-slate-400 dark:hover:bg-slate-900'
           }`}
           style={{ visibility: 'hidden', willChange: 'transform' }}
         >
-          <span aria-hidden="true" className="mr-1">{s.unlocked ? s.icon : '🔒'}</span>
+          {s.unlocked
+            ? <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: s.color }} />
+            : <Lock aria-hidden="true" className="h-3 w-3 shrink-0" strokeWidth={1.75} />}
           {s.label}
         </button>
       ))}

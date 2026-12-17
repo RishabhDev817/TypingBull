@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Lock, Star, Check, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, Star, Check, Play, X, Keyboard, TrendingUp, Hash, Puzzle, Gauge } from 'lucide-react';
 import { CHAPTERS, SECTIONS, getSectionById } from '../../data/curriculum';
 import { getLessonsForChapter } from '../../data/lessons/index';
 import { getLocalizedChapter } from '../../data/curriculumI18n';
 import { getLessonProgressById, isLessonUnlocked } from '../../engine/sessionStore';
 import { useI18n } from '../../context/I18nContext';
+import { useTheme } from '../../context/ThemeContext';
 import { KeyboardWorld3D, type WorldStation } from './KeyboardWorld3D';
 import { stepIndex } from './worldMath';
 import { BoardRow } from '../railway/DepartureBoard';
@@ -17,7 +18,7 @@ type Labels = {
 };
 
 const LABELS: Record<string, Labels> = {
-  en: { now: 'Now', next: 'Next', platform: 'Platform', continueTo: 'Continue to', start: 'Start lesson', replay: 'Replay chapter', locked: 'Locked', lockedHint: 'Finish the station before this one to unlock it.', lessons: 'lessons', departing: 'Departing', hint: 'Drag to spin the world. Tap a station, use the arrow keys or the stops below to travel.' },
+  en: { now: 'Now', next: 'Next', platform: 'Platform', continueTo: 'Continue to', start: 'Start lesson', replay: 'Replay chapter', locked: 'Locked', lockedHint: 'Finish the station before this one to open it.', lessons: 'lessons', departing: 'Departing', hint: 'Drag to spin the world. Tap a station, use the arrow keys or the stops below to travel.' },
   es: { now: 'Ahora', next: 'Siguiente', platform: 'Andén', continueTo: 'Continuar a', start: 'Empezar lección', replay: 'Repetir capítulo', locked: 'Bloqueado', lockedHint: 'Termina la estación anterior para desbloquearla.', lessons: 'lecciones', departing: 'Saliendo', hint: 'Arrastra para girar el mundo. Toca una estación, usa las flechas o las paradas de abajo para viajar.' },
   fr: { now: 'Ici', next: 'Suivant', platform: 'Quai', continueTo: 'Continuer vers', start: 'Commencer la leçon', replay: 'Rejouer le chapitre', locked: 'Verrouillé', lockedHint: 'Terminez la gare précédente pour la débloquer.', lessons: 'leçons', departing: 'Départ', hint: 'Faites glisser pour tourner le monde. Touchez une gare, utilisez les flèches ou les arrêts en bas pour voyager.' },
   de: { now: 'Jetzt', next: 'Nächster', platform: 'Gleis', continueTo: 'Weiter nach', start: 'Lektion starten', replay: 'Kapitel wiederholen', locked: 'Gesperrt', lockedHint: 'Schließe den Bahnhof davor ab, um ihn freizuschalten.', lessons: 'Lektionen', departing: 'Abfahrt', hint: 'Ziehen, um die Welt zu drehen. Tippe auf einen Bahnhof oder nutze die Pfeiltasten oder die Halte unten.' },
@@ -28,22 +29,52 @@ const LABELS: Record<string, Labels> = {
   hi: { now: 'अभी', next: 'अगला', platform: 'प्लेटफ़ॉर्म', continueTo: 'आगे बढ़ें:', start: 'पाठ शुरू करें', replay: 'चैप्टर दोहराएँ', locked: 'लॉक', lockedHint: 'इसे खोलने के लिए पिछला स्टेशन पूरा करें।', lessons: 'पाठ', departing: 'रवाना', hint: 'दुनिया घुमाने के लिए खींचें। स्टेशन पर टैप करें, या तीर कुंजियों और नीचे के स्टॉप से यात्रा करें।' },
 };
 
+/** One line icon per curriculum section, shown in the stops along the bottom. */
+const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
+  'core-keyboard': Keyboard,
+  'basic-fluency': TrendingUp,
+  'specialized-mechanics': Hash,
+  'micro-drills': Puzzle,
+  'advanced-speed': Gauge,
+};
+
+/** Sky behind the planet. Night is deep blue with a dusk band; day is clear blue into a warm horizon. */
+const SKY = {
+  dark: 'linear-gradient(180deg, #0b1020 0%, #141a33 55%, #2a2547 100%)',
+  light: 'linear-gradient(180deg, #a9d8f0 0%, #d6ecf5 55%, #f6e7d2 100%)',
+} as const;
+
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 interface LearnWorldProps {
   selectedChapterId: string;
   onSelectChapter: (id: string) => void;
   /** Changes when skip-ahead is turned on, so lock states are read again. */
   unlockKey: unknown;
-  onUnsupported: () => void;
+  height: string;
 }
 
-export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSelectChapter, unlockKey, onUnsupported }) => {
+const surface = 'border border-black/5 bg-white/90 text-slate-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-950/80 dark:text-slate-100';
+const iconBtn = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-black/5 dark:text-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500';
+
+export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSelectChapter, unlockKey, height }) => {
   const navigate = useNavigate();
   const { currentLang } = useI18n();
+  const { activeTheme } = useTheme();
   const L = LABELS[currentLang] || LABELS.en;
   const reducedMotion = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     [],
   );
+  // Without WebGL the board, panel and stops still work over a plain sky
+  const [supported, setSupported] = useState(hasWebGL);
 
   const chapters = useMemo(() => [...CHAPTERS].sort((a, b) => a.order - b.order), []);
   const localized = useMemo(() => chapters.map(ch => getLocalizedChapter(ch, currentLang)), [chapters, currentLang]);
@@ -52,7 +83,6 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
     () => localized.map(ch => ({
       id: ch.id,
       label: ch.title,
-      icon: ch.icon,
       color: ch.color,
       unlocked: isLessonUnlocked(ch.lessonRange[0]),
     })),
@@ -83,6 +113,7 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
 
   const chapter = localized[selected];
   const station = stations[selected];
+  const prevIdx = stepIndex(selected, chapters.length, -1);
   const nextIdx = stepIndex(selected, chapters.length, 1);
   const section = getSectionById(chapter.sectionId);
 
@@ -101,43 +132,33 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
 
   return (
     <div
-      className="relative w-full overflow-hidden rounded-3xl border border-white/10 shadow-2xl"
-      style={{
-        height: 'max(560px, calc(100vh - 170px))',
-        background: 'radial-gradient(120% 90% at 50% 15%, #3b2a63 0%, #241a45 40%, #120d26 75%, #0b0818 100%)',
-      }}
+      className="relative w-full overflow-hidden rounded-2xl border border-black/5 dark:border-white/10"
+      style={{ height, background: SKY[activeTheme] }}
     >
-      <KeyboardWorld3D
-        stations={stations}
-        selected={selected}
-        reducedMotion={reducedMotion}
-        onSelect={go}
-        onDepart={() => setRiding(true)}
-        onArrive={() => setRiding(false)}
-        onUnsupported={onUnsupported}
-      />
+      {supported && (
+        <KeyboardWorld3D
+          stations={stations}
+          selected={selected}
+          theme={activeTheme}
+          reducedMotion={reducedMotion}
+          onSelect={go}
+          onDepart={() => setRiding(true)}
+          onArrive={() => setRiding(false)}
+          onUnsupported={() => setSupported(false)}
+        />
+      )}
 
       {/* Departure board */}
-      <div className="pointer-events-auto absolute left-3 top-3 z-10 flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-900/80 p-2 shadow-xl backdrop-blur-md">
-        <button
-          type="button"
-          onClick={() => go(stepIndex(selected, chapters.length, -1))}
-          aria-label={`${L.continueTo} ${localized[stepIndex(selected, chapters.length, -1)].title}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
-        >
-          <ChevronLeft className="h-4 w-4" />
+      <div className={`absolute left-3 top-3 z-10 flex items-center gap-2 rounded-xl p-2 ${surface}`}>
+        <button type="button" onClick={() => go(prevIdx)} aria-label={localized[prevIdx].title} title={localized[prevIdx].title} className={iconBtn}>
+          <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
         </button>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 rounded-lg bg-slate-900 px-2 py-1.5">
           <BoardRow label={L.now} text={riding ? L.departing : chapter.title} />
           <BoardRow label={L.next} text={localized[nextIdx].title} />
         </div>
-        <button
-          type="button"
-          onClick={() => go(nextIdx)}
-          aria-label={`${L.continueTo} ${localized[nextIdx].title}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
-        >
-          <ChevronRight className="h-4 w-4" />
+        <button type="button" onClick={() => go(nextIdx)} aria-label={localized[nextIdx].title} title={localized[nextIdx].title} className={iconBtn}>
+          <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
         </button>
         <p className="sr-only" aria-live="polite">
           {riding ? L.departing : `${L.now}: ${chapter.title}. ${L.next}: ${localized[nextIdx].title}.`}
@@ -147,54 +168,58 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
       {/* Station panel */}
       <AnimatePresence>
         {panelOpen && !riding && (
-          <motion.aside
+          <motion.section
             key={chapter.id}
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 24 }}
-            transition={{ duration: 0.25 }}
-            className="absolute z-10 flex flex-col gap-3 overflow-y-auto rounded-3xl border border-white/15 bg-slate-900/85 p-4 text-white shadow-2xl backdrop-blur-xl
-              inset-x-3 bottom-20 max-h-[45%]
-              md:inset-x-auto md:right-3 md:top-3 md:bottom-20 md:max-h-none md:w-[340px]"
+            aria-label={chapter.title}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+            className={`absolute z-10 flex flex-col gap-4 overflow-y-auto rounded-2xl p-5
+              inset-x-3 bottom-20 max-h-[46%]
+              md:inset-x-auto md:right-3 md:top-3 md:bottom-20 md:max-h-none md:w-[340px] ${surface}`}
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  {section?.icon} {section?.title}
+              <div className="min-w-0">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {L.platform} {chapter.order + 1} · {section?.title}
                 </p>
-                <h2 className="mt-1 text-2xl font-extrabold leading-tight">
-                  <span aria-hidden="true" className="mr-1.5">{chapter.icon}</span>{chapter.title}
+                <h2 className="mt-1 flex items-center gap-2 text-xl font-semibold leading-tight">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: chapter.color }} />
+                  {chapter.title}
                 </h2>
               </div>
-              <span className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[10px] font-black uppercase tracking-widest text-amber-200">
-                {L.platform} {chapter.order + 1}
-              </span>
+              <button type="button" onClick={() => setPanelOpen(false)} aria-label="Close" className={iconBtn}>
+                <X className="h-4 w-4" strokeWidth={1.75} />
+              </button>
             </div>
-            <p className="text-sm text-slate-300">{chapter.description}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-300">{chapter.description}</p>
 
-            <div className="flex items-center gap-3 text-xs font-extrabold">
-              <span className="rounded-xl bg-emerald-500/20 px-2.5 py-1 text-emerald-300">{doneCount}/{lessons.length} {L.lessons}</span>
-              <span className="flex items-center gap-1 rounded-xl bg-amber-500/20 px-2.5 py-1 text-amber-300">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />{starCount}/{lessons.length * 3}
-              </span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full transition-all" style={{ width: `${lessons.length ? (doneCount / lessons.length) * 100 : 0}%`, background: chapter.color }} />
+            <div>
+              <div className="flex items-baseline justify-between text-sm tabular-nums">
+                <span>{doneCount}/{lessons.length} {L.lessons}</span>
+                <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                  <Star className="h-3.5 w-3.5" strokeWidth={1.75} />{starCount}/{lessons.length * 3}
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${lessons.length ? (doneCount / lessons.length) * 100 : 0}%`, background: chapter.color }} />
+              </div>
             </div>
 
             {station.unlocked ? (
               <button
                 type="button"
                 onClick={() => navigate(`/learn/${nextLesson?.id ?? lessons[0].id}`)}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-amber-300 px-4 text-sm font-extrabold text-slate-900 hover:bg-amber-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200"
+                className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 text-sm font-medium text-slate-950 hover:bg-amber-300 active:scale-[0.98] transition-[background-color,transform] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
               >
-                <Play className="h-4 w-4 fill-slate-900" />
+                <Play className="h-4 w-4" strokeWidth={1.75} />
                 {allDone || !nextLesson ? L.replay : `${L.start} ${nextLesson.id}`}
               </button>
             ) : (
-              <div className="flex items-center gap-2 rounded-2xl bg-white/5 px-3 py-2.5 text-xs font-bold text-slate-300">
-                <Lock className="h-4 w-4 shrink-0" />{L.lockedHint}
-              </div>
+              <p className="flex items-center gap-2 rounded-lg bg-black/5 px-3 py-2.5 text-sm text-slate-600 dark:bg-white/5 dark:text-slate-300">
+                <Lock className="h-4 w-4 shrink-0" strokeWidth={1.75} />{L.lockedHint}
+              </p>
             )}
 
             <ol className="grid grid-cols-6 gap-1.5" aria-label={`${chapter.title}: ${L.lessons}`}>
@@ -205,38 +230,28 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
                     disabled={!l.unlocked}
                     onClick={() => navigate(`/learn/${l.id}`)}
                     aria-label={`${l.id}${l.done ? ` ✓ ${l.stars}★` : ''}${l.unlocked ? '' : ` ${L.locked}`}`}
-                    className={`relative flex h-9 w-full items-center justify-center rounded-lg text-[11px] font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-amber-300 ${
+                    className={`flex h-9 w-full items-center justify-center rounded-md text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-amber-500 ${
                       l.done
-                        ? 'bg-emerald-500/25 text-emerald-200 hover:bg-emerald-500/40 cursor-pointer'
+                        ? 'bg-emerald-600/15 text-emerald-700 hover:bg-emerald-600/25 dark:bg-emerald-400/15 dark:text-emerald-300 dark:hover:bg-emerald-400/25 cursor-pointer'
                         : l.unlocked
-                        ? 'bg-white/15 text-white ring-1 ring-amber-300/60 hover:bg-white/25 cursor-pointer'
-                        : 'bg-white/5 text-slate-500 cursor-not-allowed'
+                        ? 'bg-black/5 text-slate-900 ring-1 ring-amber-500/70 hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15 cursor-pointer'
+                        : 'bg-black/[0.03] text-slate-400 dark:bg-white/5 dark:text-slate-500 cursor-not-allowed'
                     }`}
                   >
-                    {l.done ? <Check className="h-3.5 w-3.5" /> : l.unlocked ? l.id : <Lock className="h-3 w-3" />}
+                    {l.done ? <Check className="h-3.5 w-3.5" strokeWidth={2} /> : l.unlocked ? l.id : <Lock className="h-3 w-3" strokeWidth={1.75} />}
                   </button>
                 </li>
               ))}
             </ol>
 
-            <div className="mt-auto flex gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => go(nextIdx)}
-                className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-white/20 bg-white/10 px-3 text-xs font-extrabold hover:bg-white/20 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
-              >
-                {L.continueTo} {localized[nextIdx].title}<ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPanelOpen(false)}
-                aria-label="Close"
-                className="min-h-11 rounded-2xl border border-white/20 px-3 text-xs font-extrabold hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300"
-              >
-                ✕
-              </button>
-            </div>
-          </motion.aside>
+            <button
+              type="button"
+              onClick={() => go(nextIdx)}
+              className="mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-black/10 px-3 text-sm hover:bg-black/5 dark:border-white/15 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500"
+            >
+              {L.continueTo} {localized[nextIdx].title}<ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+          </motion.section>
         )}
       </AnimatePresence>
 
@@ -244,20 +259,22 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
         <button
           type="button"
           onClick={() => setPanelOpen(true)}
-          className="absolute right-3 top-3 z-10 min-h-11 rounded-2xl border border-white/20 bg-slate-900/85 px-4 text-xs font-extrabold text-white shadow-xl backdrop-blur-md hover:bg-slate-800 cursor-pointer"
+          className={`absolute right-3 top-3 z-10 flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm transition-colors cursor-pointer ${surface}`}
         >
-          {chapter.icon} {chapter.title}
+          <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: chapter.color }} />
+          {chapter.title}
         </button>
       )}
 
       {/* Stops along the bottom: one per curriculum section */}
       <nav
         aria-label="Sections"
-        className="absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-slate-900/85 p-1.5 shadow-xl backdrop-blur-md"
+        className={`absolute bottom-3 left-1/2 z-10 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl p-1.5 ${surface}`}
       >
         {SECTIONS.map(sec => {
           const first = chapters.findIndex(ch => ch.id === sec.chapterIds[0]);
           const active = sec.id === chapter.sectionId;
+          const Icon = SECTION_ICONS[sec.id] ?? Keyboard;
           return (
             <button
               key={sec.id}
@@ -266,18 +283,20 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
               title={sec.title}
               aria-label={sec.title}
               aria-current={active ? 'true' : undefined}
-              className={`flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl px-2.5 text-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-300 ${
-                active ? 'bg-amber-300/90 text-slate-900' : 'hover:bg-white/10'
+              className={`flex h-9 min-w-9 items-center justify-center gap-2 rounded-lg px-2.5 text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500 ${
+                active
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'text-slate-600 hover:bg-black/5 dark:text-slate-300 dark:hover:bg-white/10'
               }`}
             >
-              <span aria-hidden="true">{sec.icon}</span>
-              {active && <span className="hidden sm:inline text-[11px] font-extrabold whitespace-nowrap">{sec.title}</span>}
+              <Icon className="h-4 w-4" strokeWidth={1.75} />
+              {active && <span className="hidden sm:inline whitespace-nowrap font-medium">{sec.title}</span>}
             </button>
           );
         })}
       </nav>
 
-      <p className="pointer-events-none absolute bottom-[4.5rem] left-3 z-0 hidden max-w-xs text-[11px] font-semibold text-white/55 lg:block">
+      <p className="pointer-events-none absolute bottom-[4.5rem] left-3 z-0 hidden max-w-xs text-xs text-slate-700/80 dark:text-white/55 lg:block">
         {L.hint}
       </p>
     </div>
