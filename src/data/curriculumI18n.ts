@@ -93,7 +93,7 @@ export const CHAPTER_I18N: Record<string, Record<string, LocalizedChapterInfo>> 
 };
 
 /**
- * Returns localized chapter details for display in ChapterSelector and TrainMap
+ * Returns localized chapter details for display in the Learn world
  */
 export function getLocalizedChapter(chapter: Chapter, lang: SupportedLocale): Chapter {
   const chData = CHAPTER_I18N[chapter.id]?.[lang] || CHAPTER_I18N[chapter.id]?.['en'];

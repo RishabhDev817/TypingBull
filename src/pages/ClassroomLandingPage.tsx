@@ -135,8 +135,7 @@ export const ClassroomLandingPage: React.FC<Props> = ({
           <section className="relative w-full rounded-3xl overflow-hidden p-6 sm:p-8 lg:p-10 xl:p-12 bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-white/40 dark:border-white/10 shadow-2xl flex flex-col justify-center">
             {/* Animated Ambient Gradient Glows (Brand Hues: Warm Amber/Orange, Mint Green, Electric Sky Blue) */}
             <div className="absolute -top-24 -left-20 w-96 h-96 rounded-full bg-gradient-to-br from-amber-400/25 via-orange-500/20 to-transparent dark:from-amber-500/20 dark:via-orange-600/15 blur-3xl pointer-events-none -z-10 animate-pulse" />
-            <div className="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-emerald-400/25 via-teal-500/20 to-transparent dark:from-emerald-500/20 dark:via-teal-600/15 blur-3xl pointer-events-none -z-10" />
-            <div className="absolute -bottom-24 left-1/3 w-[32rem] h-80 rounded-full bg-gradient-to-tr from-sky-400/25 via-blue-500/20 to-transparent dark:from-sky-500/20 dark:via-blue-600/15 blur-3xl pointer-events-none -z-10" />
+                        <div className="absolute -bottom-24 left-1/3 w-[32rem] h-80 rounded-full bg-gradient-to-tr from-sky-400/25 via-blue-500/20 to-transparent dark:from-sky-500/20 dark:via-blue-600/15 blur-3xl pointer-events-none -z-10" />
 
             {/* Tactile Watermark SVG Background Pattern */}
             <svg
@@ -177,7 +176,7 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                 </div>
 
                 {/* Main Headline (Multi-stop gradient text) */}
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-extrabold tracking-tight leading-[1.12] mb-4 bg-gradient-to-r from-orange-500 via-amber-500 to-teal-500 bg-clip-text text-transparent">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl 2xl:text-6xl font-bold leading-[1.12] mb-4 text-ink">
                   {la.h1}
                 </h1>
 
@@ -193,7 +192,7 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                     type="button"
                     id="hero-create-classroom-btn"
                     onClick={handleCreate}
-                    className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold shadow-lg shadow-emerald-500/30 rounded-2xl py-4 px-7 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2.5 text-base cursor-pointer"
+                    className="bg-primary hover:bg-primary-dark text-white font-bold shadow-sm rounded-2xl py-4 px-7 transition-[background-color,transform] duration-200 active:scale-[0.98] flex items-center justify-center gap-2.5 text-base cursor-pointer"
                   >
                     <School className="w-5 h-5" />
                     <span>{la.createBtn}</span>
@@ -850,7 +849,7 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                       setIsVideoModalOpen(false);
                       handleCreate();
                     }}
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer shadow-md transition"
+                    className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black cursor-pointer shadow-md transition"
                   >
                     {la.startNow}
                   </button>
@@ -1121,7 +1120,7 @@ export const ClassroomLandingPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleCreate}
-              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-blue-600 text-white font-extrabold text-xs hover:bg-blue-700 shadow-sm cursor-pointer transition flex items-center gap-1.5"
+              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-primary text-white font-extrabold text-xs hover:bg-primary-dark shadow-sm cursor-pointer transition flex items-center gap-1.5"
             >
               <GraduationCap className="w-3.5 h-3.5" />
               <span>{la.createClassroomMock}</span>
@@ -1230,7 +1229,7 @@ export const ClassroomLandingPage: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleJoin}
-              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold text-xs hover:bg-emerald-700 shadow-sm cursor-pointer transition flex items-center gap-1.5"
+              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-primary text-white font-extrabold text-xs hover:bg-primary-dark shadow-sm cursor-pointer transition flex items-center gap-1.5"
             >
               <Users className="w-3.5 h-3.5" />
               <span>{la.joinClassroomMock}</span>

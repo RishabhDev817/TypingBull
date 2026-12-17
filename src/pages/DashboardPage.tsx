@@ -52,6 +52,12 @@ const CONTINUE_LESSON: Copy = {
   en: 'Continue where you left off', es: 'Continúa donde lo dejaste', ja: '続きから再開', fr: 'Reprendre là où vous en étiez', de: 'Dort weitermachen, wo du warst',
   pt: 'Continue de onde parou', ko: '이어서 학습하기', it: 'Riprendi da dove eri rimasto', hi: 'जहाँ छोड़ा था वहीं से जारी रखें',
 };
+/** Hidden heading so the quick-action cards (h3) sit under an h2, not straight under the h1. */
+const QUICK_ACTIONS_HEADING: Copy = {
+  en: 'Quick practice and tools', es: 'Práctica rápida y herramientas', ja: 'クイック練習とツール', fr: 'Pratique rapide et outils',
+  de: 'Schnelles Üben und Werkzeuge', pt: 'Prática rápida e ferramentas', ko: '빠른 연습과 도구', it: 'Pratica veloce e strumenti',
+  hi: 'झटपट अभ्यास और टूल',
+};
 const CLASSROOM_CARD: Record<string, { title: string; body: string; create: string; join: string }> = {
   en: { title: 'Teaching a class?', body: 'Run a live typing lesson or race with a 6-character code. Students need no account.', create: 'Create a classroom', join: 'Join with a code' },
   es: { title: '¿Das clase?', body: 'Dirige una lección o carrera en vivo con un código de 6 caracteres. Los alumnos no necesitan cuenta.', create: 'Crear un aula', join: 'Unirse con un código' },
@@ -135,7 +141,7 @@ export const DashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { soundEngine.playPop(); navigate(heroTarget); }}
-                  className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-base font-black text-balance leading-tight shadow-lg cursor-pointer hover:brightness-110 active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                  className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-primary hover:bg-primary-dark text-white text-base font-bold text-balance leading-tight shadow-sm cursor-pointer active:scale-[0.98] transition-[background-color,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {isNewLearner ? START_LESSON[lang] : CONTINUE_LESSON[lang]}
                   <ArrowRight className="w-5 h-5" />
@@ -150,6 +156,7 @@ export const DashboardPage: React.FC = () => {
             </motion.div>
 
             {/* 2. Quick Actions (4 Cards) */}
+            <h2 className="sr-only">{QUICK_ACTIONS_HEADING[currentLang] || QUICK_ACTIONS_HEADING.en}</h2>
             <motion.div
               variants={itemVariants}
               className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3 mb-3.5 items-stretch"
@@ -187,11 +194,9 @@ export const DashboardPage: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <h3 className="text-sm font-extrabold text-ink leading-tight">{t('dash.playGame')}</h3>
-                      <span className="px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider rounded-full bg-emerald-500 text-slate-950 dark:text-slate-950 leading-none">
-                        LIVE
-                      </span>
-                      <span className="px-1.5 py-0.5 text-[11px] font-black uppercase tracking-wider rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white leading-none">
-                        NEW
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-mute leading-none">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                        Live
                       </span>
                     </div>
                     <p className="text-xs text-body font-semibold leading-snug mt-0.5">Race real typists live</p>
@@ -277,7 +282,7 @@ export const DashboardPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => { soundEngine.playPop(); navigate('/practice'); }}
-                        className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-sm font-black shadow-lg cursor-pointer hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                        className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-bold shadow-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <ArrowRight className="w-4 h-4" />
                         {FIRST_TEST_CTA[currentLang] || FIRST_TEST_CTA.en}
@@ -325,14 +330,14 @@ export const DashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => { soundEngine.playPop(); navigate('/classroom/create'); }}
-                  className="min-h-11 px-4 inline-flex items-center gap-2 rounded-full bg-sky-500 text-slate-950 text-sm font-black cursor-pointer hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+                  className="min-h-11 px-4 inline-flex items-center gap-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-sm font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <School className="w-4 h-4" /> {classroomCopy.create}
                 </button>
                 <button
                   type="button"
                   onClick={() => { soundEngine.playPop(); navigate('/classroom/join'); }}
-                  className="min-h-11 px-4 inline-flex items-center gap-2 rounded-full border border-hairline-strong text-ink text-sm font-extrabold cursor-pointer hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+                  className="min-h-11 px-4 inline-flex items-center gap-2 rounded-full border border-hairline-strong text-ink text-sm font-bold cursor-pointer hover:bg-slate-900/5 dark:hover:bg-white/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {classroomCopy.join}
                 </button>

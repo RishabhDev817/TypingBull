@@ -63,7 +63,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
             </label>
             <Link
               to={to('/typing-test')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-black transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-black transition-colors"
             >
               {tx.takeTest} <ArrowRight className="w-4 h-4" />
             </Link>
@@ -75,7 +75,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
           )}
           {band && (
             <div className="space-y-4">
-              <p role="status" className="rounded-2xl border border-purple-500/25 bg-purple-500/10 p-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <p role="status" className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
                 <strong className="block">{band.title}</strong>{band.blurb}{next ? tx.nextLevel(next.title, next.min, next.min - wpm) : ''}
               </p>
               <SpeedGauge wpm={wpm} />
@@ -105,7 +105,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
               </thead>
               <tbody className="font-semibold text-slate-800 dark:text-slate-100">
                 {SPEED_BANDS.map(loc).map((b) => (
-                  <tr key={b.id} aria-current={band?.id === b.id ? 'true' : undefined} className={`border-t border-slate-200/70 dark:border-slate-700/60 ${band?.id === b.id ? 'bg-purple-500/15' : ''}`}>
+                  <tr key={b.id} aria-current={band?.id === b.id ? 'true' : undefined} className={`border-t border-slate-200/70 dark:border-slate-700/60 ${band?.id === b.id ? 'bg-amber-500/15' : ''}`}>
                     <th scope="row" className="p-4 font-black">{b.title}<span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">{b.label}</span></th>
                     <td className="p-4 whitespace-nowrap">{rangeLabel(b.min, b.max)}</td>
                     <td className="p-4">{b.blurb}</td>
@@ -152,7 +152,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
             {tx.raise.map((r) => (
               <li key={r.before}>
                 {r.before}
-                {r.link && <Link to={to(r.link.to)} className="text-purple-600 dark:text-purple-300 underline underline-offset-2">{r.link.text}</Link>}
+                {r.link && <Link to={to(r.link.to)} className="text-primary underline underline-offset-2">{r.link.text}</Link>}
                 {r.after}
               </li>
             ))}

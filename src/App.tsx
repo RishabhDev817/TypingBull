@@ -4,7 +4,7 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { Sidebar } from './components/navigation/Sidebar';
 import { BottomNav } from './components/navigation/BottomNav';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { I18nProvider } from './context/I18nContext';
 import { FeedbackProvider } from './context/FeedbackContext';
 // BullBot is not needed for first paint: load its chunk once the browser is idle (TBT/INP).
@@ -126,7 +126,9 @@ function MainLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const location = useLocation();
   const normalizedPathname = stripLocaleFromPathname(location.pathname);
-  const isLearn = normalizedPathname.startsWith('/learn');
+  const { activeTheme } = useTheme();
+  // The starry night backdrop on /learn follows the theme; day mode keeps the normal page
+  const isLearn = normalizedPathname.startsWith('/learn') && activeTheme === 'dark';
 
   // Toggle body class for route-specific background styling
   useEffect(() => {
@@ -147,8 +149,8 @@ function MainLayout() {
         isLearn ? 'night-mountains-theme' : ''
       }`}
     >
-      {/* 3D Living Background Canvas (omitted on /learn to guarantee pure night theme) */}
-      {!isLearn && <DeferredBackground />}
+      {/* 3D Living Background Canvas (omitted on /learn, which has its own 3D world) */}
+      {!normalizedPathname.startsWith('/learn') && <DeferredBackground />}
 
       {/* Desktop Sidebar with Slide Toggle */}
       <Sidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />

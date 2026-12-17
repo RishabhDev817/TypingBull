@@ -367,7 +367,7 @@ export const StudentClassroomLobby: React.FC<Props> = ({
                               const l = getLessonById(assignment.lessonId);
                               if (l) setSelectedLesson(l);
                             }}
-                            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-md shadow-blue-500/25 flex items-center gap-1.5 transition cursor-pointer"
+                            className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black shadow-md flex items-center gap-1.5 transition cursor-pointer"
                           >
                             <span>{s.startLesson}</span>
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -440,7 +440,7 @@ export const StudentClassroomLobby: React.FC<Props> = ({
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setSelectedLesson(assignedLesson)}
-                  className="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs sm:text-sm shadow-lg shadow-blue-600/30 flex items-center gap-2 cursor-pointer transition"
+                  className="px-6 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-black text-xs sm:text-sm shadow-lg flex items-center gap-2 cursor-pointer transition"
                 >
                   <span>{s.startLesson}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -626,7 +626,7 @@ export const StudentClassroomLobby: React.FC<Props> = ({
                     onClick={() => setSelectedLesson(lesson)}
                     className={`px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer shrink-0 ${
                       isCurrentAssignment
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20'
+                        ? 'bg-primary hover:bg-primary-dark text-white shadow-md'
                         : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
                     }`}
                   >

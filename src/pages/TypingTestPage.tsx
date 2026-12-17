@@ -42,7 +42,7 @@ export const TypingTestPage: React.FC = () => {
           <p className="text-sm sm:text-base font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
             {tx.howP2.before}
             {tx.howP2.link && (
-              <Link to={to(tx.howP2.link.to)} className="text-purple-600 dark:text-purple-300 underline underline-offset-2">
+              <Link to={to(tx.howP2.link.to)} className="text-primary underline underline-offset-2">
                 {tx.howP2.link.text}
               </Link>
             )}
@@ -84,7 +84,7 @@ export const TypingTestPage: React.FC = () => {
           </div>
           <Link
             to={to('/learn')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-black transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-black transition-colors"
           >
             {tx.ctaButton} <ArrowRight className="w-4 h-4" />
           </Link>

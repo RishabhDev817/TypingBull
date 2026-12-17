@@ -78,7 +78,7 @@ try {
   const removeJsonLd = (html, test) =>
     html.replace(/[ \t]*<script type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>\n?/g, (m) => (test(m) ? '' : m));
 
-  const SHELL_STYLE = `<style>.seo-shell{min-height:100vh;box-sizing:border-box;padding:48px max(20px,calc((100% - 760px) / 2));font-family:Nunito,system-ui,sans-serif;line-height:1.6;background:#0b0a13;color:#e5e7eb}.seo-shell h1{font-size:2rem;line-height:1.2}.seo-shell a{color:#c4b5fd}.seo-shell ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}[data-theme=light] .seo-shell{background:#f8fafc;color:#1f2937}[data-theme=light] .seo-shell a{color:#6d28d9}</style>`;
+  const SHELL_STYLE = `<style>.seo-shell{min-height:100vh;box-sizing:border-box;padding:48px max(20px,calc((100% - 760px) / 2));font-family:Nunito,system-ui,sans-serif;line-height:1.6;background:#0b1020;color:#e5e7eb}.seo-shell h1{font-size:2rem;line-height:1.2}.seo-shell a{color:#f0922e}.seo-shell ul{display:flex;flex-wrap:wrap;gap:8px 20px;padding:0;list-style:none}[data-theme=light] .seo-shell{background:#f8fafc;color:#1f2937}[data-theme=light] .seo-shell a{color:#b45309}</style>`;
   const shellFooter = () => `<footer>
           <nav aria-label="Site"><ul>${FOOTER_LINKS.map(([href, label]) => `<li><a href="${ORIGIN}${href}">${label}</a></li>`).join('')}</ul></nav>
           <nav aria-label="Languages"><ul>${LOCALES.map((l) => `<li><a href="${url(l, '/')}" hreflang="${l}" lang="${l}">${esc(LANGUAGES[l].nativeName)}</a></li>`).join('')}</ul></nav>
