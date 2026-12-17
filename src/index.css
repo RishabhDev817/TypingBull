@@ -327,6 +327,11 @@ canvas, .cloud, .confetti-piece {
     margin: 0;
   }
 
+  [data-phase="evening"] body {
+    background: linear-gradient(180deg, #f6c9a8 0%, #f9e3d0 45%, #fbf3ec 100%);
+    background-attachment: fixed;
+  }
+
   [data-theme="dark"] body {
     background: #0B1020;
     color: var(--color-ink);

@@ -12,12 +12,13 @@ export interface WorldStation {
   unlocked: boolean;
 }
 
-export type WorldTheme = 'light' | 'dark';
+export type WorldTheme = 'day' | 'evening' | 'night';
 
 /** Light, sky and window colours for day and night. The planet keeps its own colours. */
 const THEMES = {
-  light: { hemiSky: 0xfff6e8, hemiGround: 0x7a9a6a, hemi: 1.45, sun: 0xfff1d6, sunI: 2.3, glow: 0xffffff, glowO: 0.18, window: 0xcfe3ec, cloud: 0xffffff, cloudO: 0.95, stars: false },
-  dark: { hemiSky: 0x8ea2d8, hemiGround: 0x1d1730, hemi: 0.95, sun: 0xb8c8ff, sunI: 1.2, glow: 0x8b7cf6, glowO: 0.08, window: 0xffcf66, cloud: 0x9aa3c7, cloudO: 0.55, stars: true },
+  day: { hemiSky: 0xfff6e8, hemiGround: 0x7a9a6a, hemi: 1.45, sun: 0xfff1d6, sunI: 2.3, glow: 0xffffff, glowO: 0.18, window: 0xcfe3ec, cloud: 0xffffff, cloudO: 0.95, stars: false },
+  evening: { hemiSky: 0xffc7a3, hemiGround: 0x5a4060, hemi: 1.3, sun: 0xff9f66, sunI: 1.9, glow: 0xff9a70, glowO: 0.12, window: 0xffcf66, cloud: 0xffc2a8, cloudO: 0.85, stars: false },
+  night: { hemiSky: 0xa4b4e6, hemiGround: 0x2a2a52, hemi: 1.25, sun: 0xc8d4ff, sunI: 1.5, glow: 0x9aa8ff, glowO: 0.1, window: 0xffcf66, cloud: 0x9aa3c7, cloudO: 0.55, stars: true },
 } as const;
 
 interface KeyboardWorld3DProps {

@@ -10,7 +10,7 @@ import { useI18n } from '../../context/I18nContext';
 import { useTheme } from '../../context/ThemeContext';
 import { KeyboardWorld3D, type WorldStation } from './KeyboardWorld3D';
 import { stepIndex } from './worldMath';
-import { BoardRow } from '../railway/DepartureBoard';
+import { BoardRow, BOARD_TONES } from '../railway/DepartureBoard';
 
 type Labels = {
   now: string; next: string; platform: string; continueTo: string; start: string; replay: string;
@@ -38,10 +38,11 @@ const SECTION_ICONS: Record<string, React.ComponentType<{ className?: string; st
   'advanced-speed': Gauge,
 };
 
-/** Sky behind the planet. Night is deep blue with a dusk band; day is clear blue into a warm horizon. */
+/** Sky behind the planet for each time of day. Night is a moonlit blue, not black. */
 const SKY = {
-  dark: 'linear-gradient(180deg, #0b1020 0%, #141a33 55%, #2a2547 100%)',
-  light: 'linear-gradient(180deg, #a9d8f0 0%, #d6ecf5 55%, #f6e7d2 100%)',
+  day: 'linear-gradient(180deg, #a9d8f0 0%, #d6ecf5 55%, #f6e7d2 100%)',
+  evening: 'linear-gradient(180deg, #4a3f7a 0%, #b8647a 52%, #f4a76a 100%)',
+  night: 'linear-gradient(180deg, #1b2552 0%, #2b3a72 55%, #4a4a86 100%)',
 } as const;
 
 function hasWebGL(): boolean {
@@ -61,13 +62,19 @@ interface LearnWorldProps {
   height: string;
 }
 
-const surface = 'border border-black/5 bg-white/90 text-slate-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-950/80 dark:text-slate-100';
+/** Panels per time of day: white by day, warm cream at sunset, lit blue at night. */
+const SURFACE = {
+  day: 'border border-black/5 bg-white/90 text-slate-900 shadow-sm backdrop-blur-md',
+  evening: 'border border-orange-900/10 bg-[#fff4ea]/92 text-slate-900 shadow-sm backdrop-blur-md',
+  night: 'border border-white/10 bg-[#1c2850]/85 text-slate-100 shadow-sm backdrop-blur-md',
+} as const;
 const iconBtn = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-black/5 dark:text-slate-200 dark:hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-amber-500';
 
 export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSelectChapter, unlockKey, height }) => {
   const navigate = useNavigate();
   const { currentLang } = useI18n();
-  const { activeTheme } = useTheme();
+  const { phase } = useTheme();
+  const surface = SURFACE[phase];
   const L = LABELS[currentLang] || LABELS.en;
   const reducedMotion = useMemo(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -133,13 +140,13 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
   return (
     <div
       className="relative w-full overflow-hidden rounded-2xl border border-black/5 dark:border-white/10"
-      style={{ height, background: SKY[activeTheme] }}
+      style={{ height, background: SKY[phase] }}
     >
       {supported && (
         <KeyboardWorld3D
           stations={stations}
           selected={selected}
-          theme={activeTheme}
+          theme={phase}
           reducedMotion={reducedMotion}
           onSelect={go}
           onDepart={() => setRiding(true)}
@@ -153,9 +160,9 @@ export const LearnWorld: React.FC<LearnWorldProps> = ({ selectedChapterId, onSel
         <button type="button" onClick={() => go(prevIdx)} aria-label={localized[prevIdx].title} title={localized[prevIdx].title} className={iconBtn}>
           <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
         </button>
-        <div className="flex flex-col gap-1 rounded-lg bg-slate-900 px-2 py-1.5">
-          <BoardRow label={L.now} text={riding ? L.departing : chapter.title} />
-          <BoardRow label={L.next} text={localized[nextIdx].title} />
+        <div className={`flex flex-col gap-1 rounded-lg px-2 py-1.5 transition-colors ${BOARD_TONES[phase].panel}`}>
+          <BoardRow label={L.now} text={riding ? L.departing : chapter.title} tone={phase} />
+          <BoardRow label={L.next} text={localized[nextIdx].title} tone={phase} />
         </div>
         <button type="button" onClick={() => go(nextIdx)} aria-label={localized[nextIdx].title} title={localized[nextIdx].title} className={iconBtn}>
           <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
