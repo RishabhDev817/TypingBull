@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Volume2, VolumeX, Sun, Moon, Clock } from 'lucide-react';
+import { Volume2, VolumeX, Sun, Sunset, Moon, Clock } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { soundEngine } from '../../utils/audio';
 import { LanguageSwitcher } from '../LanguageSwitcher';
@@ -27,12 +27,14 @@ export const FloatingControls: React.FC<FloatingControlsProps> = ({
   const cycleTheme = () => {
     soundEngine.playPop();
     if (mode === 'auto') setMode('day');
-    else if (mode === 'day') setMode('night');
+    else if (mode === 'day') setMode('evening');
+    else if (mode === 'evening') setMode('night');
     else setMode('auto');
   };
 
   const SKY_LABELS = {
-    day: { title: 'Sky: Day (click for Night)', aria: 'Sky mode: Day. Switch to Night' },
+    day: { title: 'Sky: Day (click for Evening)', aria: 'Sky mode: Day. Switch to Evening' },
+    evening: { title: 'Sky: Evening (click for Night)', aria: 'Sky mode: Evening. Switch to Night' },
     night: { title: 'Sky: Night (click for Live sky that follows your clock)', aria: 'Sky mode: Night. Switch to Live sky' },
     auto: { title: 'Sky: Live, follows your clock (click for Day)', aria: 'Sky mode: Live, follows your clock. Switch to Day' },
   } as const;
@@ -65,6 +67,7 @@ export const FloatingControls: React.FC<FloatingControlsProps> = ({
         aria-label={SKY_LABELS[mode].aria}
       >
         {mode === 'day' && <Sun className="w-4 h-4 text-amber-500" />}
+        {mode === 'evening' && <Sunset className="w-4 h-4 text-orange-500" />}
         {mode === 'night' && <Moon className="w-4 h-4 text-indigo-400" />}
         {mode === 'auto' && <Clock className="w-4 h-4 text-sky-400" />}
       </button>

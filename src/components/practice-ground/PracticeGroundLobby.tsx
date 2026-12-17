@@ -128,7 +128,7 @@ export const PracticeGroundLobby: React.FC<Props> = ({
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             onClick={handleCopyLink}
-            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-black border-2 border-indigo-600 border-b-4 border-b-indigo-800 transition-all cursor-pointer shadow-md shadow-indigo-500/20"
+            className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white text-xs font-black border-2 border-indigo-600 border-b-4 border-b-indigo-800 transition-all cursor-pointer shadow-md"
           >
             {copiedLink ? <Check className="w-4 h-4 text-emerald-200" /> : <Share2 className="w-4 h-4" />}
             <span>{copiedLink ? t('multiplayer.linkCopied') : t('multiplayer.shareInvite')}</span>
@@ -292,8 +292,8 @@ export const PracticeGroundLobby: React.FC<Props> = ({
               }}
               className={`w-full py-4 rounded-2xl font-black text-lg shadow-xl border-b-4 flex items-center justify-center gap-2 cursor-pointer transition-all ${
                 myPlayer?.ready
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-700 shadow-amber-500/20'
-                  : 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-700 shadow-emerald-500/30'
+                  ? 'bg-primary hover:bg-primary-dark text-white border-amber-700'
+                  : 'bg-primary hover:bg-primary-dark text-white border-emerald-700'
               }`}
             >
               <Sparkles className="w-5 h-5" />

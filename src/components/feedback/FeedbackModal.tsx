@@ -344,7 +344,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       placeholder={t('feedback.placeholder')}
                       rows={4}
                       required
-                      className="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all resize-y min-h-[96px]"
+                      className="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary/40 focus:border-purple-500 transition-all resize-y min-h-[96px]"
                     />
                   </div>
 
@@ -451,7 +451,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                           value={ratingComment}
                           onChange={(e) => setRatingComment(e.target.value.slice(0, 300))}
                           placeholder={t('feedback.ratingCommentPlaceholder')}
-                          className="w-full rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-purple-500"
+                          className="w-full rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-primary"
                         />
                       </motion.div>
                     )}
@@ -471,7 +471,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={t('feedback.emailPlaceholder')}
-                      className="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all"
+                      className="w-full rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-primary/40 focus:border-purple-500 transition-all"
                     />
                   </div>
 

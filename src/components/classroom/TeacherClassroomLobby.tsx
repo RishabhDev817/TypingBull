@@ -641,7 +641,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                               onUpdateSettings({ teacherNote: teacherNoteInput.trim() });
                               setEditingTeacherNote(false);
                             }}
-                            className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs"
+                            className="px-3 py-1 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs"
                           >
                             {tt.saveNote}
                           </button>
@@ -703,7 +703,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                       type="button"
                       id="teacher-add-lesson-btn"
                       onClick={() => setShowTargetSelectorModal(true)}
-                      className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-blue-600/20"
+                      className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer shadow-md"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{tt.addLesson}</span>
@@ -922,7 +922,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                       <button
                         type="button"
                         onClick={() => setShowTargetSelectorModal(true)}
-                        className="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold transition hover:bg-blue-700 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold transition hover:bg-primary-dark cursor-pointer"
                       >
                         + Assign First Lesson
                       </button>
@@ -946,7 +946,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                         <button
                           type="button"
                           onClick={() => setShowTargetSelectorModal(true)}
-                          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/30 transition cursor-pointer inline-flex items-center gap-1.5"
+                          className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black shadow-md transition cursor-pointer inline-flex items-center gap-1.5"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>{tt.assignNextPlus}</span>
@@ -1096,7 +1096,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                 value={curriculumSearchQuery}
                 onChange={(e) => setCurriculumSearchQuery(e.target.value)}
                 placeholder={tt.searchLessons}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
           </div>
@@ -1237,7 +1237,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                             className={`py-2 px-3 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 shrink-0 ${
                               isLessonActive
                                 ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'bg-sky-600 hover:bg-sky-700 text-white shadow-md shadow-sky-600/20'
+                                : 'bg-primary hover:bg-primary-dark text-white shadow-md'
                             }`}
                           >
                             <Check className="w-3.5 h-3.5" />
@@ -1360,7 +1360,7 @@ export const TeacherClassroomLobby: React.FC<Props> = ({
                                     lesson.id
                                   )
                                 }
-                                className="py-1 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-black transition cursor-pointer"
+                                className="py-1 px-2.5 rounded-lg bg-primary hover:bg-primary-dark text-white text-[11px] font-black transition cursor-pointer"
                               >
                                 {tt.assignDrill}
                               </button>

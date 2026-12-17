@@ -409,7 +409,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                       placeholder={pp.searchSteps}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary"
                     />
                   </div>
                 </div>
@@ -442,7 +442,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                         onClick={() => {
                           handleToggleQueueLesson(recommendedNextLesson, recommendedNextChapter?.title || 'Curriculum');
                         }}
-                        className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-md shadow-emerald-600/30 flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black shadow-md flex items-center justify-center gap-1.5 transition cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
                         <span>
@@ -624,7 +624,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                                 type="button"
                                 id={`modal-assign-step-${lesson.id}`}
                                 onClick={() => handleInitiateCurriculumAssign(lesson, currentChapter.title)}
-                                className="py-1 px-2.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
+                                className="py-1 px-2.5 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1 bg-primary hover:bg-primary-dark text-white shadow-xs"
                                 title={pp.assignNowTitle}
                               >
                                 <Check className="w-3.5 h-3.5" />
@@ -716,7 +716,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                             className={`py-2 px-4 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 ${
                               isSelected
                                 ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'bg-amber-600 hover:bg-amber-700 text-white shadow-md shadow-amber-600/20'
+                                : 'bg-primary hover:bg-primary-dark text-white shadow-md'
                             }`}
                           >
                             <Check className="w-3.5 h-3.5" />
@@ -778,7 +778,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                             className={`py-2 px-4 rounded-xl text-xs font-black transition cursor-pointer flex items-center gap-1.5 ${
                               isSelected
                                 ? 'bg-emerald-600 text-white shadow-xs'
-                                : 'bg-purple-600 hover:bg-purple-700 text-white shadow-md shadow-purple-600/20'
+                                : 'bg-primary hover:bg-primary-dark text-white shadow-md'
                             }`}
                           >
                             <Gamepad2 className="w-3.5 h-3.5" />
@@ -905,7 +905,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                   onChange={(e) => setTeacherNote(e.target.value)}
                   placeholder={pp.notePlaceholder}
                   maxLength={100}
-                  className="w-full text-xs font-semibold py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-xs font-semibold py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
@@ -932,7 +932,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                     type="button"
                     id="confirm-batch-assign-btn"
                     onClick={handleConfirmBatchAssignment}
-                    className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black shadow-lg shadow-blue-600/30 transition cursor-pointer flex items-center gap-1.5"
+                    className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black shadow-lg transition cursor-pointer flex items-center gap-1.5"
                   >
                     <Check className="w-4 h-4" />
                     <span>{fill(pp.confirmBatch, { n: queuedAssignments.length })}</span>
@@ -1003,7 +1003,7 @@ export const ClassroomTargetSelectorModal: React.FC<Props> = ({
                         setReplacementConfirmation(null);
                         onClose();
                       }}
-                      className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-md shadow-blue-600/25 transition cursor-pointer"
+                      className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white font-black text-xs shadow-md transition cursor-pointer"
                     >
                       {pp.confirmAssign}
                     </button>

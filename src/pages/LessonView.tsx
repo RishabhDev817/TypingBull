@@ -75,12 +75,12 @@ export const LessonView: React.FC = () => {
 
   if (!lesson) {
     return (
-      <div className="flex-1 flex items-center justify-center p-8 text-white">
+      <div className="flex-1 flex items-center justify-center p-8 text-ink">
         <div className="text-center">
-          <p className="text-lg font-bold text-slate-300">Lesson not found.</p>
+          <p className="text-lg font-semibold text-body">Lesson not found</p>
           <button
             onClick={() => navigate('/learn')}
-            className="mt-4 px-4 py-2 rounded-xl bg-sky-500 text-white font-bold text-xs"
+            className="mt-4 px-4 py-2 rounded-xl bg-primary text-white font-semibold text-sm"
           >
             Back to Map
           </button>
@@ -205,19 +205,19 @@ export const LessonView: React.FC = () => {
   const getTypeBadge = () => {
     switch (lesson.type) {
       case 'introduction':
-        return { label: t('lesson.introduction'), icon: <BookOpen className="w-3.5 h-3.5" />, color: 'bg-sky-500/20 text-sky-300 border-sky-400/40' };
+        return { label: t('lesson.introduction'), icon: <BookOpen className="w-3.5 h-3.5" />, color: 'bg-sky-500/10 text-sky-800 border-sky-500/25 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/40' };
       case 'tip':
-        return { label: t('lesson.introduction'), icon: <Lightbulb className="w-3.5 h-3.5" />, color: 'bg-amber-500/20 text-amber-300 border-amber-400/40' };
+        return { label: t('lesson.introduction'), icon: <Lightbulb className="w-3.5 h-3.5" />, color: 'bg-amber-500/10 text-amber-800 border-amber-500/25 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/40' };
       case 'travel':
-        return { label: t('lesson.fingerTravel'), icon: <Compass className="w-3.5 h-3.5" />, color: 'bg-indigo-500/20 text-indigo-300 border-indigo-400/40' };
+        return { label: t('lesson.fingerTravel'), icon: <Compass className="w-3.5 h-3.5" />, color: 'bg-indigo-500/10 text-indigo-800 border-indigo-500/25 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/40' };
       case 'play':
-        return { label: t('lesson.gamifiedPlay'), icon: <Sparkles className="w-3.5 h-3.5" />, color: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' };
+        return { label: t('lesson.gamifiedPlay'), icon: <Sparkles className="w-3.5 h-3.5" />, color: 'bg-emerald-500/10 text-emerald-800 border-emerald-500/25 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/40' };
       case 'paragraph':
-        return { label: t('lesson.thematicParagraph'), icon: <BookOpen className="w-3.5 h-3.5" />, color: 'bg-purple-500/20 text-purple-300 border-purple-400/40' };
+        return { label: t('lesson.thematicParagraph'), icon: <BookOpen className="w-3.5 h-3.5" />, color: 'bg-purple-500/10 text-purple-800 border-purple-500/25 dark:bg-purple-500/20 dark:text-purple-200 dark:border-purple-400/40' };
       case 'test':
-        return { label: t('lesson.speedAssessment'), icon: <Trophy className="w-3.5 h-3.5" />, color: 'bg-rose-500/20 text-rose-300 border-rose-400/40' };
+        return { label: t('lesson.speedAssessment'), icon: <Trophy className="w-3.5 h-3.5" />, color: 'bg-rose-500/10 text-rose-800 border-rose-500/25 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-400/40' };
       default:
-        return { label: t('lesson.skillDrill'), icon: <Zap className="w-3.5 h-3.5" />, color: 'bg-blue-500/20 text-blue-300 border-blue-400/40' };
+        return { label: t('lesson.skillDrill'), icon: <Zap className="w-3.5 h-3.5" />, color: 'bg-blue-500/10 text-blue-800 border-blue-500/25 dark:bg-blue-500/20 dark:text-blue-200 dark:border-blue-400/40' };
     }
   };
 
@@ -225,40 +225,38 @@ export const LessonView: React.FC = () => {
   const existingProgress = getLessonProgressById(lesson.id);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-4 md:py-8 flex flex-col gap-5 text-slate-100">
+    <div className="max-w-5xl mx-auto px-4 py-4 md:py-8 flex flex-col gap-5 text-ink">
       <KeyboardNotice />
       {/* Top bar */}
       <div className="flex items-center justify-between">
         <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
+          whileTap={{ scale: 0.97 }}
           onClick={() => { soundEngine.playPop(); navigate('/learn'); }}
-          className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-white font-bold transition-all bg-slate-900/80 px-3.5 py-2 rounded-xl border border-white/15 backdrop-blur-md cursor-pointer shadow-md"
+          className="flex items-center gap-1.5 min-h-10 px-3 sm:px-3.5 whitespace-nowrap rounded-xl text-sm font-semibold text-slate-700 bg-white/85 border border-slate-900/10 hover:bg-white dark:text-slate-200 dark:bg-slate-900/80 dark:border-white/15 dark:hover:bg-slate-800 backdrop-blur-md cursor-pointer shadow-sm transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> {t('lesson.backToMap')}
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.75} /> {t('lesson.backToMap')}
         </motion.button>
 
-        <div className="flex items-center gap-3">
-          <Mascot mood={getMascotMood()} size="xs" />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="hidden sm:block"><Mascot mood={getMascotMood()} size="xs" /></span>
           <div className="text-right">
-            <span className="text-xs font-extrabold text-white block">
-              {t('lesson.lessonNum', { n: lesson.id })} <span className="text-slate-400 font-normal">/ {LESSONS.length}</span>
+            <span className="text-sm font-semibold text-ink block tabular-nums whitespace-nowrap">
+              {t('lesson.lessonNum', { n: lesson.id })} <span className="text-mute font-normal">/ {LESSONS.length}</span>
             </span>
             {chapter && (
-              <span className="text-[11px] font-bold text-sky-300 block">
-                {chapter.icon} {chapter.title}
+              <span className="text-xs font-medium text-primary block">
+                {chapter.title}
               </span>
             )}
           </div>
 
           {!isReadingLesson && (
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileTap={{ scale: 0.97 }}
               onClick={handleRestart}
-              className="flex items-center gap-1.5 text-xs text-slate-300 hover:text-white font-bold bg-slate-900/80 px-3 py-2 rounded-xl border border-white/15 backdrop-blur-md cursor-pointer shadow-md"
+              className="flex items-center gap-1.5 min-h-10 px-3 sm:px-3.5 whitespace-nowrap rounded-xl text-sm font-semibold text-slate-700 bg-white/85 border border-slate-900/10 hover:bg-white dark:text-slate-200 dark:bg-slate-900/80 dark:border-white/15 dark:hover:bg-slate-800 backdrop-blur-md cursor-pointer shadow-sm transition-colors"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> {t('lesson.restart')}
+              <RotateCcw className="w-4 h-4" strokeWidth={1.75} /> {t('lesson.restart')}
             </motion.button>
           )}
         </div>
@@ -266,21 +264,18 @@ export const LessonView: React.FC = () => {
 
       {/* Lesson header */}
       <div className="text-center">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-extrabold mb-2 backdrop-blur-md shadow-sm" style={{ backgroundColor: 'rgba(15, 23, 42, 0.65)' }}>
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold mb-3">
           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${badge.color}`}>
             {badge.icon} {badge.label}
           </span>
           {lesson.wpmGoal && (
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold">
+            <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/40">
               {t('lesson.goal', { wpm: lesson.wpmGoal })}
             </span>
           )}
         </div>
-        <div className="flex items-center justify-center gap-2">
-          <span className="text-2xl">{lesson.icon}</span>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-white">{lesson.title}</h2>
-        </div>
-        <p className="text-xs md:text-sm text-slate-300 max-w-xl mx-auto font-medium mt-1">
+        <h2 className="text-3xl md:text-4xl font-bold text-ink">{lesson.title}</h2>
+        <p className="text-sm md:text-base text-body max-w-xl mx-auto mt-2">
           {lesson.description}
         </p>
       </div>
@@ -290,32 +285,32 @@ export const LessonView: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="card-game p-6 md:p-8 rounded-3xl bg-slate-900/90 border border-sky-400/30 backdrop-blur-2xl shadow-2xl flex flex-col gap-6"
+          className="card-game card-static p-6 md:p-8 flex flex-col gap-6"
         >
-          <div className="flex items-start gap-4 p-5 rounded-2xl bg-sky-950/40 border border-sky-400/20">
-            <div className="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl shrink-0">
+          <div className="flex items-start gap-4 p-5 rounded-2xl bg-sky-50 border border-sky-200 dark:bg-sky-950/40 dark:border-sky-400/20">
+            <div className="w-12 h-12 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-2xl shrink-0">
               {lesson.icon}
             </div>
             <div>
-              <h3 className="text-lg font-extrabold text-sky-200 mb-1">
+              <h3 className="text-lg font-bold text-sky-900 dark:text-sky-200 mb-1">
                 {lesson.title}
               </h3>
-              <p className="text-sm text-slate-200 leading-relaxed">
+              <p className="text-sm text-body leading-relaxed">
                 {lesson.tipContent || lesson.description}
               </p>
             </div>
           </div>
 
           {lesson.fingerGuide && (
-            <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-950/40 border border-indigo-400/30 text-indigo-200 text-xs font-bold">
+            <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 dark:bg-indigo-950/40 dark:border-indigo-400/30 dark:text-indigo-200 text-sm font-medium">
               <Compass className="w-4 h-4 text-indigo-400" />
-              <span>{t('lesson.assignedFinger')} <strong className="text-white">{lesson.fingerGuide}</strong></span>
+              <span>{t('lesson.assignedFinger')} <strong className="text-ink">{lesson.fingerGuide}</strong></span>
             </div>
           )}
 
           {lesson.targetKeys.length > 0 && (
-            <div className="p-4 rounded-2xl bg-slate-950/50 border border-white/10">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-3 text-center">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-900/10 dark:bg-slate-950/50 dark:border-white/10">
+              <div className="text-xs font-medium text-mute mb-3 text-center">
                 {t('lesson.targetCoordinates')}
               </div>
               <KeyboardDiagram
@@ -326,10 +321,10 @@ export const LessonView: React.FC = () => {
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-2 border-t border-white/10">
-            <div className="text-xs text-slate-400">
+          <div className="flex items-center justify-between pt-2 border-t border-slate-900/10 dark:border-white/10">
+            <div className="text-sm text-mute">
               {existingProgress?.completed ? (
-                <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
                   <CheckCircle2 className="w-4 h-4" /> {t('lesson.completedStars')}
                 </span>
               ) : (
@@ -341,7 +336,7 @@ export const LessonView: React.FC = () => {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={handleCompleteReadingLesson}
-              className="btn-chunky btn-chunky-green text-sm px-6 py-3 flex items-center gap-2 cursor-pointer"
+              className="btn-chunky btn-chunky-orange text-sm px-6 py-3 flex items-center gap-2 cursor-pointer"
             >
               <span>{hasNextLesson ? t('lesson.gotIt') : t('lesson.finishChapter')}</span>
               <ArrowRight className="w-4 h-4" />
@@ -351,23 +346,23 @@ export const LessonView: React.FC = () => {
       ) : (
         <>
           {/* ─── LIVE METRICS FOR TYPING LESSONS ───────────────────────── */}
-          <div className="flex items-center justify-center gap-6 md:gap-10">
+          <div className="flex items-center justify-center gap-3 md:gap-4">
             {[
-              { label: 'WPM', value: engine.metrics.wpm, color: '#38BDF8' },
+              { label: 'WPM', value: engine.metrics.wpm, tone: 'text-ink' },
               {
                 label: 'Accuracy',
                 value: `${engine.metrics.accuracy.toFixed(1)}%`,
-                color: engine.metrics.accuracy >= lesson.passingAccuracy ? '#4ADE80' : '#F87171',
+                tone: engine.metrics.accuracy >= lesson.passingAccuracy ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400',
               },
               {
                 label: 'Progress',
                 value: `${Math.round((charIndex / Math.max(1, content.length)) * 100)}%`,
-                color: '#FBBF24',
+                tone: 'text-primary',
               },
-            ].map(({ label, value, color }) => (
-              <div key={label} className="text-center bg-slate-900/60 px-4 py-2 rounded-2xl border border-white/10 backdrop-blur-md min-w-[90px]">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider block" style={{ color }}>{label}</span>
-                <span className="text-xl font-black text-white">{value}</span>
+            ].map(({ label, value, tone }) => (
+              <div key={label} className="text-center px-5 py-2.5 rounded-2xl min-w-[104px] bg-white/85 border border-slate-900/10 shadow-sm dark:bg-slate-900/70 dark:border-white/10 backdrop-blur-md">
+                <span className="text-xs font-medium text-mute block">{label}</span>
+                <span className={`text-2xl font-semibold tabular-nums ${tone}`}>{value}</span>
               </div>
             ))}
           </div>
@@ -375,7 +370,7 @@ export const LessonView: React.FC = () => {
           {/* Typing area */}
           <div
             onClick={focusInput}
-            className="relative card-game p-6 md:p-8 font-mono min-h-[160px] cursor-text select-none rounded-3xl bg-slate-900/90 border border-sky-400/25 shadow-2xl backdrop-blur-2xl"
+            className="relative card-game card-static p-6 md:p-8 font-mono min-h-[160px] cursor-text select-none"
           >
             <input
               ref={hiddenInputRef}
@@ -391,40 +386,35 @@ export const LessonView: React.FC = () => {
 
             {/* Focus overlay */}
             {!isFocused && lessonState !== 'completed' && (
-              <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center gap-3 z-20 rounded-3xl">
+              <div className="absolute inset-0 bg-white/85 dark:bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center gap-2 z-20 rounded-[inherit]">
                 <Mascot mood="idle" size="sm" />
-                <p className="text-sm font-extrabold text-white">Click here to start typing!</p>
-                <p className="text-xs text-slate-400 font-semibold">Press Esc anytime to return to the map</p>
+                <p className="text-base font-semibold text-ink font-sans">Click here to start typing</p>
+                <p className="text-sm text-mute font-sans">Press Esc anytime to return to the map</p>
               </div>
             )}
 
             {/* Content text display */}
-            <div className="text-base md:text-lg leading-loose select-none font-mono">
+            <div className="text-xl md:text-2xl leading-loose select-none font-mono">
               <div className="flex flex-wrap gap-y-1">
                 {content.split('').map((char, idx) => {
-                  let textColor = '#64748B';
-                  let bgClass = '';
-
+                  // Theme-aware: pending text is a readable grey, done text green, the next key amber-tinted
+                  let colorClass = 'text-slate-500 dark:text-slate-400';
                   if (idx < charIndex) {
-                    if (errors.has(idx)) {
-                      textColor = '#F87171';
-                      bgClass = 'bg-rose-500/20 rounded px-0.5';
-                    } else {
-                      textColor = '#4ADE80';
-                    }
+                    colorClass = errors.has(idx)
+                      ? 'text-rose-600 dark:text-rose-400 bg-rose-500/15 rounded'
+                      : 'text-emerald-700 dark:text-emerald-400';
                   } else if (idx === charIndex) {
-                    textColor = '#F8FAFC';
+                    colorClass = 'text-ink font-semibold bg-amber-400/30 rounded';
                   }
 
                   return (
                     <span
                       key={idx}
-                      className={`relative transition-colors duration-75 ${bgClass}`}
-                      style={{ color: textColor }}
+                      className={`relative transition-colors duration-75 ${colorClass}`}
                     >
                       {idx === charIndex && isFocused && (
                         <motion.span
-                          className="absolute -left-[1px] top-[2px] bottom-[2px] w-[2.5px] rounded-full bg-emerald-400"
+                          className="absolute -left-[1px] top-[2px] bottom-[2px] w-[2.5px] rounded-full bg-primary"
                           animate={{ opacity: [1, 0, 1] }}
                           transition={{ repeat: Infinity, duration: 0.8 }}
                         />
@@ -439,7 +429,7 @@ export const LessonView: React.FC = () => {
 
           {/* Keyboard diagram */}
           {lesson.targetKeys && lesson.targetKeys.length > 0 && (
-            <div className="card-game p-4 rounded-2xl bg-slate-900/75 border border-white/10 backdrop-blur-xl">
+            <div className="card-game card-static p-4 md:p-6">
               <KeyboardDiagram
                 highlightKeys={lesson.targetKeys}
                 activeKey={activeKey}
@@ -464,14 +454,14 @@ export const LessonView: React.FC = () => {
               initial={{ opacity: 0, scale: 0.85, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ type: 'spring', stiffness: 140 }}
-              className="card-game p-8 max-w-md w-full text-center relative bg-slate-900 border border-sky-400/30 rounded-3xl shadow-2xl text-white"
+              className="card-game card-static p-8 max-w-md w-full text-center relative bg-white dark:bg-slate-900 text-ink"
             >
               <Mascot mood={passed ? 'cheering' : 'sad'} size="lg" className="mx-auto mb-3" />
 
-              <h2 className="text-2xl font-black text-white mb-1">
-                {passed ? `🎉 ${t('lesson.completedStars')}` : `💪 ${t('practice.practice')}`}
+              <h2 className="text-2xl font-bold text-ink mb-1">
+                {passed ? t('lesson.completedStars') : t('practice.practice')}
               </h2>
-              <p className="text-xs text-slate-400 mb-5">
+              <p className="text-sm text-body mb-5">
                 {passed
                   ? (currentLang === 'es' ? '¡Excelente digitación! Sigue con ese ritmo.' :
                      currentLang === 'ja' ? '素晴らしいタイピングです！その調子で続けましょう。' :
@@ -503,8 +493,7 @@ export const LessonView: React.FC = () => {
                     transition={{ delay: s * 0.15, type: 'spring', stiffness: 200 }}
                   >
                     <Star
-                      className={`w-10 h-10 ${s <= displayStars ? 'text-amber-400 fill-amber-400' : 'text-slate-700'}`}
-                      style={s <= displayStars ? { filter: 'drop-shadow(0 0 10px rgba(251,191,36,0.6))' } : {}}
+                      className={`w-10 h-10 ${s <= displayStars ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-700'}`}
                     />
                   </motion.div>
                 ))}
@@ -513,13 +502,13 @@ export const LessonView: React.FC = () => {
               {/* Stats */}
               <div className="grid grid-cols-3 gap-3 mb-6">
                 {[
-                  { label: t('lesson.speed'), value: `${engine.metrics.wpm} WPM`, color: '#38BDF8' },
-                  { label: t('lesson.accuracy'), value: `${engine.metrics.accuracy.toFixed(1)}%`, color: '#4ADE80' },
-                  { label: t('lesson.streak'), value: engine.maxStreak, color: '#FBBF24' },
-                ].map(({ label, value, color }) => (
-                  <div key={label} className="p-3 rounded-2xl bg-slate-800/80 border border-white/10">
-                    <span className="text-[11px] font-extrabold uppercase block" style={{ color }}>{label}</span>
-                    <span className="text-lg font-black text-white">{value}</span>
+                  { label: t('lesson.speed'), value: `${engine.metrics.wpm} WPM` },
+                  { label: t('lesson.accuracy'), value: `${engine.metrics.accuracy.toFixed(1)}%` },
+                  { label: t('lesson.streak'), value: engine.maxStreak },
+                ].map(({ label, value }) => (
+                  <div key={label} className="p-3 rounded-2xl bg-slate-50 border border-slate-900/10 dark:bg-slate-800/80 dark:border-white/10">
+                    <span className="text-xs font-medium text-mute block">{label}</span>
+                    <span className="text-lg font-semibold text-ink tabular-nums">{value}</span>
                   </div>
                 ))}
               </div>
@@ -529,15 +518,10 @@ export const LessonView: React.FC = () => {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => { soundEngine.playPop(); setShareModalOpen(true); }}
-                className="w-full mb-2.5 py-2.5 rounded-2xl text-xs font-black text-emerald-200 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.2))',
-                  border: '1.5px solid rgba(16, 185, 129, 0.4)',
-                  boxShadow: '0 4px 15px rgba(16, 185, 129, 0.15)',
-                }}
+                className="w-full mb-2.5 min-h-11 rounded-2xl text-sm font-semibold text-ink border border-slate-900/10 hover:bg-slate-900/5 dark:border-white/15 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <Share2 className="w-3.5 h-3.5 text-emerald-400" />
-                🚀 Share Your Score
+                <Share2 className="w-4 h-4" strokeWidth={1.75} />
+                Share your score
               </motion.button>
 
               {/* AI Tutor Report Button */}
@@ -545,14 +529,10 @@ export const LessonView: React.FC = () => {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => { soundEngine.playPop(); setTutorOpen(true); }}
-                className="w-full mb-3 py-2.5 rounded-2xl text-xs font-black text-purple-200 flex items-center justify-center gap-2 cursor-pointer transition-all"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.15))',
-                  border: '1.5px solid rgba(139, 92, 246, 0.35)',
-                }}
+                className="w-full mb-3 min-h-11 rounded-2xl text-sm font-semibold text-ink border border-slate-900/10 hover:bg-slate-900/5 dark:border-white/15 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
-                <Brain className="w-3.5 h-3.5" />
-                📊 {t('lesson.aiReport')}
+                <Brain className="w-4 h-4" strokeWidth={1.75} />
+                {t('lesson.aiReport')}
               </motion.button>
 
               {/* Action buttons */}
@@ -561,7 +541,7 @@ export const LessonView: React.FC = () => {
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.94 }}
                   onClick={handleRestart}
-                  className="flex-1 btn-chunky btn-chunky-orange text-sm py-3 cursor-pointer"
+                  className="flex-1 btn-chunky btn-chunky-blue text-sm py-3 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4 inline mr-1" /> {t('lesson.replay')}
                 </motion.button>
@@ -577,7 +557,7 @@ export const LessonView: React.FC = () => {
                       setErrors(new Set());
                       setConsecutiveErrors(0);
                     }}
-                    className="flex-1 btn-chunky btn-chunky-green text-sm py-3 cursor-pointer flex items-center justify-center gap-1"
+                    className="flex-1 btn-chunky btn-chunky-orange text-sm py-3 cursor-pointer flex items-center justify-center gap-1"
                   >
                     <span>{t('lesson.nextLesson')}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -589,7 +569,7 @@ export const LessonView: React.FC = () => {
                     onClick={() => { soundEngine.playPop(); navigate('/learn'); }}
                     className="flex-1 btn-chunky btn-chunky-blue text-sm py-3 cursor-pointer"
                   >
-                    {t('lesson.backToMap')} 🗺️
+                    {t('lesson.backToMap')}
                   </motion.button>
                 )}
               </div>

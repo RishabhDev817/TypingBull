@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../context/I18nContext';
+import { useTheme, type Phase } from '../../context/ThemeContext';
+import { Keyboard } from 'lucide-react';
 import { LANGUAGES, type SupportedLocale } from '../../i18n/ui';
 
 // ─── International Keyboard Layout Mappings ─────────────────────────
@@ -283,6 +285,29 @@ interface KeyboardDiagramProps {
   layoutLocale?: SupportedLocale;
 }
 
+/** Keycap colours per time of day: pale keys by day, warm cream at sunset, lit navy at night. */
+const KEY_PALETTE: Record<Phase, {
+  key: [string, string]; mod: [string, string]; stroke: string; modStroke: string;
+  text: string; modText: string; base: string; shine: string;
+  errFill: string; errStroke: string; errText: string;
+}> = {
+  day: {
+    key: ['#ffffff', '#eef2f7'], mod: ['#e8edf3', '#dbe2ea'], stroke: '#cbd5e1', modStroke: '#c3ccd8',
+    text: '#334155', modText: '#64748b', base: 'rgba(15, 23, 42, 0.16)', shine: 'rgba(255, 255, 255, 0.9)',
+    errFill: '#fee2e2', errStroke: '#ef4444', errText: '#b91c1c',
+  },
+  evening: {
+    key: ['#fffaf4', '#f7e9dc'], mod: ['#f2e1d2', '#e8d2bf'], stroke: '#e3c7b0', modStroke: '#d9bba2',
+    text: '#4a3728', modText: '#8a6b55', base: 'rgba(90, 50, 30, 0.18)', shine: 'rgba(255, 255, 255, 0.85)',
+    errFill: '#fde0dc', errStroke: '#e0533f', errText: '#a8321f',
+  },
+  night: {
+    key: ['#2d3758', '#212a47'], mod: ['#262f4d', '#1b2340'], stroke: '#3d4a72', modStroke: '#35405f',
+    text: '#c9d2ea', modText: '#8f9bbd', base: 'rgba(0, 0, 0, 0.45)', shine: 'rgba(255, 255, 255, 0.12)',
+    errFill: '#7f1d1d', errStroke: '#ef4444', errText: '#fca5a5',
+  },
+};
+
 export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
   highlightKeys = [],
   activeKey = '',
@@ -302,6 +327,7 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
   const t = i18n?.t || ((k: string) => k);
 
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const pal = KEY_PALETTE[useTheme().phase];
 
   const highlightSet = new Set(highlightKeys.map(k => k.toLowerCase()));
   const errorSet = new Set(errorKeys.map(k => k.toLowerCase()));
@@ -335,8 +361,8 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
       {/* Dynamic Keyboard Layout Badge */}
       <div className="flex items-center justify-between gap-2 px-1 mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold tracking-wide bg-blue-500/15 border border-blue-400/30 text-blue-500 dark:text-blue-400 flex items-center gap-1.5 shadow-sm">
-            <span>⌨️</span>
+          <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-900/5 border border-slate-900/10 text-body dark:bg-white/5 dark:border-white/10 flex items-center gap-1.5">
+            <Keyboard className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>{t(`keyboard.${currentLang}`)}</span>
           </span>
           <span className="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 hidden sm:inline">
@@ -347,7 +373,7 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
 
       <svg
         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className="w-full h-auto max-w-3xl mx-auto drop-shadow-md select-none overflow-visible"
+        className="w-full h-auto max-w-4xl mx-auto select-none overflow-visible"
         style={{ fontFamily: "'JetBrains Mono', monospace" }}
       >
         <defs>
@@ -360,13 +386,13 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
           ))}
           {/* Dark key gradient */}
           <linearGradient id="dark-key-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#2a2d36" />
-            <stop offset="100%" stopColor="#181a20" />
+            <stop offset="0%" stopColor={pal.key[0]} />
+            <stop offset="100%" stopColor={pal.key[1]} />
           </linearGradient>
           {/* Modifier key gradient */}
           <linearGradient id="modifier-key-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#22252e" />
-            <stop offset="100%" stopColor="#14161c" />
+            <stop offset="0%" stopColor={pal.mod[0]} />
+            <stop offset="100%" stopColor={pal.mod[1]} />
           </linearGradient>
 
           {/* ─── Tactile SVG Patterns for Colorblind Friendliness ─── */}
@@ -473,27 +499,27 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
           const isHomeKey = keyDef.key === 'f' || keyDef.key === 'j';
 
           let fillColor = keyDef.isModifier ? 'url(#modifier-key-grad)' : 'url(#dark-key-grad)';
-          let strokeColor = keyDef.isModifier ? '#333742' : '#383b45';
-          let textColor = keyDef.isModifier ? '#6b7280' : '#94a3b8';
+          let strokeColor = keyDef.isModifier ? pal.modStroke : pal.stroke;
+          let textColor = keyDef.isModifier ? pal.modText : pal.text;
           let fillOpacity = 1;
           let filterEffect = 'none';
 
           if (isActive) {
             fillColor = `url(#key-grad-${keyDef.finger})`;
-            strokeColor = '#ffffff';
-            textColor = '#ffffff';
+            strokeColor = pal.text;
+            textColor = '#0f172a';
             fillOpacity = 1;
             filterEffect = `drop-shadow(0 0 16px ${fingerColor}) drop-shadow(0 4px 6px rgba(0,0,0,0.4))`;
           } else if (isError) {
-            fillColor = '#7f1d1d';
-            strokeColor = '#ef4444';
-            textColor = '#fca5a5';
+            fillColor = pal.errFill;
+            strokeColor = pal.errStroke;
+            textColor = pal.errText;
             filterEffect = 'drop-shadow(0 0 10px rgba(239, 68, 68, 0.7))';
           } else if (isHighlighted) {
             fillColor = `url(#key-grad-${keyDef.finger})`;
             strokeColor = fingerColor;
-            textColor = '#ffffff';
-            fillOpacity = 0.9;
+            textColor = '#0f172a';
+            fillOpacity = 0.95;
             filterEffect = `drop-shadow(0 2px 8px ${fingerColor}80)`;
           }
 
@@ -528,7 +554,7 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
                 height={KEY_SIZE - 4}
                 rx={8}
                 ry={8}
-                fill="rgba(0, 0, 0, 0.45)"
+                fill={pal.base}
               />
 
               {/* Keycap top */}
@@ -571,7 +597,7 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
                 width={Math.max(keyWidthPx - 10, 4)}
                 height={2}
                 rx={1}
-                fill="rgba(255, 255, 255, 0.40)"
+                fill={pal.shine}
                 style={{ pointerEvents: 'none' }}
               />
 
@@ -615,7 +641,7 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
                     y={py + KEY_SIZE / 2 + 7}
                     textAnchor="middle"
                     dominantBaseline="central"
-                    fill={isActive || isHighlighted ? '#ffffff' : '#38bdf8'}
+                    fill={isActive || isHighlighted ? '#0f172a' : pal.modText}
                     fontSize={11}
                     fontWeight={800}
                     style={{ pointerEvents: 'none' }}
@@ -635,7 +661,7 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
                   letterSpacing={keyDef.key === ' ' ? 2 : 0}
                   style={{
                     pointerEvents: 'none',
-                    textShadow: isActive || isHighlighted ? '0 1px 2px rgba(0,0,0,0.5)' : 'none',
+                    textShadow: 'none',
                   }}
                 >
                   {keyCap.primary}

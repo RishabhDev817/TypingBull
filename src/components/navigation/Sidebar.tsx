@@ -21,14 +21,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
   const isCollapsed = externalCollapsed !== undefined ? externalCollapsed : internalCollapsed;
 
   const navItems = [
-    { to: '/', icon: LayoutDashboard, label: t('nav.home'), color: '#2196F3' },
-    { to: '/guidelines', icon: Info, label: t('nav.guidelines'), color: '#9C27B0' },
-    { to: '/learn', icon: BookOpen, label: t('nav.learn'), color: '#4CAF50' },
-    { to: '/play', icon: Gamepad2, label: t('nav.play'), color: '#FF4081', badge: 'LIVE', isLive: true },
-    { to: '/practice', icon: Keyboard, label: t('nav.practice'), color: '#FF9800' },
-    { to: '/typing-test', icon: Timer, label: t('nav.typingTest'), color: '#10B981' },
-    { to: '/classroom', icon: School, label: t('nav.classroom') || 'Classroom', color: '#3B82F6' },
-    { to: '/roadmap', icon: Sparkles, label: t('nav.roadmap'), color: '#06B6D4' },
+    { to: '/', icon: LayoutDashboard, label: t('nav.home') },
+    { to: '/guidelines', icon: Info, label: t('nav.guidelines') },
+    { to: '/learn', icon: BookOpen, label: t('nav.learn') },
+    { to: '/play', icon: Gamepad2, label: t('nav.play'), badge: 'LIVE', isLive: true },
+    { to: '/practice', icon: Keyboard, label: t('nav.practice') },
+    { to: '/typing-test', icon: Timer, label: t('nav.typingTest') },
+    { to: '/classroom', icon: School, label: t('nav.classroom') || 'Classroom' },
+    { to: '/roadmap', icon: Sparkles, label: t('nav.roadmap') },
   ];
 
   const toggleSidebar = () => {
@@ -56,7 +56,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
       {/* Toggle Button attached to right edge */}
       <button
         onClick={toggleSidebar}
-        className="absolute top-6 -right-4 z-50 w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-primary hover:scale-110 active:scale-95 transition-all cursor-pointer"
+        className="absolute top-6 -right-4 z-50 w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full bg-white/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 shadow-md flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-primary active:scale-95 transition-[color,transform] cursor-pointer"
         title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
         aria-label="Toggle Sidebar"
       >
@@ -67,18 +67,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
       <div className="flex items-center gap-3 px-5 py-4 border-b border-hairline/50 shrink-0">
         <img src="/typingbull-logo-96.png" alt="TypingBull logo" width="44" height="44" className="w-11 h-11 object-contain shrink-0 drop-shadow-md" draggable={false} />
         <div className="flex flex-col">
-          <span className="font-extrabold text-base tracking-tight leading-none text-ink">
+          <span className="font-bold text-base leading-none text-ink">
             Typing<span className="text-primary">Bull</span>
           </span>
-          <span className="text-[11px] text-body font-bold uppercase tracking-widest leading-none mt-0.5">
-            typing coach
+          <span className="text-[11px] text-mute font-medium leading-none mt-1">
+            Typing coach
           </span>
         </div>
       </div>
 
       {/* Nav links with independent internal scrolling */}
-      <nav className="flex-1 min-h-0 px-3 py-4 space-y-2 overflow-y-auto overflow-x-hidden">
-        {navItems.map(({ to, icon: Icon, label, color, badge, isLive }) => {
+      <nav className="flex-1 min-h-0 px-3 py-4 space-y-1 overflow-y-auto overflow-x-hidden">
+        {navItems.map(({ to, icon: Icon, label, badge, isLive }) => {
           const isItemActive = to === '/' ? normalizedCurrentPath === '/' : normalizedCurrentPath.startsWith(to);
 
           return (
@@ -88,41 +88,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
               id={to === '/classroom' ? 'sidebar-nav-classroom' : undefined}
               end={to === '/'}
               onClick={() => soundEngine.playPop()}
-              className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all ${
+              className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
                 isItemActive
-                  ? 'text-white shadow-lg'
-                  : 'text-body hover:text-ink hover:bg-white/60 dark:hover:bg-slate-800/60'
+                  ? 'bg-amber-500/12 dark:bg-amber-400/10 shadow-[inset_0_0_0_1px_rgba(194,87,12,0.18)] dark:shadow-[inset_0_0_0_1px_rgba(240,146,46,0.2)]'
+                  : 'text-body hover:text-ink hover:bg-slate-900/5 dark:hover:bg-white/5'
               }`}
-              style={
-                isItemActive
-                  ? { background: `linear-gradient(135deg, ${color}, ${color}dd)`, boxShadow: `0 4px 12px ${color}40` }
-                  : {}
-              }
             >
               <motion.div
                 className="flex items-center gap-3 w-full"
-                whileHover={{ x: 6, scale: 1.02 }}
-                whileTap={{ scale: 0.93, rotate: -1 }}
-            tabIndex={-1}
+                whileTap={{ scale: 0.97 }}
+                tabIndex={-1}
               >
                 <Icon
-                  className="w-5 h-5 transition-colors duration-200 shrink-0"
-                  style={{ color: isItemActive ? 'white' : 'var(--color-mute)' }}
+                  className="w-[18px] h-[18px] transition-colors duration-200 shrink-0"
+                  strokeWidth={1.75}
+                  style={{ color: isItemActive ? 'var(--color-primary)' : 'var(--color-mute)' }}
                 />
-                <span className={`truncate ${isItemActive ? 'text-white' : 'text-body font-bold'}`}>{label}</span>
+                <span className={`truncate ${isItemActive ? 'text-ink' : 'text-body'}`}>{label}</span>
                 {badge && (
                   <span
-                    className={`ml-auto shrink-0 w-10 max-w-[42px] px-1 py-0.5 text-[10.5px] font-black uppercase tracking-wider rounded-full text-center flex items-center justify-center border shadow-xs transition-all ${
-                      badge === 'LIVE' || isLive
-                        ? isItemActive
-                          ? 'bg-white text-emerald-600 border-white/90 shadow-sm font-black'
-                          : 'bg-emerald-500 dark:bg-emerald-400 text-slate-950 dark:text-slate-950 font-black border-white/80 dark:border-slate-800 badge-live-pulse'
-                        : isItemActive
-                        ? 'bg-white/25 text-white border-white/40'
-                        : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30'
-                    }`}
+                    className="ml-auto shrink-0 inline-flex items-center gap-1.5 text-[11px] font-medium text-mute"
                   >
-                    {badge}
+                    <span className={`w-1.5 h-1.5 rounded-full ${isLive ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
+                    {badge === 'LIVE' ? 'Live' : badge}
                   </span>
                 )}
               </motion.div>
@@ -137,20 +125,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
             soundEngine.playPop();
             openFeedback('feature_request', 'sidebar');
           }}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all text-body hover:text-ink hover:bg-white/60 dark:hover:bg-slate-800/60 cursor-pointer text-left group"
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors text-body hover:text-ink hover:bg-slate-900/5 dark:hover:bg-white/5 cursor-pointer text-left group"
           title={t('nav.feedback') || 'Feedback & Review'}
         >
           <motion.div
             className="flex items-center gap-3 w-full"
-            whileHover={{ x: 6, scale: 1.02 }}
-            whileTap={{ scale: 0.93, rotate: -1 }}
+            whileTap={{ scale: 0.97 }}
             tabIndex={-1}
           >
             <MessageSquareHeart
-              className="w-5 h-5 transition-colors duration-200 shrink-0 group-hover:text-purple-500"
+              strokeWidth={1.75}
+              className="w-[18px] h-[18px] transition-colors duration-200 shrink-0"
               style={{ color: 'var(--color-mute)' }}
             />
-            <span className="truncate text-body font-bold group-hover:text-ink">
+            <span className="truncate text-body group-hover:text-ink">
               {t('nav.feedback') || 'Feedback & Review'}
             </span>
           </motion.div>

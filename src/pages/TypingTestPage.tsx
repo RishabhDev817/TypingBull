@@ -42,7 +42,7 @@ export const TypingTestPage: React.FC = () => {
           </p>
           <p className="text-sm sm:text-base font-semibold leading-relaxed text-slate-700 dark:text-slate-200">
             Not sure what your score means? See the{' '}
-            <Link to="/average-typing-speed" className="text-purple-600 dark:text-purple-300 underline underline-offset-2">
+            <Link to="/average-typing-speed" className="text-primary underline underline-offset-2">
               average typing speed by level
             </Link>{' '}
             to compare yourself with other typists and with common job requirements.
@@ -87,7 +87,7 @@ export const TypingTestPage: React.FC = () => {
           </div>
           <Link
             to="/learn"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-black transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-black transition-colors"
           >
             Start the course <ArrowRight className="w-4 h-4" />
           </Link>

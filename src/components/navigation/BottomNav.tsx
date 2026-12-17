@@ -16,16 +16,16 @@ export const BottomNav: React.FC = () => {
 
   // Five primary destinations fit a phone without truncated labels; the rest live under "More".
   const primary = [
-    { to: '/', icon: LayoutDashboard, label: t('nav.home'), color: '#2196F3' },
-    { to: '/learn', icon: BookOpen, label: t('nav.learn'), color: '#4CAF50' },
-    { to: '/play', icon: Gamepad2, label: t('nav.play'), color: '#FF4081' },
-    { to: '/typing-test', icon: Timer, label: t('nav.typingTestShort'), color: '#10B981' },
+    { to: '/', icon: LayoutDashboard, label: t('nav.home'), color: '#D06410' },
+    { to: '/learn', icon: BookOpen, label: t('nav.learn'), color: '#D06410' },
+    { to: '/play', icon: Gamepad2, label: t('nav.play'), color: '#D06410' },
+    { to: '/typing-test', icon: Timer, label: t('nav.typingTestShort'), color: '#D06410' },
   ];
   const more = [
-    { to: '/practice', icon: Keyboard, label: t('nav.practice'), color: '#FF9800' },
-    { to: '/guidelines', icon: Info, label: t('nav.guidelines'), color: '#9C27B0' },
-    { to: '/classroom', icon: School, label: t('nav.classroom') || 'Classroom', color: '#3B82F6' },
-    { to: '/roadmap', icon: Sparkles, label: t('nav.roadmap'), color: '#06B6D4' },
+    { to: '/practice', icon: Keyboard, label: t('nav.practice'), color: '#D06410' },
+    { to: '/guidelines', icon: Info, label: t('nav.guidelines'), color: '#D06410' },
+    { to: '/classroom', icon: School, label: t('nav.classroom') || 'Classroom', color: '#D06410' },
+    { to: '/roadmap', icon: Sparkles, label: t('nav.roadmap'), color: '#D06410' },
   ];
   const isActive = (to: string) => {
     if (to === '/') return normalizedCurrentPath === '/';
@@ -64,7 +64,7 @@ export const BottomNav: React.FC = () => {
             className="lg:hidden fixed z-50 left-3 right-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] rounded-2xl border-2 border-hairline p-2 grid grid-cols-2 gap-1 shadow-xl"
             style={{ background: 'var(--color-sidebar-bg)', backdropFilter: 'blur(16px) saturate(180%)', WebkitBackdropFilter: 'blur(16px) saturate(180%)' }}
           >
-            {more.map(({ to, icon: Icon, label, color }) => (
+            {more.map(({ to, icon: Icon, label }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -72,7 +72,7 @@ export const BottomNav: React.FC = () => {
                 onClick={() => { soundEngine.playPop(); setMoreOpen(false); }}
                 className="flex items-center gap-3 min-h-12 px-3 rounded-xl text-sm font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
               >
-                <Icon className="w-5 h-5 shrink-0" style={{ color }} aria-hidden="true" />
+                <Icon className="w-5 h-5 shrink-0" style={{ color: 'var(--color-mute)' }} aria-hidden="true" />
                 {label}
               </NavLink>
             ))}

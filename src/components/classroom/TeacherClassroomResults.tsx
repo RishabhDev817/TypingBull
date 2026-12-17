@@ -69,7 +69,7 @@ export const TeacherClassroomResults: React.FC<Props> = ({
               type="button"
               id="top-assign-next-lesson-btn"
               onClick={onOpenAssignModal}
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-blue-600/25"
+              className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer shadow-md"
             >
               <Plus className="w-4 h-4" />
               <span>{tt.assignNext}</span>
@@ -125,7 +125,7 @@ export const TeacherClassroomResults: React.FC<Props> = ({
               type="button"
               id="activate-next-queued-lesson-btn"
               onClick={() => onActivateAssignment(nextAssignment)}
-              className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black shadow-lg shadow-emerald-600/30 flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-black shadow-lg flex items-center gap-2 transition cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               <span>{fill(tt.activateNext, { id: nextAssignment.lessonId })}</span>
@@ -137,7 +137,7 @@ export const TeacherClassroomResults: React.FC<Props> = ({
               type="button"
               id="action-assign-next-lesson-btn"
               onClick={onOpenAssignModal}
-              className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-black shadow-md shadow-blue-600/25 flex items-center gap-2 transition cursor-pointer"
+              className="px-5 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-black shadow-md flex items-center gap-2 transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{tt.assignNext}</span>

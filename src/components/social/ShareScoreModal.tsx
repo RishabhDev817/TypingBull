@@ -269,7 +269,7 @@ export const ShareScoreModal: FC<ShareScoreModalProps> = ({
     }
   };
 
-  const secondary = 'flex items-center justify-center gap-2 min-h-11 px-3 rounded-2xl text-sm font-bold text-slate-100 border border-slate-600 hover:border-purple-400 hover:bg-white/5 transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-400';
+  const secondary = 'flex items-center justify-center gap-2 min-h-11 px-3 rounded-2xl text-sm font-bold text-slate-100 border border-slate-600 hover:border-purple-400 hover:bg-white/5 transition-colors disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
   return (
     <AnimatePresence>
@@ -300,7 +300,7 @@ export const ShareScoreModal: FC<ShareScoreModalProps> = ({
                 soundEngine.playPop();
                 onClose();
               }}
-              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-purple-400"
+              className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
             >
               <X size={20} aria-hidden="true" />
             </button>
