@@ -83,6 +83,7 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
+      "@id": "https://typingbull.com/#webapp",
       "name": "TypingBull",
       "alternateName": "TypingBull Free Typing Tutor",
       "image": "https://typingbull.com/assets/og-image.png",
@@ -91,10 +92,13 @@
       "applicationCategory": "EducationalApplication",
       "genre": "Educational Typing Game",
       "operatingSystem": "All Web Browsers",
+      "isAccessibleForFree": true,
+      "publisher": { "@id": "https://typingbull.com/#organization" },
       "offers": {
         "@type": "Offer",
         "price": "0",
-        "priceCurrency": "USD"
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
       },
       "description": "Free gamified typing tutor and online typing test. Learn touch typing online with arcade games, AI typing coach analytics, speed drills, and coding tests."
     }
@@ -110,13 +114,24 @@
           "@id": "https://typingbull.com/#organization",
           "name": "TypingBull",
           "url": "https://typingbull.com/",
-          "logo": "https://typingbull.com/typingbull-logo-512.png"
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://typingbull.com/typingbull-logo-512.png",
+            "width": 512,
+            "height": 512
+          },
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "email": "support@typingbull.com"
+          }
         },
         {
           "@type": "WebSite",
           "@id": "https://typingbull.com/#website",
           "name": "TypingBull",
           "url": "https://typingbull.com/",
+          "inLanguage": ["en", "es", "fr", "de", "pt", "it", "ja", "ko", "hi"],
           "publisher": { "@id": "https://typingbull.com/#organization" }
         }
       ]

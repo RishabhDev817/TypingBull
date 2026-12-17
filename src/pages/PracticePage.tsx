@@ -13,6 +13,8 @@ import { saveSession } from '../engine/sessionStore';
 import { useI18n } from '../context/I18nContext';
 import { ProductRoadmap } from '../components/ProductRoadmap';
 import { SiteFooter } from '../components/navigation/SiteFooter';
+import { PageGuide } from '../components/PageGuide';
+import { PAGE_GUIDES } from '../seo/pageGuides';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { PracticeGuideSection } from '../components/educational/PracticeGuideSection';
@@ -773,6 +775,8 @@ export const PracticePage: React.FC = () => {
       <div className="mt-14 max-w-6xl mx-auto w-full">
         <PracticeGuideSection />
       </div>
+
+      {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.practice} className="mt-10" />}
 
       {/* ─── Coming Soon / Product Roadmap Section (Down in Practice Section) ─── */}
       <div id="roadmap" className="mt-14 max-w-6xl mx-auto w-full">
