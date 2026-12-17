@@ -4,10 +4,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { RotateCcw, Timer, Target, Zap, Share2, ArrowRight } from 'lucide-react';
 import { Mascot } from './Mascot';
 import { SpeedGauge } from './SpeedGauge';
-import { STANDARD_WORDS, getRandomWords } from '../utils/words';
+import { getRandomWords } from '../utils/words';
 import { DRILL_WORDS } from '../data/drillWords';
 import { PASTE_GUARD_PROPS, isBulkInsert } from '../utils/typingGuard';
 import { calcAccuracy, calcWpm, bandForWpm } from '../seo/typingStats';
+import { useI18n } from '../context/I18nContext';
+import { speedPagesText } from '../i18n/speedPages';
+import { testWordsFor } from '../data/testWords';
 import { drillableKeys } from '../engine/keyLabels';
 import { getSessions, getStreakData, saveSession } from '../engine/sessionStore';
 
@@ -61,9 +64,9 @@ interface Result {
 }
 
 /** Random common words; with `keys`, only words that contain at least one of those keys (for a key drill). */
-const makeText = (words = 120, keys: string[] = []) => {
-  const pool = keys.length ? DRILL_WORDS.filter((w) => keys.some((k) => w.includes(k))) : STANDARD_WORDS;
-  return getRandomWords(pool.length >= 8 ? pool : STANDARD_WORDS, words).join(' ') + ' ';
+const makeText = (words: number, keys: string[], base: string[]) => {
+  const pool = keys.length ? DRILL_WORDS.filter((w) => keys.some((k) => w.includes(k))) : base;
+  return getRandomWords(pool.length >= 8 ? pool : base, words).join(' ') + ' ';
 };
 
 /** A self-contained timed typing test. Net WPM = correct characters / 5 per minute. */
@@ -71,9 +74,12 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
   // The dashboard's weak-key mission opens this page already set up as a key drill
   const startState = useLocation().state as { drillKeys?: unknown; seconds?: unknown } | null;
   const startKeys = drillableKeys(Array.isArray(startState?.drillKeys) ? (startState.drillKeys as unknown[]).filter((k): k is string => typeof k === 'string') : []);
+  const { currentLang } = useI18n();
+  const tx = speedPagesText(currentLang);
+  const baseWords = useMemo(() => testWordsFor(currentLang), [currentLang]);
   const startSeconds = DURATIONS.find((d) => d.seconds === startState?.seconds)?.seconds ?? 60;
   const [duration, setDuration] = useState<number>(startSeconds);
-  const [text, setText] = useState<string>(() => makeText(120, startKeys));
+  const [text, setText] = useState<string>(() => makeText(120, startKeys, baseWords));
   const [typed, setTyped] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [remaining, setRemaining] = useState<number>(startSeconds);
@@ -202,7 +208,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
     setFocusKeys(keys);
     errorsRef.current = {};
     totalsRef.current = {};
-    setText(makeText(120, keys));
+    setText(makeText(120, keys, baseWords));
     setTyped('');
     setPhase('idle');
     setRemaining(seconds);
@@ -232,7 +238,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
     }
     setTyped(next);
     // Keep an endless supply of words ahead of the cursor
-    if (next.length > text.length - 150) setText((t) => t + makeText(60, focusKeys));
+    if (next.length > text.length - 150) setText((t) => t + makeText(60, focusKeys, baseWords));
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -259,26 +265,27 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
 
   const shownWpm = useCountUp(phase === 'done' && result ? result.wpm : null);
   const chars = useMemo(() => text.split(''), [text]);
-  const band = result ? bandForWpm(result.wpm) : null;
+  const rawBand = result ? bandForWpm(result.wpm) : null;
+  const band = rawBand ? { ...rawBand, ...tx.bands[rawBand.id as keyof typeof tx.bands] } : null;
   const lowAccuracy = result !== null && result.accuracy < 50;
   const shaky = result !== null && result.accuracy >= 50 && result.accuracy < 85;
-  const resultTitle = band ? (shaky ? 'Accuracy first' : band.title) : '';
+  const resultTitle = band ? (shaky ? tx.ui.accuracyFirst : band.title) : '';
   const canShare = result !== null && result.wpm > 0 && !lowAccuracy;
 
   let progressNote = '';
   if (result) {
-    if (result.bestWpm === null) progressNote = 'Your first result is saved on this device. Test again later to watch it climb.';
-    else if (result.wpm > result.bestWpm) progressNote = `New personal best! That is ${result.wpm - result.bestWpm} WPM faster than before.`;
-    else if (result.lastWpm !== null && result.wpm > result.lastWpm) progressNote = `${result.wpm - result.lastWpm} WPM faster than your last test.`;
-    else if (result.lastWpm !== null) progressNote = `Your best is ${result.bestWpm} WPM. Want to beat it?`;
+    if (result.bestWpm === null) progressNote = tx.ui.firstResult;
+    else if (result.wpm > result.bestWpm) progressNote = tx.ui.newBest(result.wpm - result.bestWpm);
+    else if (result.lastWpm !== null && result.wpm > result.lastWpm) progressNote = tx.ui.fasterThanLast(result.wpm - result.lastWpm);
+    else if (result.lastWpm !== null) progressNote = tx.ui.yourBest(result.bestWpm);
   }
 
   return (
     <>
-    <section aria-label="Typing speed test" className="card-game card-static card-halo-orange p-5 sm:p-8 space-y-5">
+    <section aria-label={tx.ui.testLabel} className="card-game card-static card-halo-orange p-5 sm:p-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Test length" className="flex flex-nowrap gap-1.5 sm:gap-2 overflow-x-auto">
-          {DURATIONS.map((d) => (
+        <div role="group" aria-label={tx.ui.lengthLabel} className="flex flex-nowrap gap-1.5 sm:gap-2 overflow-x-auto">
+          {DURATIONS.map((d, di) => (
             <button
               key={d.seconds}
               type="button"
@@ -291,7 +298,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
                   : 'bg-white/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-300/70 dark:border-slate-600/70 hover:border-primary'
               }`}
             >
-              {d.label}
+              {tx.ui.durations[di] ?? d.label}
             </button>
           ))}
         </div>
@@ -330,7 +337,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
             })}
           </div>
           <label className="sr-only" htmlFor="typing-test-input">
-            Type the words shown above. Press Escape to restart.
+            {tx.ui.inputLabel}
           </label>
           <input
             id="typing-test-input"
@@ -344,14 +351,14 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
           />
           <p className="mt-3 min-h-[2.75rem] text-sm font-bold text-slate-600 dark:text-slate-300">
             {focusKeys.length > 0 && phase === 'idle'
-              ? `Key drill: ${focusKeys.map((k) => k.toUpperCase()).join(', ')}. Pick a length above to go back to normal words.`
+              ? tx.ui.drill(focusKeys.map((k) => k.toUpperCase()).join(', '))
               : phase === 'idle'
               ? isTouch
-                ? 'Tap the box, then start typing. The timer starts on your first key.'
-                : 'Start typing to begin. The timer starts on your first key.'
+                ? tx.ui.startTouch
+                : tx.ui.startKeys
               : isTouch
-              ? 'Tap Restart to start over.'
-              : 'Esc restarts the test.'}
+              ? tx.ui.restartTouch
+              : tx.ui.restartKeys}
           </p>
         </div>
       )}
@@ -359,7 +366,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
       {phase === 'done' && result && band && (
         <div role="status" aria-live="polite" className="space-y-6">
           <p className="sr-only">
-            Time is up. You typed {result.wpm} words per minute with {result.accuracy} percent accuracy. {band.title}.
+            {tx.ui.srResult(result.wpm, result.accuracy, band.title)}
           </p>
           <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
             <div className="shrink-0"><Mascot mood={band.mood} size="md" /></div>
@@ -370,9 +377,9 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
               <p className="text-lg font-black text-primary">{resultTitle}</p>
               <p className="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-200 max-w-md">
                 {lowAccuracy
-                  ? 'That one did not go to plan, and that is fine. Try again slowly and aim for correct keys, not speed.'
+                  ? tx.ui.lowAccuracy
                   : shaky
-                  ? 'You have the speed. Slow down a little: accurate typing turns into fast typing.'
+                  ? tx.ui.shaky
                   : band.encourage}
               </p>
               {progressNote && (
@@ -387,18 +394,18 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
               to="/learn"
               className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-base font-black shadow-lg hover:brightness-110 active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
-              Learn to type faster, free <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              {tx.ui.learnCta} <ArrowRight className="w-5 h-5" aria-hidden="true" />
             </Link>
             <div className={`grid gap-3 ${canShare ? 'grid-cols-2' : 'grid-cols-1'} sm:flex`}>
               {canShare && (
                 <button
                   type="button"
-                  aria-label="Share result"
+                  aria-label={tx.ui.shareLabel}
                   onClick={() => setShareOpen(true)}
                   className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-full border border-slate-300 dark:border-slate-600 text-sm font-black whitespace-nowrap text-slate-800 dark:text-slate-100 hover:border-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <Share2 className="w-4 h-4" aria-hidden="true" />
-                  Share
+                  {tx.ui.share}
                 </button>
               )}
               <button
@@ -407,24 +414,24 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
                 className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-black whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                Try again
+                {tx.ui.tryAgain}
               </button>
             </div>
           </div>
-          <p className="hidden sm:block text-xs font-bold text-slate-500 dark:text-slate-400 -mt-3">Press Enter to try again.</p>
+          <p className="hidden sm:block text-xs font-bold text-slate-500 dark:text-slate-400 -mt-3">{tx.ui.enterHint}</p>
 
           <SpeedGauge wpm={result.wpm} />
 
           <div className="flex flex-row flex-wrap items-center justify-center sm:justify-start gap-3">
-            <Orb halo="card-halo-green" label="Accuracy" value={`${result.accuracy}%`} />
-            <Orb halo="card-halo-blue" label="Correct" value={`${result.correctChars}`} />
-            <Orb halo="card-halo-pink" label={result.mistakes === 1 ? 'Mistake' : 'Mistakes'} value={`${result.mistakes}`} />
+            <Orb halo="card-halo-green" label={tx.ui.accuracy} value={`${result.accuracy}%`} />
+            <Orb halo="card-halo-blue" label={tx.ui.correct} value={`${result.correctChars}`} />
+            <Orb halo="card-halo-pink" label={result.mistakes === 1 ? tx.ui.mistake : tx.ui.mistakes} value={`${result.mistakes}`} />
           </div>
 
           {result.missedKeys.length > 0 && (
             <div className="rounded-2xl border border-rose-500/25 bg-rose-500/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
-                Keys to practise:{' '}
+                {tx.ui.keysToPractise}{' '}
                 {result.missedKeys.map((k) => (
                   <kbd key={k} className="mx-0.5 inline-block min-w-7 px-2 py-0.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-center font-mono font-black">
                     {k.toUpperCase()}
@@ -436,24 +443,24 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
                 onClick={() => reset(duration, result.missedKeys)}
                 className="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-black whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400"
               >
-                Drill these keys
+                {tx.ui.drillKeys}
               </button>
             </div>
           )}
 
           {result.accuracy < 95 && result.accuracy >= 50 && (
             <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              Accuracy under 95%: fixing mistakes costs more time than typing carefully.
+              {tx.ui.accuracyUnder95}
             </p>
           )}
 
           <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-            Saved on this device.
+            {tx.ui.saved}
             {result.wpm > 0 && (
               <>
                 {' '}
                 <Link to="/average-typing-speed" className="font-black text-primary underline underline-offset-2">
-                  See how {result.wpm} WPM compares
+                  {tx.ui.compare(result.wpm)}
                 </Link>
               </>
             )}
@@ -469,7 +476,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
             className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            Restart
+            {tx.ui.restart}
           </button>
         </div>
       )}
@@ -482,7 +489,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
             onClose={() => setShareOpen(false)}
             wpm={result.wpm}
             accuracy={result.accuracy}
-            modeName={`${duration}s typing test`}
+            modeName={tx.ui.modeName(duration)}
             rankTitle={band.title}
           />
         </Suspense>,

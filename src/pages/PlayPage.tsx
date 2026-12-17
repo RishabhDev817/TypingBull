@@ -11,7 +11,7 @@ import { useI18n } from '../context/I18nContext';
 import { PlayGuideSection } from '../components/educational/PlayGuideSection';
 import { SiteFooter } from '../components/navigation/SiteFooter';
 import { PageGuide } from '../components/PageGuide';
-import { PAGE_GUIDES } from '../seo/pageGuides';
+import { guideFor } from '../seo/pageGuidesI18n';
 
 type PlayViewMode = 'hub' | 'lilypad-leap' | 'neon-velocity' | 'practice-ground';
 
@@ -84,7 +84,7 @@ export const PlayPage: React.FC = () => {
             <div className="max-w-6xl mx-auto w-full px-4 mt-8">
               <PlayGuideSection />
             </div>
-            {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.play} className="mt-10 px-4" />}
+            {<PageGuide guide={guideFor('play', currentLang)} className="mt-10 px-4" />}
 
             <div className="mt-14 max-w-6xl mx-auto w-full">
               <SiteFooter />
@@ -136,7 +136,7 @@ export const PlayPage: React.FC = () => {
               onBackToHub={handleReturnToHub}
               initialRoomCode={roomParam}
             />
-            {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.practiceGround} className="mt-12 px-4 pb-16" />}
+            {<PageGuide guide={guideFor('practiceGround', currentLang)} className="mt-12 px-4 pb-16" />}
           </motion.div>
         )}
       </AnimatePresence>

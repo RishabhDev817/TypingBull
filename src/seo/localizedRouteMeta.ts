@@ -7,13 +7,16 @@
  * low-competition phrase leads the title and H1. Keep titles <= 60 characters and
  * descriptions 70–160 (tests/seoCanonical.test.ts checks this).
  *
- * Typing test and average typing speed are not here on purpose: their in-app text and
- * word lists are English only, so a translated title would not match the page.
+ * Typing test and average typing speed are translated in i18n/speedPages (page text, test UI
+ * and word lists together), and routeMetaFor reads their meta from there.
  */
 import type { SupportedLocale } from '../i18n/ui';
+import { speedPagesText } from '../i18n/speedPages/index.ts';
 import { ROUTE_META } from './routeMeta.ts';
 
-export const LOCALIZED_ROUTE_KEYS = ['learn', 'play', 'practiceGround', 'practice', 'guidelines', 'classroom'] as const;
+export const LOCALIZED_ROUTE_KEYS = ['learn', 'play', 'practiceGround', 'practice', 'guidelines', 'classroom', 'typingTest', 'averageTypingSpeed'] as const;
+/** Keys whose translations live in i18n/speedPages rather than in LOCALIZED_ROUTE_META below. */
+type SpeedKey = 'typingTest' | 'averageTypingSpeed';
 export type LocalizedRouteKey = (typeof LOCALIZED_ROUTE_KEYS)[number];
 
 export interface LocalizedRouteMeta {
@@ -32,11 +35,13 @@ export const LOCALIZED_PATHS: Record<LocalizedRouteKey, string> = {
   practice: '/practice/',
   guidelines: '/guidelines/',
   classroom: '/classroom/',
+  typingTest: '/typing-test/',
+  averageTypingSpeed: '/average-typing-speed/',
 };
 
 type NonEnglish = Exclude<SupportedLocale, 'en'>;
 
-export const LOCALIZED_ROUTE_META: Record<NonEnglish, Record<LocalizedRouteKey, LocalizedRouteMeta>> = {
+export const LOCALIZED_ROUTE_META: Record<NonEnglish, Record<Exclude<LocalizedRouteKey, SpeedKey>, LocalizedRouteMeta>> = {
   es: {
     learn: {
       title: 'Aprender Mecanografía Gratis: Lecciones | TypingBull',
@@ -395,6 +400,8 @@ export const LOCALIZED_ROUTE_META: Record<NonEnglish, Record<LocalizedRouteKey, 
 export function routeMetaFor(key: LocalizedRouteKey, lang: SupportedLocale) {
   const en = ROUTE_META[key];
   if (lang === 'en') return { ...en, crumb: en.h1 };
+  if (key === 'typingTest') return { ...en, ...speedPagesText(lang).testMeta };
+  if (key === 'averageTypingSpeed') return { ...en, ...speedPagesText(lang).speedMeta };
   return { ...en, ...LOCALIZED_ROUTE_META[lang][key] };
 }
 
