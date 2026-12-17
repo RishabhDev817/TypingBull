@@ -1,12 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type ThemeMode = 'auto' | 'day' | 'night';
+export type ThemeMode = 'auto' | 'day' | 'evening' | 'night';
 export type ActiveTheme = 'light' | 'dark';
+/** Time of day the scenery shows. Evening keeps light UI chrome over a sunset sky. */
+export type Phase = 'day' | 'evening' | 'night';
+
+/** Live sky: day 6:00-17:00, evening 17:00-19:30, night otherwise. */
+export const phaseForHour = (hour: number): Phase =>
+  hour >= 6 && hour < 17 ? 'day' : hour >= 17 && hour < 19.5 ? 'evening' : 'night';
 
 interface ThemeContextType {
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
   activeTheme: ActiveTheme;
+  phase: Phase;
   toggleTheme: () => void;
 }
 
@@ -18,17 +25,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return (saved as ThemeMode) || 'night';
   });
 
-  const getAutoTheme = (): ActiveTheme => {
-    const hour = new Date().getHours();
-    // Night is between 7:30 PM (19.5) and 6:00 AM
-    return hour < 6 || hour >= 19 ? 'dark' : 'light';
+  const phaseFor = (m: ThemeMode): Phase => {
+    if (m !== 'auto') return m;
+    const d = new Date();
+    return phaseForHour(d.getHours() + d.getMinutes() / 60);
   };
 
-  const [activeTheme, setActiveTheme] = useState<ActiveTheme>(() => {
-    if (mode === 'day') return 'light';
-    if (mode === 'night') return 'dark';
-    return getAutoTheme();
-  });
+  const [phase, setPhase] = useState<Phase>(() => phaseFor(mode));
+  const activeTheme: ActiveTheme = phase === 'night' ? 'dark' : 'light';
 
   const setMode = (newMode: ThemeMode) => {
     setModeState(newMode);
@@ -45,17 +49,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     const updateActiveTheme = () => {
-      let nextActive: ActiveTheme = 'light';
-      if (mode === 'day') {
-        nextActive = 'light';
-      } else if (mode === 'night') {
-        nextActive = 'dark';
-      } else {
-        nextActive = getAutoTheme();
-      }
-
-      setActiveTheme(nextActive);
+      const nextPhase = phaseFor(mode);
+      const nextActive: ActiveTheme = nextPhase === 'night' ? 'dark' : 'light';
+      setPhase(nextPhase);
       document.documentElement.setAttribute('data-theme', nextActive);
+      document.documentElement.setAttribute('data-phase', nextPhase);
       if (nextActive === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
@@ -76,7 +74,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [mode]);
 
   return (
-    <ThemeContext.Provider value={{ mode, setMode, activeTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ mode, setMode, activeTheme, phase, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );

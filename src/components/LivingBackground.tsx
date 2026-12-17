@@ -181,6 +181,7 @@ export const LivingBackground: React.FC = () => {
 
     const getDecimalHour = () => {
       if (modeRef.current === 'day') return 12.0;
+      if (modeRef.current === 'evening') return 18.0;
       if (modeRef.current === 'night') return 0.0;
       const d = new Date();
       return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;

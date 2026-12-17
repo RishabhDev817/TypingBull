@@ -63,7 +63,7 @@ export const FrogCharacter: React.FC<FrogCharacterProps> = ({
 
   return (
     <div
-      className={`relative select-none pointer-events-none transition-transform duration-100 ease-out ${className}`}
+      className={`relative select-none pointer-events-none transition-transform duration-[180ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] ${className}`}
       style={{
         width: `${size}px`,
         height: `${size}px`,

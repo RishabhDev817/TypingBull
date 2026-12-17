@@ -244,7 +244,7 @@ export const ClassroomEntry: React.FC<Props> = ({
               </div>
 
               {/* Headline */}
-              <h2 className="text-2xl sm:text-3xl font-black tracking-tight leading-[1.15] mb-3 bg-gradient-to-r from-orange-500 via-amber-500 to-indigo-600 bg-clip-text text-transparent">
+              <h2 className="text-2xl sm:text-3xl font-bold leading-[1.15] mb-3 text-ink">
                 {s.headline}
               </h2>
 
@@ -375,7 +375,7 @@ export const ClassroomEntry: React.FC<Props> = ({
                     maxLength={8}
                     required
                     autoFocus={!initialCode}
-                    className="w-full font-mono text-xl sm:text-2xl font-bold tracking-[0.3em] uppercase text-center py-3 bg-slate-50 dark:bg-slate-800/80 border-2 border-indigo-200 dark:border-indigo-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition"
+                    className="w-full font-mono text-xl sm:text-2xl font-bold tracking-[0.3em] uppercase text-center py-3 bg-slate-50 dark:bg-slate-800/80 border-2 border-indigo-200 dark:border-indigo-800 focus:border-indigo-500 focus:ring-4 focus:ring-primary/20 rounded-2xl text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition"
                   />
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
                     {s.codeHelp}
@@ -395,7 +395,7 @@ export const ClassroomEntry: React.FC<Props> = ({
                     placeholder={s.namePlaceholder}
                     maxLength={24}
                     required
-                    className="w-full text-base py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 font-semibold focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none transition"
+                    className="w-full text-base py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 font-semibold focus:border-indigo-500 focus:ring-4 focus:ring-primary/20 outline-none transition"
                   />
                 </div>
 
@@ -483,7 +483,7 @@ export const ClassroomEntry: React.FC<Props> = ({
                     placeholder={s.teacherPlaceholder}
                     maxLength={32}
                     required
-                    className="w-full text-base py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 font-semibold focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 outline-none transition"
+                    className="w-full text-base py-3 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 font-semibold focus:border-emerald-500 focus:ring-4 focus:ring-primary/20 outline-none transition"
                   />
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
                     {s.teacherHelp}
@@ -573,7 +573,7 @@ export const ClassroomEntry: React.FC<Props> = ({
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => handleToggleLessonSelection(lesson)}
-                              className="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
+                              className="rounded text-emerald-600 focus:ring-primary w-4 h-4 cursor-pointer"
                             />
                             <span>
                               <strong>{s.step} {lesson.id}:</strong> {lesson.title}

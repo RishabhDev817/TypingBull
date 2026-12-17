@@ -219,7 +219,7 @@ export const ContactPage: React.FC = () => {
                           setIsSubmitted(false);
                           setFormData({ name: '', email: '', category: 'Feedback & Suggestions', message: '' });
                         }}
-                        className="px-6 py-2.5 rounded-xl text-xs font-black text-white bg-purple-600 hover:bg-purple-500 transition-all cursor-pointer shadow-md"
+                        className="px-6 py-2.5 rounded-xl text-xs font-black text-white bg-primary hover:bg-primary-dark transition-all cursor-pointer shadow-md"
                       >
                         {t.btnSendAnother}
                       </button>
@@ -252,7 +252,7 @@ export const ContactPage: React.FC = () => {
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             placeholder={t.namePlaceholder}
-                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500/50 transition-all"
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all"
                           />
                         </div>
 
@@ -266,7 +266,7 @@ export const ContactPage: React.FC = () => {
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             placeholder={t.emailPlaceholder}
-                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500/50 transition-all"
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all"
                           />
                         </div>
 
@@ -277,7 +277,7 @@ export const ContactPage: React.FC = () => {
                           <select
                             value={formData.category}
                             onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500/50 transition-all cursor-pointer"
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all cursor-pointer"
                           >
                             <option value="Feedback & Suggestions">💡 Feedback & Suggestions</option>
                             <option value="Bug Report">🐛 Bug Report</option>
@@ -297,7 +297,7 @@ export const ContactPage: React.FC = () => {
                             value={formData.message}
                             onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                             placeholder={t.messagePlaceholder}
-                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500/50 transition-all resize-none"
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-primary/50 transition-all resize-none"
                           />
                         </div>
                       </div>

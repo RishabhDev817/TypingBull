@@ -72,19 +72,19 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
         initial="hidden"
         animate="visible"
         whileHover={{ y: -4 }}
-        className="w-full relative rounded-3xl p-6 sm:p-7 mb-8 overflow-hidden border-4 border-amber-400 dark:border-amber-500/80 shadow-2xl bg-gradient-to-r from-amber-500/15 via-rose-500/10 to-indigo-500/15 dark:from-amber-950/40 dark:via-slate-900 dark:to-indigo-950/40"
+        className="w-full relative rounded-3xl p-6 sm:p-7 mb-8 overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-sm bg-white/90 dark:bg-slate-900/85"
       >
         <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-400/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-500 via-rose-500 to-indigo-600 flex items-center justify-center text-4xl shadow-xl text-white shrink-0">
+            <div className="w-20 h-20 rounded-3xl bg-amber-100 dark:bg-amber-400/15 flex items-center justify-center text-4xl text-white shrink-0">
               🎮
             </div>
 
             <div>
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
-                <span className="px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center gap-1.5">
+                <span className="px-3 py-1 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 fill-current" />
                   {t('game.hub.mpTag')}
                 </span>
@@ -119,7 +119,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={onSelectPracticeGround}
-            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 text-white font-black text-base shadow-xl shadow-amber-500/25 border-b-4 border-amber-700 flex items-center justify-center gap-2.5 cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-base shadow-[0_4px_0_#8A3C08] transition-colors flex items-center justify-center gap-2.5 cursor-pointer shrink-0"
           >
             <span>{t('game.hub.mpCta')}</span>
           </motion.button>
@@ -137,7 +137,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
         <motion.div
           variants={itemVariants}
           whileHover={{ y: -6 }}
-          className="relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden border-4 border-emerald-400 dark:border-emerald-500/80 shadow-2xl bg-gradient-to-b from-emerald-500/10 via-white dark:via-slate-900 to-emerald-500/5 dark:to-slate-900"
+          className="relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-sm bg-white/90 dark:bg-slate-900/85"
         >
           {/* Top highlight glow */}
           <div className="absolute top-0 right-0 w-36 h-36 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none" />
@@ -145,7 +145,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
           <div>
             {/* Header Badge */}
             <div className="flex items-center justify-between mb-4">
-              <span className="px-3 py-1 rounded-full bg-emerald-500 text-white font-black text-xs uppercase tracking-wider shadow-sm flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full bg-emerald-500/12 text-emerald-800 dark:text-emerald-300 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 {t('game.hub.kidsBadge')}
               </span>
@@ -202,7 +202,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={() => onSelectKidsGame(1)}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white font-black text-base shadow-lg shadow-emerald-500/30 border-b-4 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-base shadow-[0_4px_0_#8A3C08] transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Play className="w-5 h-5 fill-current" />
               <span>{t('game.lilypad.play')}</span>
@@ -214,7 +214,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
         <motion.div
           variants={itemVariants}
           whileHover={{ y: -6 }}
-          className="relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden border-4 border-cyan-400 dark:border-cyan-500/80 shadow-2xl bg-gradient-to-b from-cyan-500/10 via-white dark:via-slate-900 to-indigo-950/20 dark:to-slate-900"
+          className="relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-sm bg-white/90 dark:bg-slate-900/85"
         >
           {/* Top highlight glow */}
           <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-400/20 rounded-full blur-2xl pointer-events-none" />
@@ -222,7 +222,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
           <div>
             {/* Header Badge */}
             <div className="flex items-center justify-between mb-4">
-              <span className="px-3 py-1 rounded-full bg-cyan-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-sm flex items-center gap-1.5">
+              <span className="px-3 py-1 rounded-full bg-cyan-500/12 text-cyan-800 dark:text-cyan-300 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5 fill-current" />
                 {t('game.hub.teensBadge')}
               </span>
@@ -237,7 +237,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
               <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:12px_12px]" />
               <div className="relative z-10 flex flex-col items-center text-center">
                 <span className="text-4xl drop-shadow mb-1 animate-pulse">⚡🏎️</span>
-                <span className="text-cyan-300 font-black text-xs tracking-wider uppercase drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">
+                <span className="text-cyan-300 font-black text-xs tracking-wider uppercase ">
                   {t('game.neon.title')}
                 </span>
                 <span className="text-[11px] font-bold text-cyan-400/90 mt-1">
@@ -280,7 +280,7 @@ export const GameHubMenu: React.FC<GameHubMenuProps> = ({
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.96 }}
               onClick={onSelectNeonVelocity}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white font-black text-base shadow-lg shadow-cyan-500/30 border-b-4 border-cyan-700 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-base shadow-[0_4px_0_#8A3C08] transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Zap className="w-5 h-5 fill-current" />
               <span>{t('game.neon.play')}</span>

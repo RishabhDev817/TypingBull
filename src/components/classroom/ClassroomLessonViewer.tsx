@@ -394,7 +394,7 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
                           );
                           soundEngine.playVictory();
                         }}
-                        className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-indigo-600/20 shrink-0"
+                        className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shrink-0"
                       >
                         <GraduationCap className="w-4 h-4" />
                         <span>{pp.assignDrill}</span>
@@ -425,7 +425,7 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={() => setGuidedIndex(guidedIndex + 1)}
-                  className="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-black text-sm shadow-lg shadow-indigo-600/25 hover:bg-indigo-700 transition cursor-pointer flex items-center gap-2"
+                  className="px-6 py-3 rounded-2xl bg-primary text-white font-black text-sm shadow-lg hover:bg-primary-dark transition cursor-pointer flex items-center gap-2"
                 >
                   <span>{pp.nextDrill}</span>
                   <ChevronRight className="w-4 h-4" />

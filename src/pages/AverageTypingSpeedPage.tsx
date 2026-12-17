@@ -57,7 +57,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
             </label>
             <Link
               to="/typing-test"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-black transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary hover:bg-primary-dark text-white text-sm font-black transition-colors"
             >
               Don't know it? Take the free test <ArrowRight className="w-4 h-4" />
             </Link>
@@ -69,7 +69,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
           )}
           {band && (
             <div className="space-y-4">
-              <p role="status" className="rounded-2xl border border-purple-500/25 bg-purple-500/10 p-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
+              <p role="status" className="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm font-semibold text-slate-800 dark:text-slate-100">
                 <strong>{band.title}.</strong> {band.blurb}{next ? ` Next level: ${next.title}, from ${next.min} WPM (${next.min - wpm} more).` : ''}
               </p>
               <SpeedGauge wpm={wpm} />
@@ -99,7 +99,7 @@ export const AverageTypingSpeedPage: React.FC = () => {
               </thead>
               <tbody className="font-semibold text-slate-800 dark:text-slate-100">
                 {SPEED_BANDS.map((b) => (
-                  <tr key={b.id} aria-current={band?.id === b.id ? 'true' : undefined} className={`border-t border-slate-200/70 dark:border-slate-700/60 ${band?.id === b.id ? 'bg-purple-500/15' : ''}`}>
+                  <tr key={b.id} aria-current={band?.id === b.id ? 'true' : undefined} className={`border-t border-slate-200/70 dark:border-slate-700/60 ${band?.id === b.id ? 'bg-amber-500/15' : ''}`}>
                     <th scope="row" className="p-4 font-black">{b.title}<span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">{b.label}</span></th>
                     <td className="p-4 whitespace-nowrap">{rangeLabel(b.min, b.max)}</td>
                     <td className="p-4">{b.blurb}</td>
@@ -144,11 +144,11 @@ export const AverageTypingSpeedPage: React.FC = () => {
         <section className="card-game card-static p-6 sm:p-8 space-y-3">
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">How to raise your typing speed</h2>
           <ol className="list-decimal pl-5 space-y-2 text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-200">
-            <li>Learn proper finger placement. The <Link to="/guidelines" className="text-purple-600 dark:text-purple-300 underline underline-offset-2">touch typing guide</Link> shows which finger owns each key.</li>
-            <li>Follow a structured course such as the <Link to="/learn" className="text-purple-600 dark:text-purple-300 underline underline-offset-2">Great Typing Railway</Link> instead of repeating random text.</li>
+            <li>Learn proper finger placement. The <Link to="/guidelines" className="text-primary underline underline-offset-2">touch typing guide</Link> shows which finger owns each key.</li>
+            <li>Follow a structured course such as the <Link to="/learn" className="text-primary underline underline-offset-2">Great Typing Railway</Link> instead of repeating random text.</li>
             <li>Practise accuracy first. Speed comes once mistakes stop breaking your rhythm.</li>
             <li>Practise 15 to 20 minutes daily rather than one long session a week.</li>
-            <li>Re-take the <Link to="/typing-test" className="text-purple-600 dark:text-purple-300 underline underline-offset-2">typing test</Link> weekly and compare your trend.</li>
+            <li>Re-take the <Link to="/typing-test" className="text-primary underline underline-offset-2">typing test</Link> weekly and compare your trend.</li>
           </ol>
         </section>
 

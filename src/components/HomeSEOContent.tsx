@@ -151,7 +151,7 @@ export const HomeSEOContent: React.FC = () => {
           onClick={() => setExpanded(v => !v)}
           aria-expanded={expanded}
           aria-controls="seo-guide-body"
-          className="inline-flex items-center gap-2 min-h-11 px-6 rounded-full text-sm font-black bg-purple-600 hover:bg-purple-500 text-white shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
+          className="inline-flex items-center gap-2 min-h-11 px-6 rounded-full text-sm font-black bg-primary hover:bg-primary-dark text-white shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300"
         >
           {expanded ? showLess : readMore}
           <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
