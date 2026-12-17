@@ -8,7 +8,7 @@
  * 5 Lilypad Leap levels (game/lilypad/lilypadData.ts), 12 practice levels (data/practiceLevels.ts),
  * 5-character race codes for 2 to 8 players (server/multiplayer). Update both if they change.
  */
-import type { FaqItem } from './pageFaqs';
+import type { FaqItem } from './pageFaqs.ts';
 
 export interface PageGuide {
   sections: { h2: string; text: string }[];
@@ -16,7 +16,10 @@ export interface PageGuide {
   faq: FaqItem[];
 }
 
-export const PAGE_GUIDES = {
+export type GuideKey = 'learn' | 'play' | 'practice' | 'guidelines' | 'practiceGround';
+export type PageGuides = Record<GuideKey, PageGuide>;
+
+export const PAGE_GUIDES: PageGuides = {
   learn: {
     sections: [
       {
@@ -233,4 +236,4 @@ export const PAGE_GUIDES = {
       },
     ],
   },
-} satisfies Record<string, PageGuide>;
+};

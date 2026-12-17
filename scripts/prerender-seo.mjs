@@ -49,6 +49,7 @@ try {
   const { HOME_SEO_CONTENT } = await vite.ssrLoadModule('/src/seo/homeContent.ts');
   const { LANGUAGES } = await vite.ssrLoadModule('/src/i18n/ui.ts');
   const { PAGE_GUIDES } = await vite.ssrLoadModule('/src/seo/pageGuides.ts');
+  const { guideFor } = await vite.ssrLoadModule('/src/seo/pageGuidesI18n/index.ts');
   const { speedPagesText } = await vite.ssrLoadModule('/src/i18n/speedPages/index.ts');
   // Static footer links: the React footer and language switcher only exist after JS runs,
   // so without these the pages below are reachable only through the sitemap.
@@ -218,7 +219,7 @@ try {
   }
 
   // ---- Translated sub-pages: /<lang>/learn/ etc. ----
-  // The typing test and average-speed pages carry their translated guide text and FAQ too.
+  // Translated pages carry their guide text and FAQ too (typing test, average speed, guide pages).
   const speedBody = (key, lang) => {
     const t = speedPagesText(lang);
     if (key === 'typingTest') {
@@ -228,6 +229,10 @@ try {
       const bands = Object.values(t.bands).map((b) => `${b.label}: ${b.blurb}`).join(' ');
       const raise = t.speed.raise.map((r) => `${r.before}${r.link ? r.link.text : ''}${r.after || ''}`).join(' ');
       return { sections: [{ h2: t.speed.bandsH2, text: bands }, { h2: t.speed.raiseH2, text: raise }], faq: t.speed.faq, faqHeading: t.speed.faqH2 };
+    }
+    if (key in PAGE_GUIDES) {
+      const g = guideFor(key, lang);
+      return { sections: g.sections, faq: g.faq, faqHeading: g.faqHeading };
     }
     return {};
   };

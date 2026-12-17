@@ -14,7 +14,7 @@ import { useI18n } from '../context/I18nContext';
 import { ProductRoadmap } from '../components/ProductRoadmap';
 import { SiteFooter } from '../components/navigation/SiteFooter';
 import { PageGuide } from '../components/PageGuide';
-import { PAGE_GUIDES } from '../seo/pageGuides';
+import { guideFor } from '../seo/pageGuidesI18n';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { PracticeGuideSection } from '../components/educational/PracticeGuideSection';
@@ -776,7 +776,7 @@ export const PracticePage: React.FC = () => {
         <PracticeGuideSection />
       </div>
 
-      {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.practice} className="mt-10" />}
+      {<PageGuide guide={guideFor('practice', currentLang)} className="mt-10" />}
 
       {/* ─── Coming Soon / Product Roadmap Section (Down in Practice Section) ─── */}
       <div id="roadmap" className="mt-14 max-w-6xl mx-auto w-full">

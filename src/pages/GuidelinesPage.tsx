@@ -10,7 +10,7 @@ import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { PageGuide } from '../components/PageGuide';
-import { PAGE_GUIDES } from '../seo/pageGuides';
+import { guideFor } from '../seo/pageGuidesI18n';
 
 const FINGER_MAP_DATA = [
   {
@@ -421,7 +421,7 @@ export const GuidelinesPage: React.FC = () => {
           </motion.button>
         </motion.div>
 
-        {currentLang === 'en' && <PageGuide guide={PAGE_GUIDES.guidelines} />}
+        {<PageGuide guide={guideFor('guidelines', currentLang)} />}
     </motion.div>
   );
 };
