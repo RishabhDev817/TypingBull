@@ -9,6 +9,7 @@ import { getLessonProgressById, isLessonUnlocked } from '../../engine/sessionSto
 import { useI18n } from '../../context/I18nContext';
 import { KeyboardWorld3D, type WorldStation } from './KeyboardWorld3D';
 import { stepIndex } from './worldMath';
+import { BoardRow } from '../railway/DepartureBoard';
 
 type Labels = {
   now: string; next: string; platform: string; continueTo: string; start: string; replay: string;
@@ -25,32 +26,6 @@ const LABELS: Record<string, Labels> = {
   ja: { now: '現在', next: '次', platform: 'ホーム', continueTo: '次へ進む:', start: 'レッスン開始', replay: '章をもう一度', locked: 'ロック中', lockedHint: '前の駅をクリアすると解放されます。', lessons: 'レッスン', departing: '発車', hint: 'ドラッグで世界を回転。駅をタップするか、矢印キーや下の停車駅で移動できます。' },
   ko: { now: '현재', next: '다음', platform: '플랫폼', continueTo: '다음으로:', start: '레슨 시작', replay: '챕터 다시 하기', locked: '잠김', lockedHint: '이전 역을 마치면 열립니다.', lessons: '레슨', departing: '출발', hint: '드래그해서 세계를 돌려 보세요. 역을 누르거나 화살표 키, 아래 정류장으로 이동합니다.' },
   hi: { now: 'अभी', next: 'अगला', platform: 'प्लेटफ़ॉर्म', continueTo: 'आगे बढ़ें:', start: 'पाठ शुरू करें', replay: 'चैप्टर दोहराएँ', locked: 'लॉक', lockedHint: 'इसे खोलने के लिए पिछला स्टेशन पूरा करें।', lessons: 'पाठ', departing: 'रवाना', hint: 'दुनिया घुमाने के लिए खींचें। स्टेशन पर टैप करें, या तीर कुंजियों और नीचे के स्टॉप से यात्रा करें।' },
-};
-
-const BOARD_CHARS = 16;
-
-/** One row of the split-flap departure board. */
-const BoardRow: React.FC<{ label: string; text: string }> = ({ label, text }) => {
-  const chars = Array.from(text.toLocaleUpperCase()).slice(0, BOARD_CHARS);
-  while (chars.length < BOARD_CHARS) chars.push(' ');
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-10 text-[9px] font-black uppercase tracking-widest text-amber-200/70">{label}</span>
-      <div className="flex gap-[2px]" aria-hidden="true">
-        {chars.map((ch, i) => (
-          <motion.span
-            key={`${i}-${ch}`}
-            initial={{ rotateX: -90, opacity: 0.3 }}
-            animate={{ rotateX: 0, opacity: 1 }}
-            transition={{ duration: 0.25, delay: i * 0.018 }}
-            className="flex h-6 w-[15px] sm:w-[17px] items-center justify-center rounded-[3px] bg-slate-950 font-mono text-[12px] font-bold text-amber-100 shadow-[inset_0_-1px_0_rgba(255,255,255,0.08),inset_0_1px_0_rgba(0,0,0,0.6)]"
-          >
-            {ch}
-          </motion.span>
-        ))}
-      </div>
-    </div>
-  );
 };
 
 interface LearnWorldProps {

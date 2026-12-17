@@ -8,6 +8,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider } from './context/I18nContext';
 import { FeedbackProvider } from './context/FeedbackContext';
 import { FloatingBot } from './components/navigation/FloatingBot';
+import { SiteRailwayBar } from './components/railway/SiteRailwayBar';
 import { stripLocaleFromPathname } from './i18n/utils';
 
 // Route-level code-splitting to eliminate monolithic bundle
@@ -159,6 +160,7 @@ function MainLayout() {
             : 'w-auto lg:ml-64'
         }`}
       >
+        <SiteRailwayBar />
         <AnimatedRoutes />
       </main>
 
