@@ -775,13 +775,13 @@ export const KeyboardDiagram: React.FC<KeyboardDiagramProps> = ({
           </g>
         )}
 
-        {/* ─── Realistic Semi-Transparent Hands Overlay ─── */}
+        {/* ─── Realistic hands overlay (light skin tone, near-solid so finger placement reads in every mode) ─── */}
         {!compact && (
           <HandsOverlay
             visible={showHandsOverlay}
             hoveredFingerIdx={effectiveHoveredFinger}
             activeFingerIdx={effectiveActiveFinger}
-            opacity={0.75}
+            opacity={0.9}
           />
         )}
       </svg>

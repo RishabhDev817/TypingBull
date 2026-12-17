@@ -6,7 +6,7 @@ export interface HandsOverlayProps {
   hoveredFingerIdx?: number | null;
   /** Index of currently active finger from keyboard input */
   activeFingerIdx?: number | null;
-  /** Overall opacity of the hands overlay (default: 0.72) */
+  /** Overall opacity of the hands overlay (default: 0.9) */
   opacity?: number;
   /** Whether the hands overlay is visible */
   visible?: boolean;
@@ -41,7 +41,7 @@ const FINGER_BEACONS: FingerBeacon[] = [
 export const HandsOverlay: React.FC<HandsOverlayProps> = ({
   hoveredFingerIdx = null,
   activeFingerIdx = null,
-  opacity = 0.72,
+  opacity = 0.9,
   visible = true,
 }) => {
   if (!visible) return null;
@@ -56,7 +56,7 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = ({
       <defs>
         {/* Drop shadow for 3D elevation above keycaps */}
         <filter id="hand-realistic-depth" x="-15%" y="-15%" width="130%" height="130%">
-          <feDropShadow dx="0" dy="6" stdDeviation="8" floodColor="rgba(0, 0, 0, 0.45)" />
+          <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="rgba(15, 23, 42, 0.3)" />
         </filter>
 
         {/* Dynamic finger glow filters */}
@@ -73,8 +73,8 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = ({
         className="hands-3d-render-group"
         style={{
           opacity,
-          mixBlendMode: 'screen',
-          filter: 'url(#hand-realistic-depth) contrast(1.08) brightness(1.04)',
+          // Normal blending keeps the skin tone visible on pale day keys; 'screen' washed it out to white.
+          filter: 'url(#hand-realistic-depth)',
           transition: 'opacity 0.25s ease',
         }}
       >
@@ -95,31 +95,6 @@ export const HandsOverlay: React.FC<HandsOverlayProps> = ({
           height="1024"
           transform="translate(271.0, 66.8) rotate(-5) scale(0.34, 0.30)"
           className="right-hand-image"
-          preserveAspectRatio="none"
-        />
-      </g>
-
-      {/* ─── SECONDARY SOFT-LIGHT TINT LAYER (Enhances skin definition and prevents washout) ─── */}
-      <g
-        className="hands-3d-contrast-group"
-        style={{
-          opacity: opacity * 0.45,
-          mixBlendMode: 'overlay',
-          transition: 'opacity 0.25s ease',
-        }}
-      >
-        <image
-          href="/assets/left_hand_realistic.webp"
-          width="1024"
-          height="1024"
-          transform="translate(49.5, 44.4) rotate(2.5) scale(0.32, 0.30)"
-          preserveAspectRatio="none"
-        />
-        <image
-          href="/assets/right_hand_realistic.webp"
-          width="1024"
-          height="1024"
-          transform="translate(271.0, 66.8) rotate(-5) scale(0.34, 0.30)"
           preserveAspectRatio="none"
         />
       </g>
