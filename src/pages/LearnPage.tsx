@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Star, Train, BookOpen, Layers, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, Train, BookOpen, Layers, ChevronLeft, ChevronRight, Globe2, Map as MapIcon } from 'lucide-react';
 import { LESSONS } from '../data/lessonData';
 import { CHAPTERS, getChapterById, getChapterByLessonId } from '../data/curriculum';
 import { getTotalStars, getCompletedLessonCount, getLessonProgress, isSkipAheadEnabled, enableSkipAhead } from '../engine/sessionStore';
@@ -13,6 +13,44 @@ import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
 import { LearnGuideSection } from '../components/educational/LearnGuideSection';
 import { SiteFooter } from '../components/navigation/SiteFooter';
+
+// three.js only loads when someone opens the 3D world
+const LearnWorld = lazy(() => import('../components/learn-world/LearnWorld'));
+
+type LearnView = 'world' | 'map';
+const VIEW_KEY = 'tb_learn_view';
+
+function hasWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+function initialView(): LearnView {
+  if (typeof window === 'undefined') return 'map';
+  try {
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (saved === 'map') return 'map';
+  } catch {
+    /* storage unavailable: use the default */
+  }
+  return hasWebGL() ? 'world' : 'map';
+}
+
+const VIEW_LABEL: Record<string, { world: string; map: string }> = {
+  en: { world: '3D world', map: 'Map view' },
+  es: { world: 'Mundo 3D', map: 'Vista de mapa' },
+  ja: { world: '3Dワールド', map: 'マップ表示' },
+  fr: { world: 'Monde 3D', map: 'Vue carte' },
+  de: { world: '3D-Welt', map: 'Kartenansicht' },
+  pt: { world: 'Mundo 3D', map: 'Ver mapa' },
+  ko: { world: '3D 월드', map: '지도 보기' },
+  it: { world: 'Mondo 3D', map: 'Vista mappa' },
+  hi: { world: '3D दुनिया', map: 'मैप व्यू' },
+};
 
 const SKIP_AHEAD_LABEL: Record<string, string> = {
   en: 'Already know the basics? Unlock all chapters',
@@ -55,6 +93,12 @@ export const LearnPage: React.FC = () => {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [isCurriculumOpen, setIsCurriculumOpen] = useState(true);
   const [skipAhead, setSkipAhead] = useState(isSkipAheadEnabled);
+  const [view, setViewState] = useState<LearnView>(initialView);
+  const setView = (v: LearnView) => {
+    setViewState(v);
+    try { localStorage.setItem(VIEW_KEY, v); } catch { /* storage unavailable */ }
+  };
+  const viewLabel = VIEW_LABEL[currentLang] || VIEW_LABEL.en;
 
   const selectedChapter = useMemo(() => getChapterById(selectedChapterId) || CHAPTERS[0], [selectedChapterId]);
 
@@ -92,14 +136,14 @@ export const LearnPage: React.FC = () => {
 
         {/* Right: Real-time Stats, Progress Meter & Header Controls */}
         <div className="flex flex-wrap items-center gap-2 md:gap-4 w-full md:w-auto justify-between md:justify-end">
-          {/* Mobile Chapters Drawer Toggle */}
-          <button
+          {/* Mobile Chapters Drawer Toggle (map view only: the 3D world has its own stops) */}
+          {view === 'map' && <button
             onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
             className="lg:hidden flex items-center gap-1.5 min-h-11 px-3.5 rounded-2xl border border-sky-400/40 bg-sky-500/20 text-sky-300 text-xs font-extrabold hover:bg-sky-500/30 transition-all cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{t('learn.chapters')}</span>
-          </button>
+          </button>}
 
           {/* Station Count Chip */}
           <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl border-2 font-extrabold text-xs md:text-sm shadow-sm bg-emerald-500/20 border-emerald-400/50 text-emerald-300">
@@ -139,9 +183,25 @@ export const LearnPage: React.FC = () => {
         </div>
       </motion.div>
 
-      {/* Skip-ahead for experienced typists (own row so the header never gets cramped) */}
-      {!skipAhead && (
-        <div className="w-full flex justify-end -mt-1 mb-3">
+      {/* View switch, plus skip-ahead for experienced typists (own row so the header never gets cramped) */}
+      <div className="w-full flex flex-wrap justify-end gap-2 -mt-1 mb-3">
+        <div role="group" aria-label={`${viewLabel.world} / ${viewLabel.map}`} className="flex rounded-2xl border border-white/20 bg-white/5 p-1">
+          {(['world', 'map'] as const).map(v => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              aria-pressed={view === v}
+              className={`flex items-center gap-1.5 min-h-9 px-3 rounded-xl text-xs font-extrabold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${
+                view === v ? 'bg-sky-500/30 text-white' : 'text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              {v === 'world' ? <Globe2 className="w-3.5 h-3.5" /> : <MapIcon className="w-3.5 h-3.5" />}
+              {viewLabel[v]}
+            </button>
+          ))}
+        </div>
+        {!skipAhead && (
           <button
             type="button"
             onClick={() => { enableSkipAhead(); setSkipAhead(true); }}
@@ -149,10 +209,26 @@ export const LearnPage: React.FC = () => {
           >
             {SKIP_AHEAD_LABEL[currentLang] || SKIP_AHEAD_LABEL.en}
           </button>
-        </div>
+        )}
+      </div>
+
+      {view === 'world' && (
+        <Suspense
+          fallback={
+            <div className="w-full rounded-3xl bg-[#1b1438] animate-pulse" style={{ height: 'max(560px, calc(100vh - 170px))' }} />
+          }
+        >
+          <LearnWorld
+            selectedChapterId={selectedChapterId}
+            onSelectChapter={setSelectedChapterId}
+            unlockKey={skipAhead}
+            onUnsupported={() => setViewState('map')}
+          />
+        </Suspense>
       )}
 
       {/* Main Two-Panel Layout (Left Collapsible Chapter Selector + Right Train Map) */}
+      {view === 'map' && (
       <div className="w-full flex-1 flex min-h-0 relative">
         {/* Left: Collapsible Chapter Selector Drawer / Sidebar */}
         <AnimatePresence initial={false}>
@@ -250,6 +326,7 @@ export const LearnPage: React.FC = () => {
           />
         </motion.div>
       </div>
+      )}
 
       {/* Educational Curriculum Guide */}
       <div className="max-w-6xl mx-auto w-full px-2">
