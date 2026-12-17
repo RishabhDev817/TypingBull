@@ -37,7 +37,7 @@ export const PracticeGroundConnectionBanner: React.FC<Props> = ({
                 {onRetry && (
                   <button
                     onClick={onRetry}
-                    className="ml-2 px-2 py-0.5 rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition-colors cursor-pointer"
+                    className="ml-2 px-2 py-0.5 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors cursor-pointer"
                   >
                     Retry
                   </button>

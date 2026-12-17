@@ -416,7 +416,7 @@ export const PracticePage: React.FC = () => {
               onClick={() => setTierFilter('story')}
               className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                 tierFilter === 'story'
-                  ? 'bg-emerald-500 text-white shadow-sm'
+                  ? 'bg-primary text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
               }`}
             >
@@ -450,7 +450,7 @@ export const PracticePage: React.FC = () => {
                     isActive
                       ? lvl.type === 'stamina-essay'
                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-purple-400 shadow-lg shadow-purple-500/25'
-                        : 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white border-emerald-400 shadow-lg shadow-emerald-500/25'
+                        : 'bg-primary text-white border-primary shadow-sm'
                       : 'bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-slate-400'
                   }`}
                 >
@@ -587,7 +587,7 @@ export const PracticePage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
                   <button
                     onClick={() => { soundEngine.playPop(); setShareModalOpen(true); }}
-                    className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-sm shadow-xl flex items-center gap-1.5 cursor-pointer hover:scale-105 transition-all"
+                    className="px-5 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-sm shadow-sm flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Share2 className="w-4 h-4" />
                     <span>Share Score 🚀</span>
@@ -657,8 +657,8 @@ export const PracticePage: React.FC = () => {
                       : isMistake
                       ? 'text-rose-600 dark:text-rose-400 bg-rose-100 dark:bg-rose-950/80 rounded px-0.5 underline decoration-rose-500 decoration-2 font-bold'
                       : isCurrent
-                      ? 'text-indigo-600 dark:text-indigo-300 font-black'
-                      : 'text-slate-400 dark:text-slate-400 opacity-75'
+                      ? 'text-primary font-bold'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`}
                 >
                   {/* Pulsing Caret Cursor */}
@@ -667,7 +667,7 @@ export const PracticePage: React.FC = () => {
                       layoutId="practice-caret"
                       animate={{ opacity: [1, 0.2, 1] }}
                       transition={{ repeat: Infinity, duration: 0.8 }}
-                      className="absolute -left-[2px] top-1 bottom-1 w-[3px] bg-emerald-500 rounded-full shadow-[0_0_8px_rgba(16,185,129,0.8)]"
+                      className="absolute -left-[2px] top-1 bottom-1 w-[3px] bg-emerald-500 rounded-full "
                     />
                   )}
                   {char}

@@ -275,7 +275,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
 
   return (
     <>
-    <section aria-label="Typing speed test" className="card-game card-static card-halo-purple p-5 sm:p-8 space-y-5">
+    <section aria-label="Typing speed test" className="card-game card-static card-halo-orange p-5 sm:p-8 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Test length" className="flex flex-nowrap gap-1.5 sm:gap-2 overflow-x-auto">
           {DURATIONS.map((d) => (
@@ -285,10 +285,10 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
               disabled={phase === 'running'}
               onClick={() => reset(d.seconds)}
               aria-pressed={duration === d.seconds}
-              className={`min-h-11 px-3 sm:px-4 shrink-0 rounded-full text-sm font-black border transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500 ${
+              className={`min-h-11 px-3 sm:px-4 shrink-0 rounded-full text-sm font-black border transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                 duration === d.seconds
-                  ? 'bg-purple-600 text-white border-purple-600'
-                  : 'bg-white/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-300/70 dark:border-slate-600/70 hover:border-purple-500'
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-white/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 border-slate-300/70 dark:border-slate-600/70 hover:border-primary'
               }`}
             >
               {d.label}
@@ -297,7 +297,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
         </div>
         {phase !== 'done' && (
           <div className="flex items-center gap-4 text-sm font-black text-slate-800 dark:text-slate-100">
-            <span className="inline-flex items-center gap-1.5"><Timer className="w-4 h-4 text-purple-500" aria-hidden="true" />{remaining}s</span>
+            <span className="inline-flex items-center gap-1.5"><Timer className="w-4 h-4 text-primary" aria-hidden="true" />{remaining}s</span>
             <span className="inline-flex items-center gap-1.5"><Zap className="w-4 h-4 text-amber-500" aria-hidden="true" />{liveWpm === null ? '--' : liveWpm} WPM</span>
             <span className="inline-flex items-center gap-1.5"><Target className="w-4 h-4 text-emerald-500" aria-hidden="true" />{liveAcc}%</span>
           </div>
@@ -306,7 +306,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
 
       {phase !== 'done' && (
         <div
-          className="relative rounded-2xl border border-slate-200/80 dark:border-slate-700/70 bg-white/70 dark:bg-slate-900/60 p-4 sm:p-5 cursor-text focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-purple-500 transition-shadow"
+          className="relative rounded-2xl border border-slate-200/80 dark:border-slate-700/70 bg-white/70 dark:bg-slate-900/60 p-4 sm:p-5 cursor-text focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-shadow"
           onClick={() => inputRef.current?.focus()}
         >
           <div
@@ -321,7 +321,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
                 cls = typed[i] === ch
                   ? 'text-emerald-700 dark:text-emerald-400'
                   : 'font-black text-white bg-rose-600/80 rounded underline decoration-wavy decoration-rose-200';
-              } else if (isActive) cls = 'bg-purple-500/25 rounded text-slate-900 dark:text-white';
+              } else if (isActive) cls = 'bg-amber-400/30 rounded text-slate-900 dark:text-white';
               return (
                 <span key={i} ref={isActive ? activeRef : undefined} className={cls}>
                   {ch}
@@ -367,7 +367,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
               <h2 aria-hidden="true" className="text-5xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-none tabular-nums">
                 {shownWpm}<span className="text-xl sm:text-2xl ml-2 text-slate-500 dark:text-slate-300">WPM</span>
               </h2>
-              <p className="text-lg font-black text-purple-700 dark:text-purple-300">{resultTitle}</p>
+              <p className="text-lg font-black text-primary">{resultTitle}</p>
               <p className="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-200 max-w-md">
                 {lowAccuracy
                   ? 'That one did not go to plan, and that is fine. Try again slowly and aim for correct keys, not speed.'
@@ -395,7 +395,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
                   type="button"
                   aria-label="Share result"
                   onClick={() => setShareOpen(true)}
-                  className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-full border border-slate-300 dark:border-slate-600 text-sm font-black whitespace-nowrap text-slate-800 dark:text-slate-100 hover:border-purple-500 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500"
+                  className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-full border border-slate-300 dark:border-slate-600 text-sm font-black whitespace-nowrap text-slate-800 dark:text-slate-100 hover:border-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <Share2 className="w-4 h-4" aria-hidden="true" />
                   Share
@@ -404,7 +404,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
               <button
                 type="button"
                 onClick={() => reset(duration, focusKeys)}
-                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-black whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500"
+                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-black whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 Try again
@@ -452,7 +452,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
             {result.wpm > 0 && (
               <>
                 {' '}
-                <Link to="/average-typing-speed" className="font-black text-purple-700 dark:text-purple-300 underline underline-offset-2">
+                <Link to="/average-typing-speed" className="font-black text-primary underline underline-offset-2">
                   See how {result.wpm} WPM compares
                 </Link>
               </>
@@ -466,7 +466,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
           <button
             type="button"
             onClick={() => reset(duration, focusKeys)}
-            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-500"
+            className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             Restart
