@@ -7,7 +7,21 @@ import { BottomNav } from './components/navigation/BottomNav';
 import { ThemeProvider } from './context/ThemeContext';
 import { I18nProvider } from './context/I18nContext';
 import { FeedbackProvider } from './context/FeedbackContext';
-import { FloatingBot } from './components/navigation/FloatingBot';
+// BullBot is not needed for first paint: load its chunk once the browser is idle (TBT/INP).
+const FloatingBot = lazy(() => import('./components/navigation/FloatingBot').then((m) => ({ default: m.FloatingBot })));
+function IdleFloatingBot() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const ric = window.requestIdleCallback;
+    if (ric) {
+      const id = ric(() => setReady(true), { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(() => setReady(true), 2000);
+    return () => window.clearTimeout(t);
+  }, []);
+  return ready ? <Suspense fallback={null}><FloatingBot /></Suspense> : null;
+}
 import { stripLocaleFromPathname } from './i18n/utils';
 
 // Route-level code-splitting to eliminate monolithic bundle
@@ -163,7 +177,7 @@ function MainLayout() {
       </main>
 
       {/* Floating AI Tutor Bot (BullBot) */}
-      <FloatingBot />
+      <IdleFloatingBot />
 
       {/* Mobile Bottom Nav */}
       <BottomNav />
