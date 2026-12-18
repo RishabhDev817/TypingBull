@@ -271,8 +271,8 @@ export const LOCALIZED_ROUTE_META: Record<NonEnglish, Record<Exclude<LocalizedRo
       crumb: '練習コース',
     },
     play: {
-      title: 'タイピングゲーム 無料 小学生向け | TypingBull',
-      description: '小学生から大人まで遊べる無料タイピングゲーム。初心者向けのLilypad Leapと、速く打てる人向けのNeon Velocity。遊びながら速さと正確さが伸びます。',
+      title: 'タイピングゲーム 無料｜ローマ字練習・オンライン対戦 | TypingBull',
+      description: '小学生から大人まで、登録不要で遊べる無料タイピングゲーム。ローマ字入力の練習、初心者向けLilypad Leap、スピード勝負のNeon Velocity、最大8人のオンライン対戦も。',
       h1: '小学生も楽しめる無料タイピングゲーム',
       intro: 'ゲームを選んで、キーを打って遊びましょう。Lilypad Leapはゆっくり遊べて初心者にぴったり。Neon Velocityは速く正確に打つほど高得点です。',
       crumb: 'ゲーム',
@@ -315,9 +315,9 @@ export const LOCALIZED_ROUTE_META: Record<NonEnglish, Record<Exclude<LocalizedRo
       crumb: '배우기',
     },
     play: {
-      title: '영어 타자연습 게임 무료 | TypingBull',
-      description: '어린이와 어른 모두를 위한 무료 영어 타자연습 게임. 초보자용 Lilypad Leap과 빠른 타자용 Neon Velocity로 놀면서 속도와 정확도를 높이세요.',
-      h1: '무료 영어 타자연습 게임',
+      title: '무료 타자게임: 영어 타자연습과 타자 대결 | TypingBull',
+      description: '설치·가입 없이 바로 하는 무료 타자게임. 초보자용 Lilypad Leap, 빠른 손을 위한 Neon Velocity, 최대 8명이 겨루는 실시간 타자 대결까지. 학교 컴퓨터에서도 OK.',
+      h1: '무료 타자게임: 놀면서 하는 영어 타자연습',
       intro: '게임을 고르고 타자를 쳐서 플레이하세요. Lilypad Leap은 천천히 즐길 수 있어 초보자에게 좋고, Neon Velocity는 빠르고 정확한 타자를 보상합니다.',
       crumb: '게임',
     },
