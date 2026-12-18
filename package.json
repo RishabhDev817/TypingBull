@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "deploy:worker": "cd workers/multiplayer && wrangler deploy",
     "deploy": "npm run build && wrangler pages deploy dist --project-name=typingbull",
+    "postdeploy": "node scripts/indexnow.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\""
   },
   "dependencies": {
