@@ -81,9 +81,12 @@ export const PlayPage: React.FC = () => {
               onSelectPracticeGround={handleLaunchPracticeGround}
             />
 
-            <div className="max-w-6xl mx-auto w-full px-4 mt-8">
-              <PlayGuideSection />
-            </div>
+            {/* English-only long read; other languages get the translated PageGuide below. */}
+            {currentLang === 'en' && (
+              <div className="max-w-6xl mx-auto w-full px-4 mt-8">
+                <PlayGuideSection />
+              </div>
+            )}
             {<PageGuide guide={guideFor('play', currentLang)} className="mt-10 px-4" />}
 
             <div className="mt-14 max-w-6xl mx-auto w-full">

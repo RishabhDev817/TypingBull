@@ -131,9 +131,12 @@ export const LearnPage: React.FC = () => {
         />
       </Suspense>
 
-      <div className="max-w-6xl mx-auto w-full px-2">
-        <LearnGuideSection />
-      </div>
+      {/* English-only long read; other languages get the translated PageGuide. */}
+      {currentLang === 'en' && (
+        <div className="max-w-6xl mx-auto w-full px-2">
+          <LearnGuideSection />
+        </div>
+      )}
 
       {<PageGuide guide={guideFor('learn', currentLang)} className="mt-10 px-2" />}
 

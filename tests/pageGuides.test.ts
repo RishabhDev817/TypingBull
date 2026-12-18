@@ -30,12 +30,13 @@ test('every guide has sections and at least 4 FAQs', () => {
 
 import { PAGE_GUIDES_BY_LANG } from '../src/seo/pageGuidesI18n/index.ts';
 
-test('every language has the same guide structure and the same product numbers as English', () => {
+test('every language has at least the English guide structure and the same product numbers as English', () => {
   for (const [lang, guides] of Object.entries(PAGE_GUIDES_BY_LANG)) {
     for (const [key, en] of Object.entries(PAGE_GUIDES)) {
       const g = guides[key as keyof typeof guides];
-      assert.equal(g.sections.length, en.sections.length, `${lang}/${key} sections`);
-      assert.equal(g.faq.length, en.faq.length, `${lang}/${key} faq`);
+      // A language may add market-specific sections (e.g. romaji in Japanese), never drop English ones.
+      assert.ok(g.sections.length >= en.sections.length, `${lang}/${key} sections`);
+      assert.ok(g.faq.length >= en.faq.length, `${lang}/${key} faq`);
     }
     assert.ok(allText(guides.learn).includes('685'), `${lang} learn lesson count`);
     assert.ok(allText(guides.learn).includes('25'), `${lang} learn chapter count`);

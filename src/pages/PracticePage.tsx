@@ -772,9 +772,12 @@ export const PracticePage: React.FC = () => {
       </div>
 
       {/* ─── Practice Guide Section ─── */}
-      <div className="mt-14 max-w-6xl mx-auto w-full">
-        <PracticeGuideSection />
-      </div>
+      {/* English-only long read; other languages get the translated PageGuide. */}
+      {currentLang === 'en' && (
+        <div className="mt-14 max-w-6xl mx-auto w-full">
+          <PracticeGuideSection />
+        </div>
+      )}
 
       {<PageGuide guide={guideFor('practice', currentLang)} className="mt-10" />}
 
