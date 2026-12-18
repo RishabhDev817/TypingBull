@@ -161,6 +161,15 @@ export const SiteFooter: React.FC = () => {
                   Developer Syntax Drills
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/articles/"
+                  onClick={onLinkClick}
+                  className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
+                >
+                  Typing Articles & Guides
+                </Link>
+              </li>
             </ul>
           </div>
 
