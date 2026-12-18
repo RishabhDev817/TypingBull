@@ -88,6 +88,22 @@ export function getLocalizedPathname(
   return `/${targetLocale}${cleanPath}`;
 }
 
+// Pages that have a version in every language (keep in step with LOCALIZED_PATHS in src/seo/localizedRouteMeta.ts).
+export const LOCALIZED_PAGE_PATHS = [
+  '/learn', '/play', '/practice-ground', '/practice', '/guidelines', '/classroom', '/typing-test', '/average-typing-speed',
+];
+
+/**
+ * The canonical href for an internal page link: trailing slash (the host 308-redirects without it),
+ * and the language prefix for pages that have one. e.g. ('/learn', 'ja') -> '/ja/learn/', ('/about', 'ja') -> '/about/'.
+ */
+export function localeHref(path: string, lang: SupportedLocale): string {
+  const clean = stripLocaleFromPathname(path);
+  const localized = clean === '/' || LOCALIZED_PAGE_PATHS.includes(clean);
+  const href = localized ? getLocalizedPathname(clean, lang) : clean;
+  return href.endsWith('/') ? href : `${href}/`;
+}
+
 export interface HreflangEntry {
   locale: string;
   href: string;

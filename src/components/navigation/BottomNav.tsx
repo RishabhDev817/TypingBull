@@ -4,11 +4,11 @@ import { motion } from 'framer-motion';
 import { LayoutDashboard, BookOpen, Gamepad2, Keyboard, Info, Sparkles, School, Timer, MoreHorizontal, MessageSquareHeart } from 'lucide-react';
 import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
-import { stripLocaleFromPathname } from '../../i18n/utils';
+import { stripLocaleFromPathname, localeHref } from '../../i18n/utils';
 import { useFeedback } from '../../context/FeedbackContext';
 
 export const BottomNav: React.FC = () => {
-  const { t } = useI18n();
+  const { t, currentLang } = useI18n();
   const location = useLocation();
   const normalizedCurrentPath = stripLocaleFromPathname(location.pathname);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -67,7 +67,7 @@ export const BottomNav: React.FC = () => {
             {more.map(({ to, icon: Icon, label }) => (
               <NavLink
                 key={to}
-                to={to}
+                to={localeHref(to, currentLang)}
                 role="menuitem"
                 onClick={() => { soundEngine.playPop(); setMoreOpen(false); }}
                 className="flex items-center gap-3 min-h-12 px-3 rounded-xl text-sm font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
@@ -97,7 +97,7 @@ export const BottomNav: React.FC = () => {
           {primary.map(({ to, icon: Icon, label, color }) => {
             const active = isActive(to);
             return (
-              <NavLink key={to} to={to} end={to === '/'} onClick={() => { soundEngine.playPop(); setMoreOpen(false); }} className={itemClass}>
+              <NavLink key={to} to={localeHref(to, currentLang)} end={to === '/'} onClick={() => { soundEngine.playPop(); setMoreOpen(false); }} className={itemClass}>
                 <motion.div className="flex flex-col items-center w-full min-w-0" whileTap={{ scale: 0.85 }} tabIndex={-1}>
                   {icon(Icon, color, active)}
                   {labelEl(label, color, active)}

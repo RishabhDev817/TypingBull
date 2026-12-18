@@ -15,7 +15,7 @@ export const SEO_DATA_BY_LANG: Record<SupportedLocale, LocalizedSEOMetadata> = {
   en: {
     title: 'Free Typing Practice & Typing Games for Kids | TypingBull',
     description:
-      'Learn typing free with step-by-step touch typing lessons, typing games for kids, typing practice paragraphs and a 1-minute typing test. No sign-up.',
+      'Free online typing tutor: step-by-step touch typing lessons, typing games for kids, practice paragraphs and a 1-minute typing test. No sign-up.',
     keywords:
       'typing games for kids free, typing practice paragraphs, typing test for kids free, typing practice for adults, touch typing practice, learn typing free, typing test',
     ogTitle: 'TypingBull — Free Typing Practice, Typing Games for Kids & Typing Test',

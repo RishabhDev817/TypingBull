@@ -2,8 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Shield, BookOpen, Gamepad2 } from 'lucide-react';
 import { soundEngine } from '../../utils/audio';
+import { useI18n } from '../../context/I18nContext';
+import { localeHref } from '../../i18n/utils';
 
 export const SiteFooter: React.FC = () => {
+  const { currentLang } = useI18n();
   const onLinkClick = () => {
     soundEngine.playPop();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -17,7 +20,7 @@ export const SiteFooter: React.FC = () => {
           {/* Col 1 & 2: Brand overview */}
           <div className="lg:col-span-2 space-y-4">
             <Link
-              to="/"
+              to={localeHref('/', currentLang)}
               onClick={onLinkClick}
               className="inline-flex items-center gap-3 cursor-pointer group"
             >
@@ -51,7 +54,7 @@ export const SiteFooter: React.FC = () => {
             <ul className="space-y-2 text-xs font-bold">
               <li>
                 <Link
-                  to="/learn"
+                  to={localeHref('/learn', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -60,7 +63,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/play"
+                  to={localeHref('/play', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -69,7 +72,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/play"
+                  to={localeHref('/play', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -78,7 +81,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/typing-test"
+                  to={localeHref('/typing-test', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -87,7 +90,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/average-typing-speed"
+                  to={localeHref('/average-typing-speed', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -96,7 +99,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/practice"
+                  to={localeHref('/practice', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -105,7 +108,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/guidelines"
+                  to={localeHref('/guidelines', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -114,7 +117,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/classroom"
+                  to={localeHref('/classroom', currentLang)}
                   onClick={onLinkClick}
                   className="hover:text-purple-600 dark:hover:text-purple-300 transition-colors flex items-center gap-1.5 min-h-11 lg:min-h-0"
                 >
@@ -142,7 +145,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/guidelines"
+                  to={localeHref('/guidelines', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -151,7 +154,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/practice"
+                  to={localeHref('/practice', currentLang)}
                   onClick={onLinkClick}
                   className="inline-flex items-center min-h-11 lg:min-h-0 hover:text-purple-600 dark:hover:text-purple-300 transition-colors"
                 >
@@ -170,7 +173,7 @@ export const SiteFooter: React.FC = () => {
             <ul className="space-y-2 text-xs font-bold">
               <li>
                 <Link
-                  to="/about"
+                  to={localeHref('/about', currentLang)}
                   onClick={onLinkClick}
                   className="hover:text-purple-600 dark:hover:text-purple-300 transition-colors flex items-center gap-1.5 min-h-11 lg:min-h-0"
                 >
@@ -179,7 +182,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/contact"
+                  to={localeHref('/contact', currentLang)}
                   onClick={onLinkClick}
                   className="hover:text-purple-600 dark:hover:text-purple-300 transition-colors flex items-center gap-1.5 min-h-11 lg:min-h-0"
                 >
@@ -188,7 +191,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/privacy"
+                  to={localeHref('/privacy', currentLang)}
                   onClick={onLinkClick}
                   className="hover:text-purple-600 dark:hover:text-purple-300 transition-colors flex items-center gap-1.5 min-h-11 lg:min-h-0"
                 >
@@ -197,7 +200,7 @@ export const SiteFooter: React.FC = () => {
               </li>
               <li>
                 <Link
-                  to="/terms"
+                  to={localeHref('/terms', currentLang)}
                   onClick={onLinkClick}
                   className="hover:text-purple-600 dark:hover:text-purple-300 transition-colors flex items-center gap-1.5 min-h-11 lg:min-h-0"
                 >
@@ -217,19 +220,19 @@ export const SiteFooter: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <Link to="/privacy" onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
+            <Link to={localeHref('/privacy', currentLang)} onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
               Privacy
             </Link>
             <span>•</span>
-            <Link to="/terms" onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
+            <Link to={localeHref('/terms', currentLang)} onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
               Terms
             </Link>
             <span>•</span>
-            <Link to="/about" onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
+            <Link to={localeHref('/about', currentLang)} onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
               About
             </Link>
             <span>•</span>
-            <Link to="/contact" onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
+            <Link to={localeHref('/contact', currentLang)} onClick={onLinkClick} className="inline-flex items-center min-h-11 px-1 hover:underline">
               Contact
             </Link>
           </div>

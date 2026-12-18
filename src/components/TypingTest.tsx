@@ -10,6 +10,7 @@ import { PASTE_GUARD_PROPS, isBulkInsert } from '../utils/typingGuard';
 import { calcAccuracy, calcWpm, bandForWpm } from '../seo/typingStats';
 import { useI18n } from '../context/I18nContext';
 import { speedPagesText } from '../i18n/speedPages';
+import { localeHref } from '../i18n/utils';
 import { testWordsFor } from '../data/testWords';
 import { drillableKeys } from '../engine/keyLabels';
 import { getSessions, getStreakData, saveSession } from '../engine/sessionStore';
@@ -391,7 +392,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
           {/* Actions sit right under the number so they stay above the fold on phones */}
           <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
             <Link
-              to="/learn"
+              to={localeHref('/learn', currentLang)}
               className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-base font-black shadow-lg hover:brightness-110 active:scale-[0.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
               {tx.ui.learnCta} <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -459,7 +460,7 @@ export const TypingTest: React.FC<{ onPhaseChange?: (phase: Phase) => void }> = 
             {result.wpm > 0 && (
               <>
                 {' '}
-                <Link to="/average-typing-speed" className="font-black text-primary underline underline-offset-2">
+                <Link to={localeHref('/average-typing-speed', currentLang)} className="font-black text-primary underline underline-offset-2">
                   {tx.ui.compare(result.wpm)}
                 </Link>
               </>

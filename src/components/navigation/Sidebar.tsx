@@ -5,7 +5,7 @@ import { LayoutDashboard, BookOpen, Gamepad2, Keyboard, Info, ChevronLeft, Chevr
 import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { useFeedback } from '../../context/FeedbackContext';
-import { stripLocaleFromPathname } from '../../i18n/utils';
+import { stripLocaleFromPathname, localeHref } from '../../i18n/utils';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -13,7 +13,7 @@ interface SidebarProps {
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, onToggle }) => {
-  const { t } = useI18n();
+  const { t, currentLang } = useI18n();
   const { openFeedback } = useFeedback();
   const location = useLocation();
   const normalizedCurrentPath = stripLocaleFromPathname(location.pathname);
@@ -84,7 +84,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
           return (
             <NavLink
               key={to}
-              to={to}
+              to={localeHref(to, currentLang)}
               id={to === '/classroom' ? 'sidebar-nav-classroom' : undefined}
               end={to === '/'}
               onClick={() => soundEngine.playPop()}
