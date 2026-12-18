@@ -41,6 +41,8 @@ export interface PageSEOOptions {
   ogImage?: string;
   noindex?: boolean;
   includeFaqSchema?: boolean;
+  /** Single-language page (e.g. an article): canonicalPath is used as-is, including any /xx/ prefix, and hreflang lists only `lang`. */
+  exactCanonical?: boolean;
 }
 
 export { normalizeCanonicalPath, buildCanonicalUrl };
@@ -107,7 +109,9 @@ export function usePageSEO(optionsOrLang: SupportedLocale | PageSEOOptions = 'en
     }
 
     // 4. Canonical URL
-    const canonicalUrl = canonicalFor(currentPath, lang);
+    const canonicalUrl = options.exactCanonical
+      ? `${PRODUCTION_DOMAIN}${normalizeCanonicalPath(currentPath)}`
+      : canonicalFor(currentPath, lang);
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonicalLink) {
       canonicalLink = document.createElement('link');
@@ -139,7 +143,10 @@ export function usePageSEO(optionsOrLang: SupportedLocale | PageSEOOptions = 'en
     // Remove the previous route's set first: the SPA keeps <head> between pages.
     document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
     if (!isNoIndex) {
-      for (const [hreflang, href] of hreflangAlternates(currentPath)) {
+      const alternates: [string, string][] = options.exactCanonical
+        ? (lang === 'en' ? [['x-default', canonicalUrl], ['en', canonicalUrl]] : [[lang, canonicalUrl]])
+        : hreflangAlternates(currentPath);
+      for (const [hreflang, href] of alternates) {
         const link = document.createElement('link');
         link.setAttribute('rel', 'alternate');
         link.setAttribute('hreflang', hreflang);
@@ -195,6 +202,7 @@ export function usePageSEO(optionsOrLang: SupportedLocale | PageSEOOptions = 'en
     options.noindex,
     options.includeFaqSchema,
     options.keywords,
+    options.exactCanonical,
   ]);
 }
 

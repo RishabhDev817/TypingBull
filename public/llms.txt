@@ -13,6 +13,13 @@
 - [Classroom](https://typingbull.com/classroom/): a teacher creates a room with a 6-character code; students join with a name and the teacher sees speed and accuracy live.
 - [Touch typing guide](https://typingbull.com/guidelines/): home row finger placement, which finger types each key, posture.
 
+## Articles
+
+- [How to type faster](https://typingbull.com/articles/how-to-type-faster/): nine habits that raise WPM, in the order to build them.
+- [How WPM is calculated](https://typingbull.com/articles/how-wpm-is-calculated/): the five-character word, gross vs net WPM, accuracy, CPM and keystrokes per hour.
+- [Typing speed goals for kids by grade](https://typingbull.com/articles/typing-speed-goals-for-kids/): suggested WPM ranges by grade and a weekly practice plan.
+- [学校の授業で使える無料タイピングゲーム](https://typingbull.com/ja/articles/typing-games-for-school/): Japanese guide to using TypingBull games and Classroom at school.
+
 ## About
 
 - [About](https://typingbull.com/about/)

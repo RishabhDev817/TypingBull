@@ -39,6 +39,8 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const TermsPage = lazy(() => import('./pages/TermsPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
+const ArticlesIndexPage = lazy(() => import('./pages/ArticlesIndexPage'));
+const ArticlePage = lazy(() => import('./pages/ArticlePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const LivingBackground = lazy(() => import('./components/LivingBackground'));
 
@@ -83,6 +85,8 @@ function AnimatedRoutes() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
+          <Route path="/articles" element={<ArticlesIndexPage />} />
+          <Route path="/articles/:slug" element={<ArticlePage />} />
           <Route path="/coming-soon" element={<Navigate to="/roadmap" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

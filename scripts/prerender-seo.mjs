@@ -51,9 +51,11 @@ try {
   const { PAGE_GUIDES } = await vite.ssrLoadModule('/src/seo/pageGuides.ts');
   const { guideFor } = await vite.ssrLoadModule('/src/seo/pageGuidesI18n/index.ts');
   const { speedPagesText } = await vite.ssrLoadModule('/src/i18n/speedPages/index.ts');
+  const { ARTICLES, articlePath } = await vite.ssrLoadModule('/src/seo/articles.ts');
+  const { ARTICLES_INDEX } = await vite.ssrLoadModule('/src/seo/articlesIndex.ts');
   // Static footer links: the React footer and language switcher only exist after JS runs,
   // so without these the pages below are reachable only through the sitemap.
-  const FOOTER_LINKS = [['/about/', 'About'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']];
+  const FOOTER_LINKS = [['/articles/', 'Articles'], ['/about/', 'About'], ['/contact/', 'Contact'], ['/privacy/', 'Privacy'], ['/terms/', 'Terms']];
 
   const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
   if (!template.includes('<div id="root"></div>')) {
@@ -85,8 +87,9 @@ try {
         </footer>`;
 
   /** Builds one static page from the shared template. */
-  function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, sections = [], faq = [], faqHeading = 'FAQ', links, home, localized = home, noindex, extraJsonLd = [] }) {
-    const canonical = noindex ? null : url(lang, path);
+  // selfOnly: a page that exists in one language only (articles). `path` then already carries any /xx/ prefix.
+  function render({ lang, path, title, description, ogTitle, ogDescription, h1, intro, sections = [], faq = [], faqHeading = 'FAQ', links, home, localized = home, selfOnly, noindex, extraJsonLd = [] }) {
+    const canonical = noindex ? null : selfOnly ? `${ORIGIN}${path}` : url(lang, path);
     let html = template;
     html = html.replace(/<html lang="[^"]*"/, `<html lang="${lang}"`);
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
@@ -106,7 +109,7 @@ try {
       // hreflang: translated pages list every language; English-only pages list just English.
       const alts = localized
         ? [['x-default', url('en', path)], ...LOCALES.map((l) => [l, url(l, path)])]
-        : [['x-default', canonical], ['en', canonical]];
+        : selfOnly && lang !== 'en' ? [[lang, canonical]] : [['x-default', canonical], ['en', canonical]];
       const altHtml = alts.map(([h, href]) => `    <link rel="alternate" hreflang="${h}" href="${href}" />`).join('\n');
       html = html.replace(/(<link rel="canonical"[^>]*\/>\n)/, `$1${altHtml}\n`);
     } else {
@@ -140,7 +143,7 @@ try {
     // Crawlable content inside #root: real, visible HTML (not <noscript>, which search engines
     // give little weight). Users see it until React mounts; createRoot then replaces it.
     const linkHtml = links.map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('');
-    const sectionHtml = sections.map((x) => `<h2>${esc(x.h2)}</h2><p>${esc(x.text)}</p>`).join('');
+    const sectionHtml = sections.map((x) => `<h2>${esc(x.h2)}</h2>${(x.paragraphs || [x.text]).map((p) => `<p>${esc(p)}</p>`).join('')}`).join('');
     const faqHtml = faq.length
       ? `<h2>${esc(faqHeading)}</h2>${faq.map((i) => `<h3>${esc(i.question)}</h3><p>${esc(i.answer)}</p>`).join('')}`
       : '';
@@ -295,6 +298,43 @@ try {
     writeFileSync(file, html);
   }
 
+  // ---- Articles: /articles/ and one page per article (single language each) ----
+  const articleHref = (a, path) => (path.startsWith('/articles/') ? `${ORIGIN}${path}` : url(a.lang, path));
+  for (const a of ARTICLES) {
+    const path = articlePath(a);
+    const pageUrl = `${ORIGIN}${path}`;
+    write(`${path.slice(1)}index.html`, render({
+      lang: a.lang, path, selfOnly: true, title: `${a.title} | TypingBull`, description: a.description,
+      h1: a.h1, intro: a.intro, sections: a.sections, faq: a.faq,
+      faqHeading: a.lang === 'ja' ? 'よくある質問' : 'Frequently asked questions',
+      links: a.related.map(([p, label]) => [articleHref(a, p), label]),
+      extraJsonLd: [
+        {
+          '@context': 'https://schema.org', '@type': 'Article', headline: a.h1, description: a.description,
+          inLanguage: a.lang, datePublished: a.datePublished, dateModified: a.datePublished,
+          mainEntityOfPage: pageUrl, image: `${ORIGIN}/assets/og-image.png`,
+          author: { '@type': 'Organization', name: 'TypingBull', url: `${ORIGIN}/` },
+          publisher: { '@type': 'Organization', name: 'TypingBull', logo: { '@type': 'ImageObject', url: `${ORIGIN}/typingbull-logo-512.png` } },
+        },
+        {
+          '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'TypingBull', item: `${ORIGIN}/` },
+            { '@type': 'ListItem', position: 2, name: 'Articles', item: `${ORIGIN}/articles/` },
+            { '@type': 'ListItem', position: 3, name: a.h1, item: pageUrl },
+          ],
+        },
+        faqSchema(a.faq),
+      ],
+    }));
+  }
+  write('articles/index.html', render({
+    lang: 'en', path: '/articles/', selfOnly: true, title: ARTICLES_INDEX.title, description: ARTICLES_INDEX.description,
+    h1: ARTICLES_INDEX.h1, intro: ARTICLES_INDEX.intro,
+    links: ARTICLES.map((a) => [`${ORIGIN}${articlePath(a)}`, a.h1]),
+    extraJsonLd: [crumbs('Articles', '/articles/')],
+  }));
+
   // ---- Sitemap ----
   const lastmodFor = (...files) => {
     try {
@@ -331,6 +371,10 @@ try {
       entries.push(`  <url>\n    <loc>${url(lang, path)}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alts}\n  </url>`);
     }
   }
+  const articlesMod = lastmodFor('src/seo/articles.ts', 'src/pages/ArticlePage.tsx');
+  for (const path of ['/articles/', ...ARTICLES.map(articlePath)]) {
+    entries.push(`  <url>\n    <loc>${ORIGIN}${path}</loc>\n    <lastmod>${articlesMod}</lastmod>\n  </url>`);
+  }
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -339,7 +383,7 @@ ${entries.join('\n')}
 </urlset>
 `);
 
-  console.log(`prerender-seo: wrote ${LOCALES.length} home pages, ${pages.length} route pages, ${translatedCount} translated pages, app shell, 404.html and sitemap.xml (${entries.length} URLs)`);
+  console.log(`prerender-seo: wrote ${LOCALES.length} home pages, ${pages.length} route pages, ${translatedCount} translated pages, ${ARTICLES.length + 1} article pages, app shell, 404.html and sitemap.xml (${entries.length} URLs)`);
 } finally {
   await vite.close();
 }
