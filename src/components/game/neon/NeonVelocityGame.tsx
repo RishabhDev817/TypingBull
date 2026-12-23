@@ -269,7 +269,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     if (won) {
       neonAudio.playVictoryCrescendo();
     } else {
-      soundEngine.gameOver.play();
+      soundEngine.playGameOver();
     }
 
     setGameState('gameover');

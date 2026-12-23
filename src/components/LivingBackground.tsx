@@ -76,12 +76,18 @@ export const LivingBackground: React.FC = () => {
 
   useEffect(() => { sceneRef.current?.setPath(path); }, [path]);
 
+  // Night has its own sound; the rest of the day shares one
   useEffect(() => {
-    const play = () => soundEngine.playAmbience(phase === 'night' ? 'night' : 'day');
-    play();
-    const id = setInterval(play, 25000);
-    return () => clearInterval(id);
+    soundEngine.setAmbience(phase === 'night' ? 'night' : 'day');
+    return () => soundEngine.setAmbience(null);
   }, [phase]);
+
+  useEffect(() => {
+    const onVisibility = () => soundEngine.holdAmbience('hidden', document.hidden);
+    onVisibility();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   return <div ref={containerRef} id="3d-background-container" aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" />;
 };

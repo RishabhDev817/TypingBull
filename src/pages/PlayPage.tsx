@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useLocation } from 'react-router-dom';
 import { GameHubMenu } from '../components/game/GameHubMenu';
+import { soundEngine } from '../utils/audio';
 import { LilypadLeapGame } from '../components/game/lilypad/LilypadLeapGame';
 import { NeonVelocityGame } from '../components/game/neon/NeonVelocityGame';
 import { PracticeGroundView } from '../components/practice-ground/PracticeGroundView';
@@ -49,7 +50,12 @@ export const PlayPage: React.FC = () => {
   // Neon Velocity fills the screen, so the 3D background can stop drawing behind it
   useEffect(() => {
     document.body.classList.toggle('scene-covered', viewMode === 'neon-velocity');
-    return () => document.body.classList.remove('scene-covered');
+    // Both games bring their own background sound
+    soundEngine.holdAmbience('game', viewMode === 'neon-velocity' || viewMode === 'lilypad-leap');
+    return () => {
+      document.body.classList.remove('scene-covered');
+      soundEngine.holdAmbience('game', false);
+    };
   }, [viewMode]);
 
   const handleLaunchKidsGame = (level = 1) => {

@@ -4,6 +4,7 @@ class NeonAudioService {
   private ctx: AudioContext | null = null;
   private bgmIntervalId: number | null = null;
   private bgmGain: GainNode | null = null;
+  private soft: BiquadFilterNode | null = null;
   private isBgmPlaying = false;
   private currentStep = 0;
 
@@ -21,6 +22,21 @@ class NeonAudioService {
     return this.ctx;
   }
 
+  /** Everything in the game goes through one gentle low-pass, so lasers and hi-hats never sting. */
+  private output(ctx: AudioContext): AudioNode {
+    if (!this.soft) {
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 1500;
+      lowpass.Q.value = 0.5;
+      const level = ctx.createGain();
+      level.gain.value = 0.7;
+      lowpass.connect(level).connect(ctx.destination);
+      this.soft = lowpass;
+    }
+    return this.soft;
+  }
+
   // ─── 1. CYBERPUNK SYNTHWAVE PROCEDURAL BACKGROUND TRACK ───────────
 
   startBgm() {
@@ -34,7 +50,7 @@ class NeonAudioService {
     // Master BGM gain node
     this.bgmGain = ctx.createGain();
     this.bgmGain.gain.setValueAtTime(0.2, ctx.currentTime);
-    this.bgmGain.connect(ctx.destination);
+    this.bgmGain.connect(this.output(ctx));
 
     // 124 BPM -> 16th note interval = (60 / 124) / 4 = ~121ms
     const stepIntervalMs = 120;
@@ -198,9 +214,9 @@ class NeonAudioService {
       gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
 
       osc1.connect(gain1);
-      gain1.connect(ctx.destination);
+      gain1.connect(this.output(ctx));
       osc2.connect(gain2);
-      gain2.connect(ctx.destination);
+      gain2.connect(this.output(ctx));
 
       osc1.start(now);
       osc1.stop(now + 0.09);
@@ -236,7 +252,7 @@ class NeonAudioService {
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.16);
 
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.output(ctx));
         osc.start(now + idx * 0.06);
         osc.stop(now + idx * 0.06 + 0.17);
       });
@@ -251,7 +267,7 @@ class NeonAudioService {
       subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
 
       subOsc.connect(subGain);
-      subGain.connect(ctx.destination);
+      subGain.connect(this.output(ctx));
       subOsc.start(now);
       subOsc.stop(now + 0.31);
     } catch {
@@ -291,7 +307,7 @@ class NeonAudioService {
 
       osc.connect(shaper);
       shaper.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.output(ctx));
 
       osc.start(now);
       osc.stop(now + 0.36);
@@ -346,7 +362,7 @@ class NeonAudioService {
 
         osc.connect(filter);
         filter.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.output(ctx));
 
         osc.start(now + idx * 0.04);
         osc.stop(now + idx * 0.04 + 0.31);
@@ -382,7 +398,7 @@ class NeonAudioService {
 
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.output(ctx));
 
       osc.start(now);
       osc.stop(now + 0.62);
@@ -430,7 +446,7 @@ class NeonAudioService {
           gain.gain.exponentialRampToValueAtTime(0.001, stepTime + (step === 3 ? 1.2 : 0.28));
 
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(this.output(ctx));
           osc.start(stepTime);
           osc.stop(stepTime + (step === 3 ? 1.25 : 0.3));
         });
@@ -467,7 +483,7 @@ class NeonAudioService {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.output(ctx));
 
       osc.start(now);
       osc.stop(now + 0.1);
