@@ -6,7 +6,6 @@ import {
   applySnapshot, buildSnapshot, decodeProgress, encodeProgress, ProgressCodeError, summarize,
   type ProgressSnapshot, type ProgressSummary,
 } from '../engine/progressCode';
-import { soundEngine } from '../utils/audio';
 
 interface ProgressBackupProps {
   open: boolean;
@@ -64,7 +63,6 @@ const BackupDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       codeRef.current?.select(); // Clipboard blocked: select the text so Ctrl/Cmd+C works.
       return;
     }
-    soundEngine.playPop();
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }, [code]);
@@ -106,7 +104,6 @@ const BackupDialog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       setError('Could not save to this browser. Check that storage is not blocked.');
       return;
     }
-    soundEngine.playStarEarn();
     setDone(true);
     window.setTimeout(() => window.location.reload(), 900);
   };

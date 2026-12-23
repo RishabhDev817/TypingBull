@@ -16,7 +16,6 @@ import { getLessonById, TOTAL_LESSONS } from '../../data/lessonData';
 import { getChapterByLessonId } from '../../data/curriculum';
 import { useTypingEngine } from '../../hooks/useTypingEngine';
 import { KeyboardDiagram } from '../keyboard/KeyboardDiagram';
-import { soundEngine } from '../../utils/audio';
 import { Mascot } from '../Mascot';
 import type { MascotMood } from '../Mascot';
 import type { StudentProgressUpdate, StudentFinishPayload, ClassroomAssignment } from '../../types/classroom';
@@ -149,11 +148,9 @@ export const ClassroomLessonPlayer: React.FC<Props> = ({
 
     const isMatch = e.key === expected;
     if (isMatch) {
-      soundEngine.playClick(e.key === ' ');
       emitKeystroke(true);
       setConsecutiveErrors(0);
     } else {
-      soundEngine.playError();
       emitKeystroke(false);
       const newErrors = new Set(errors);
       newErrors.add(charIndex);
@@ -189,7 +186,6 @@ export const ClassroomLessonPlayer: React.FC<Props> = ({
       const finalWpm = result?.wpm ?? liveWpm;
       const finalAcc = result?.accuracy ?? liveAccuracy;
 
-      soundEngine.playVictory();
       setLessonState('completed');
 
       onFinish(
@@ -208,7 +204,6 @@ export const ClassroomLessonPlayer: React.FC<Props> = ({
   };
 
   const handleRestart = () => {
-    soundEngine.playPop();
     engine.reset();
     setCharIndex(0);
     setErrors(new Set());
@@ -218,7 +213,6 @@ export const ClassroomLessonPlayer: React.FC<Props> = ({
   };
 
   const handleCompleteReadingLesson = () => {
-    soundEngine.playVictory();
     onProgressUpdate(
       {
         progress: 1,
@@ -275,7 +269,6 @@ export const ClassroomLessonPlayer: React.FC<Props> = ({
     if (!nextAssignment) return;
     const nextLesson = getLessonById(nextAssignment.lessonId);
     if (!nextLesson) return;
-    soundEngine.playPop();
     setCurrentLesson(nextLesson);
     engine.reset();
     setCharIndex(0);

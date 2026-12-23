@@ -4,7 +4,6 @@ import { RotateCcw, ArrowRight, AlertTriangle, BookOpen, Clock, Brain, Share2 } 
 import { Mascot } from '../components/Mascot';
 import { calculateAllocatedTime, type PracticeLevel, type PracticePassage } from '../data/practiceLevels';
 import { getLocalizedPracticeLevels } from '../data/practicePassagesI18n';
-import { soundEngine } from '../utils/audio';
 import { ConfettiFireworks } from '../components/game/ConfettiFireworks';
 import { AITutorReport } from '../components/AITutorReport';
 import { ShareScoreModal } from '../components/social/ShareScoreModal';
@@ -163,7 +162,6 @@ export const PracticePage: React.FC = () => {
 
     if (isPenalty) {
       setShowFailPenalty(true);
-      soundEngine.playError();
       setTimeout(() => setShowFailPenalty(false), 2600);
     } else {
       setShowFailPenalty(false);
@@ -181,13 +179,11 @@ export const PracticePage: React.FC = () => {
 
   // Switch level
   const handleSelectLevel = (lvlNum: number) => {
-    soundEngine.playPop();
     initLevel(lvlNum, 0);
   };
 
   // Switch passage
   const handleSelectPassage = (idx: number) => {
-    soundEngine.playPop();
     initLevel(currentLevelNum, idx);
   };
 
@@ -307,11 +303,9 @@ export const PracticePage: React.FC = () => {
       }
 
       if (newChar === expected) {
-        soundEngine.playClick(newChar === ' ');
         emitKeystroke(true);
         currentWindowCorrectCharsRef.current++;
       } else {
-        soundEngine.playError();
         emitKeystroke(false);
         setMistakesCount((prev) => prev + 1);
         if (lowerExp) {
@@ -330,7 +324,6 @@ export const PracticePage: React.FC = () => {
       }
       setEndTime(Date.now());
       setGameStatus('completed');
-      soundEngine.playVictory();
 
       // Save successful practice session result
       const victoryResult = buildSessionResult(false);
@@ -588,14 +581,14 @@ export const PracticePage: React.FC = () => {
                 {/* Actions */}
                 <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
                   <button
-                    onClick={() => { soundEngine.playPop(); setShareModalOpen(true); }}
+                    onClick={() => { setShareModalOpen(true); }}
                     className="px-5 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white font-bold text-sm shadow-sm flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Share2 className="w-4 h-4" />
                     <span>Share Score 🚀</span>
                   </button>
                   <button
-                    onClick={() => { soundEngine.playPop(); setTutorOpen(true); }}
+                    onClick={() => { setTutorOpen(true); }}
                     className="px-5 py-3 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 font-black text-sm border border-purple-500/30 flex items-center gap-1.5 cursor-pointer transition-all"
                   >
                     <Brain className="w-4 h-4" />

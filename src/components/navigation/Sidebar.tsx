@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { LayoutDashboard, BookOpen, Gamepad2, Keyboard, Info, ChevronLeft, ChevronRight, Sparkles, MessageSquareHeart, School, Timer } from 'lucide-react';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { useFeedback } from '../../context/FeedbackContext';
 import { stripLocaleFromPathname, localeHref } from '../../i18n/utils';
@@ -32,7 +31,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
   ];
 
   const toggleSidebar = () => {
-    soundEngine.playPop();
     if (onToggle) {
       onToggle();
     } else {
@@ -87,7 +85,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
               to={localeHref(to, currentLang)}
               id={to === '/classroom' ? 'sidebar-nav-classroom' : undefined}
               end={to === '/'}
-              onClick={() => soundEngine.playPop()}
               className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
                 isItemActive
                   ? 'bg-amber-500/12 dark:bg-amber-400/10 shadow-[inset_0_0_0_1px_rgba(194,87,12,0.18)] dark:shadow-[inset_0_0_0_1px_rgba(240,146,46,0.2)]'
@@ -122,7 +119,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ collapsed: externalCollapsed, 
         <button
           type="button"
           onClick={() => {
-            soundEngine.playPop();
             openFeedback('feature_request', 'sidebar');
           }}
           className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold transition-colors text-body hover:text-ink hover:bg-slate-900/5 dark:hover:bg-white/5 cursor-pointer text-left group"

@@ -12,7 +12,6 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { STUDENT_AVATARS } from '../../data/classroom/studentAvatars';
-import { soundEngine } from '../../utils/audio';
 import { sanitizeAndModerateName } from '../../utils/nameModeration';
 import { CHAPTERS } from '../../data/curriculum';
 import { getLessonsForChapter, getLessonById, type LessonDef } from '../../data/lessonData';
@@ -85,16 +84,13 @@ export const ClassroomEntry: React.FC<Props> = ({
 
     if (!cleanCode || cleanCode.length < 4) {
       setValidationError(s.errCode);
-      soundEngine.playError?.();
       return;
     }
     if (!cleanName) {
       setValidationError(s.errName);
-      soundEngine.playError?.();
       return;
     }
 
-    soundEngine.playPop();
     const moderatedName = sanitizeAndModerateName(cleanName, 'Student');
     // Binds avatar ID solely to the student's custom display name
     onJoinClassroom(cleanCode, moderatedName, selectedAvatarId);
@@ -102,7 +98,6 @@ export const ClassroomEntry: React.FC<Props> = ({
 
   const handleTeacherSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    soundEngine.playPop();
     const moderatedTeacher = sanitizeAndModerateName(teacherName.trim() || s.teacherDefault, 'Teacher');
 
     // Build ordered ClassroomAssignment[] with full Learn drill content
@@ -130,7 +125,6 @@ export const ClassroomEntry: React.FC<Props> = ({
   };
 
   const handleToggleLessonSelection = (lesson: LessonDef) => {
-    soundEngine.playPop();
     setSelectedLessons((prev) => {
       const exists = prev.some((l) => l.id === lesson.id);
       if (exists) {
@@ -143,7 +137,6 @@ export const ClassroomEntry: React.FC<Props> = ({
 
   const handleMoveLessonUp = (index: number) => {
     if (index <= 0) return;
-    soundEngine.playPop();
     setSelectedLessons((prev) => {
       const next = [...prev];
       const temp = next[index - 1];
@@ -155,7 +148,6 @@ export const ClassroomEntry: React.FC<Props> = ({
 
   const handleMoveLessonDown = (index: number) => {
     if (index >= selectedLessons.length - 1) return;
-    soundEngine.playPop();
     setSelectedLessons((prev) => {
       const next = [...prev];
       const temp = next[index + 1];
@@ -166,12 +158,10 @@ export const ClassroomEntry: React.FC<Props> = ({
   };
 
   const handleRemoveSelectedLesson = (lessonId: number) => {
-    soundEngine.playPop();
     setSelectedLessons((prev) => prev.filter((l) => l.id !== lessonId));
   };
 
   const handleAvatarSelect = (avatarId: string) => {
-    soundEngine.playPop();
     setSelectedAvatarId(avatarId);
   };
 
@@ -316,7 +306,6 @@ export const ClassroomEntry: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => {
-                  soundEngine.playPop();
                   setTab('student');
                   setValidationError(null);
                 }}
@@ -333,7 +322,6 @@ export const ClassroomEntry: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => {
-                  soundEngine.playPop();
                   setTab('teacher');
                   setValidationError(null);
                 }}
@@ -526,7 +514,6 @@ export const ClassroomEntry: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        soundEngine.playPop();
                         setSelectedLessons(currentChapterLessons.slice(0, 3));
                       }}
                       className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-200 transition cursor-pointer"
@@ -536,7 +523,6 @@ export const ClassroomEntry: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        soundEngine.playPop();
                         setSelectedLessons(currentChapterLessons.slice(0, 5));
                       }}
                       className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-[11px] font-bold hover:bg-slate-300 transition cursor-pointer"
@@ -546,7 +532,6 @@ export const ClassroomEntry: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        soundEngine.playPop();
                         setSelectedLessons([]);
                       }}
                       className="px-2 py-1 rounded-lg text-slate-400 hover:text-slate-600 text-[11px] font-semibold transition ml-auto cursor-pointer"

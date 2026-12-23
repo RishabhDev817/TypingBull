@@ -5,7 +5,6 @@ import { ArrowRight, Hand, Sparkles, Eye } from 'lucide-react';
 import { KeyboardDiagram, FINGER_COLORS, FINGER_SYMBOLS } from '../components/keyboard/KeyboardDiagram';
 import { FingerGuide } from '../components/keyboard/FingerGuide';
 import { Mascot } from '../components/Mascot';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { routeMetaFor } from '../seo/localizedRouteMeta.ts';
@@ -135,7 +134,6 @@ export const GuidelinesPage: React.FC = () => {
             {/* Realistic Hands Overlay Toggle */}
             <button
               onClick={() => {
-                soundEngine.playPop();
                 setShowHandsOverlay(prev => !prev);
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
@@ -152,7 +150,6 @@ export const GuidelinesPage: React.FC = () => {
             {/* Home Row Touch Anchors Toggle */}
             <button
               onClick={() => {
-                soundEngine.playPop();
                 setShowHands(prev => !prev);
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
@@ -169,7 +166,6 @@ export const GuidelinesPage: React.FC = () => {
             {/* Colorblind / Tactile Assist Toggle */}
             <button
               onClick={() => {
-                soundEngine.playPop();
                 setColorblindAssist(prev => !prev);
               }}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
@@ -413,7 +409,7 @@ export const GuidelinesPage: React.FC = () => {
           <motion.button
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.92, rotate: -1 }}
-            onClick={() => { soundEngine.playPop(); navigate('/learn'); }}
+            onClick={() => { navigate('/learn'); }}
             className="btn-chunky btn-chunky-green text-lg cursor-pointer"
           >
             {t('guide.cta')}

@@ -4,8 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu,
   X,
-  Volume2,
-  VolumeX,
   Sun,
   Moon,
   Gamepad2,
@@ -16,7 +14,6 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
-import { soundEngine } from '../../utils/audio';
 
 interface SiteHeaderProps {
   className?: string;
@@ -24,15 +21,7 @@ interface SiteHeaderProps {
 
 export const SiteHeader: React.FC<SiteHeaderProps> = ({ className = '' }) => {
   const { activeTheme, toggleTheme } = useTheme();
-  const [isMuted, setIsMuted] = useState(() => soundEngine.muted);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const toggleSound = () => {
-    soundEngine.playPop();
-    const nextMute = !isMuted;
-    soundEngine.setMute(nextMute);
-    setIsMuted(nextMute);
-  };
 
   const navLinks = [
     { to: '/', label: 'Home' },
@@ -52,7 +41,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ className = '' }) => {
         {/* Brand Logo */}
         <Link
           to="/"
-          onClick={() => soundEngine.playPop()}
           className="flex items-center gap-2.5 group cursor-pointer shrink-0"
         >
           <img src="/typingbull-logo-96.png" alt="TypingBull logo" width="44" height="44" className="w-10 h-10 object-contain shrink-0 drop-shadow-md group-hover:scale-105 transition-transform" draggable={false} />
@@ -73,7 +61,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ className = '' }) => {
               key={to}
               to={to}
               end={to === '/'}
-              onClick={() => soundEngine.playPop()}
               className={({ isActive }) =>
                 `px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
                   isActive
@@ -87,22 +74,11 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ className = '' }) => {
           ))}
         </nav>
 
-        {/* Action Controls (Theme, Sound, Mobile Menu) */}
+        {/* Action Controls (Theme, Mobile Menu) */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Sound Mute/Unmute */}
-          <button
-            onClick={toggleSound}
-            aria-label={isMuted ? 'Unmute sound' : 'Mute sound'}
-            title={isMuted ? 'Unmute sound' : 'Mute sound'}
-            className="p-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300 border border-slate-200/80 dark:border-slate-700/80 cursor-pointer transition-transform active:scale-90"
-          >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-
           {/* Theme Toggle */}
           <button
             onClick={() => {
-              soundEngine.playPop();
               toggleTheme();
             }}
             aria-label="Toggle dark/light theme"
@@ -140,7 +116,6 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ className = '' }) => {
                   to={to}
                   end={to === '/'}
                   onClick={() => {
-                    soundEngine.playPop();
                     setMobileMenuOpen(false);
                   }}
                   className={({ isActive }) =>

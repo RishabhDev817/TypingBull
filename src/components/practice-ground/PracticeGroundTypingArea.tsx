@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Zap, Target } from 'lucide-react';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { PASTE_GUARD_PROPS, isBulkInsert } from '../../utils/typingGuard';
 import { emitKeystroke } from '../../utils/typingEvents';
@@ -108,10 +107,8 @@ export const PracticeGroundTypingArea: React.FC<Props> = ({
       const expected = targetText[value.length - 1];
 
       if (newChar === expected) {
-        soundEngine.playClick(newChar === ' ');
         emitKeystroke(true);
       } else {
-        soundEngine.playError();
         emitKeystroke(false);
         newMistakesCount = mistakesCount + 1;
         setMistakesCount(newMistakesCount);
@@ -142,7 +139,6 @@ export const PracticeGroundTypingArea: React.FC<Props> = ({
     );
 
     if (isCompleted) {
-      soundEngine.playLevelUnlock();
       onLocalFinish();
     }
   };

@@ -4,7 +4,6 @@ import { Trophy, RotateCcw, ArrowLeft, Sparkles } from 'lucide-react';
 import type { RaceRankingItem } from '../../types/multiplayer.ts';
 import { Mascot } from '../Mascot';
 import { ConfettiFireworks } from '../game/ConfettiFireworks';
-import { soundEngine } from '../../utils/audio';
 import { getHighScore, setHighScore } from '../../engine/sessionStore';
 import { useI18n } from '../../context/I18nContext';
 
@@ -217,7 +216,6 @@ export const PracticeGroundResults: React.FC<Props> = ({
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
           onClick={() => {
-            soundEngine.playPop();
             onPlayAgain();
           }}
           className="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white font-black text-base shadow-xl shadow-emerald-500/30 border-b-4 border-emerald-700 flex items-center gap-2 cursor-pointer"
@@ -230,7 +228,6 @@ export const PracticeGroundResults: React.FC<Props> = ({
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
           onClick={() => {
-            soundEngine.playPop();
             onReturnToMenu();
           }}
           className="px-6 py-4 rounded-2xl bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-black text-base border-2 border-slate-200 dark:border-slate-700 shadow-md flex items-center gap-2 cursor-pointer"

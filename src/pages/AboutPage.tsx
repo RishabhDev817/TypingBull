@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { Mascot } from '../components/Mascot';
 import { SiteFooter } from '../components/navigation/SiteFooter';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { SUBPAGES_I18N } from '../i18n/subpagesI18n';
@@ -74,7 +73,6 @@ export const AboutPage: React.FC = () => {
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => {
-                  soundEngine.playPop();
                   navigate('/learn');
                 }}
                 className="px-6 py-3 rounded-2xl text-sm font-black text-white bg-primary hover:bg-primary-dark shadow-sm transition-colors cursor-pointer flex items-center gap-2"
@@ -87,7 +85,6 @@ export const AboutPage: React.FC = () => {
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => {
-                  soundEngine.playPop();
                   navigate('/play');
                 }}
                 className="px-6 py-3 rounded-2xl text-sm font-black text-slate-700 dark:text-slate-200 bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow-sm cursor-pointer flex items-center gap-2"

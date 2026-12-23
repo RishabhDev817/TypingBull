@@ -8,7 +8,6 @@ import { WeakKeyPanel } from '../components/WeakKeyPanel';
 import { isLessonUnlocked } from '../engine/sessionStore';
 import { Mascot } from '../components/Mascot';
 import { CoinCounter } from '../components/CoinCounter';
-import { soundEngine } from '../utils/audio';
 import { AITutorReport } from '../components/AITutorReport';
 import {
   WelcomeBannerIllustration,
@@ -139,7 +138,7 @@ export const DashboardPage: React.FC = () => {
               <div className="z-10 flex flex-col items-stretch sm:items-end gap-1.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => { soundEngine.playPop(); navigate(heroTarget); }}
+                  onClick={() => { navigate(heroTarget); }}
                   className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-primary hover:bg-primary-dark text-white text-base font-bold text-balance leading-tight shadow-sm cursor-pointer active:scale-[0.98] transition-[background-color,transform] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {isNewLearner ? START_LESSON[lang] : CONTINUE_LESSON[lang]}
@@ -164,7 +163,7 @@ export const DashboardPage: React.FC = () => {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => { soundEngine.playPop(); navigate('/typing-test'); }}
+                onClick={() => { navigate('/typing-test'); }}
                 className="card-game card-halo-green relative flex items-center gap-2.5 px-3 py-2.5 text-left cursor-pointer h-full"
               >
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
@@ -183,7 +182,7 @@ export const DashboardPage: React.FC = () => {
                 <motion.button
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
-                  onClick={() => { soundEngine.playPop(); navigate('/play'); }}
+                  onClick={() => { navigate('/play'); }}
                   className="card-game card-halo-pink relative flex items-center gap-2.5 px-3 py-2.5 text-left cursor-pointer h-full w-full"
                 >
                   <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
@@ -208,7 +207,7 @@ export const DashboardPage: React.FC = () => {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => { soundEngine.playPop(); navigate('/practice'); }}
+                onClick={() => { navigate('/practice'); }}
                 className="card-game card-halo-orange relative flex items-center gap-2.5 px-3 py-2.5 text-left cursor-pointer h-full"
               >
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
@@ -226,7 +225,7 @@ export const DashboardPage: React.FC = () => {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => { soundEngine.playPop(); setTutorOpen(true); }}
+                onClick={() => { setTutorOpen(true); }}
                 className="card-game card-halo-purple relative flex items-center gap-2.5 px-3 py-2.5 text-left cursor-pointer h-full"
               >
                 <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
@@ -280,7 +279,7 @@ export const DashboardPage: React.FC = () => {
                       </p>
                       <button
                         type="button"
-                        onClick={() => { soundEngine.playPop(); navigate('/practice'); }}
+                        onClick={() => { navigate('/practice'); }}
                         className="inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-primary hover:bg-primary-dark text-white text-sm font-bold shadow-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                       >
                         <ArrowRight className="w-4 h-4" />
@@ -328,14 +327,14 @@ export const DashboardPage: React.FC = () => {
               <div className="flex flex-wrap gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => { soundEngine.playPop(); navigate('/classroom/create'); }}
+                  onClick={() => { navigate('/classroom/create'); }}
                   className="min-h-11 px-4 inline-flex items-center gap-2 rounded-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 text-sm font-bold cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   <School className="w-4 h-4" /> {classroomCopy.create}
                 </button>
                 <button
                   type="button"
-                  onClick={() => { soundEngine.playPop(); navigate('/classroom/join'); }}
+                  onClick={() => { navigate('/classroom/join'); }}
                   className="min-h-11 px-4 inline-flex items-center gap-2 rounded-full border border-hairline-strong text-ink text-sm font-bold cursor-pointer hover:bg-slate-900/5 dark:hover:bg-white/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   {classroomCopy.join}
@@ -452,7 +451,7 @@ export const DashboardPage: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => { soundEngine.playPop(); setBackupOpen(true); }}
+              onClick={() => { setBackupOpen(true); }}
               className="mt-4 xl:mb-16 min-h-11 px-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline bg-white/85 dark:bg-slate-900/80 text-[12px] font-extrabold text-body hover:text-ink hover:bg-white dark:hover:bg-slate-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               title="Save your progress as a code, or restore it on this device"
             >

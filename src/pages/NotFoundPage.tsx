@@ -5,7 +5,6 @@ import { Home, BookOpen, Gamepad2 } from 'lucide-react';
 import { Mascot } from '../components/Mascot';
 import { SiteFooter } from '../components/navigation/SiteFooter';
 import { usePageSEO } from '../hooks/usePageSEO';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { localeHref } from '../i18n/utils';
 
@@ -52,7 +51,6 @@ export const NotFoundPage: React.FC = () => {
           <div className="pt-4 flex flex-wrap gap-3 justify-center">
             <Link
               to={localeHref('/', currentLang)}
-              onClick={() => soundEngine.playPop()}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-extrabold text-sm shadow-lg shadow-purple-500/25 hover:from-pink-400 hover:to-purple-500 hover:scale-105 active:scale-95 transition-all cursor-pointer"
             >
               <Home className="w-4 h-4" />
@@ -61,7 +59,6 @@ export const NotFoundPage: React.FC = () => {
 
             <Link
               to={localeHref('/learn', currentLang)}
-              onClick={() => soundEngine.playPop()}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-extrabold text-sm hover:border-purple-400 hover:text-purple-600 dark:hover:text-purple-400 transition-all cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
@@ -70,7 +67,6 @@ export const NotFoundPage: React.FC = () => {
 
             <Link
               to={localeHref('/practice-ground', currentLang)}
-              onClick={() => soundEngine.playPop()}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-extrabold text-sm hover:border-purple-400 hover:text-purple-600 dark:hover:text-purple-400 transition-all cursor-pointer"
             >
               <Gamepad2 className="w-4 h-4" />

@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Lightbulb, RotateCcw } from 'lucide-react';
 import { Mascot } from './Mascot';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { CHAT_I18N } from '../i18n/tutorTranslations';
 import { parseChat } from '../utils/chatMarkup';
@@ -148,7 +147,6 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
       }
       if (!reply.trim()) throw new Error('empty reply');
       show({ content: reply });
-      soundEngine.playPop();
     } catch (err) {
       if (requestRef.current !== request) return; // the chat was closed
       console.warn('[BullBot]', err);
@@ -166,7 +164,6 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
   const handleSendMessage = (customText?: string) => {
     const content = (customText ?? inputValue).trim().slice(0, 1000);
     if (!content || isTyping) return;
-    soundEngine.playPop();
     setInputValue('');
     void ask([...messages, { id: `user_${Date.now()}`, role: 'user', content }]);
   };
@@ -205,7 +202,7 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
                     : 'bg-slate-100 dark:bg-slate-800 text-body rounded-tl-md'
                 }`}
               >
-                {isUser ? msg.content : <Reply text={msg.content} onLink={(href) => { soundEngine.playPop(); onNavigate(href); }} />}
+                {isUser ? msg.content : <Reply text={msg.content} onLink={(href) => { onNavigate(href); }} />}
                 {msg.failed && (
                   <button
                     type="button"

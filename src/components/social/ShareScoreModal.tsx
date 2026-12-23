@@ -12,7 +12,6 @@ import {
   triggerFileDownload,
   type ScoreShareData,
 } from '../../utils/shareUtils';
-import { soundEngine } from '../../utils/audio';
 
 export interface ShareScoreModalProps {
   isOpen: boolean;
@@ -137,7 +136,6 @@ export const ShareScoreModal: FC<ShareScoreModalProps> = ({
    *   and seamlessly opens the platform's composer in a new tab.
    */
   const handleSocialShare = async (platform: 'WhatsApp' | 'X' | 'LinkedIn') => {
-    soundEngine.playPop();
     setIsGenerating(platform);
 
     const shareText = generateWordleScoreText(shareData);
@@ -240,7 +238,6 @@ export const ShareScoreModal: FC<ShareScoreModalProps> = ({
 
   /** Main action: native share sheet with the card image where available, otherwise save the PNG. */
   const handlePrimary = async () => {
-    soundEngine.playPop();
     setIsGenerating('primary');
     try {
       const blob = await generatePngBlob();
@@ -297,7 +294,6 @@ export const ShareScoreModal: FC<ShareScoreModalProps> = ({
               type="button"
               aria-label="Close"
               onClick={() => {
-                soundEngine.playPop();
                 onClose();
               }}
               className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
@@ -351,7 +347,6 @@ export const ShareScoreModal: FC<ShareScoreModalProps> = ({
                   type="button"
                   className={secondary}
                   onClick={async () => {
-                    soundEngine.playPop();
                     const ok = await copyTextToClipboard(wordleText);
                     showToast(ok ? 'Score text copied.' : 'Could not copy. Select the text manually.');
                   }}

@@ -10,7 +10,6 @@ import { getChapterByLessonId } from '../data/curriculum';
 import { useTypingEngine } from '../hooks/useTypingEngine';
 import { saveLessonProgress, getLessonProgressById } from '../engine/sessionStore';
 import { KeyboardDiagram } from '../components/keyboard/KeyboardDiagram';
-import { soundEngine } from '../utils/audio';
 import { Mascot } from '../components/Mascot';
 import type { MascotMood } from '../components/Mascot';
 import { AITutorReport } from '../components/AITutorReport';
@@ -121,11 +120,9 @@ export const LessonView: React.FC = () => {
     engine.recordKeystroke(e.key, expected);
 
     if (e.key === expected) {
-      soundEngine.playClick(e.key === ' ');
       emitKeystroke(true);
       setConsecutiveErrors(0);
     } else {
-      soundEngine.playError();
       emitKeystroke(false);
       const newErrors = new Set(errors);
       newErrors.add(charIndex);
@@ -151,7 +148,6 @@ export const LessonView: React.FC = () => {
           starsEarned,
           attempts: 1,
         });
-        soundEngine.playVictory();
 
         // Store session result for AI Tutor
         setLastSessionResult(result);
@@ -166,7 +162,6 @@ export const LessonView: React.FC = () => {
   };
 
   const handleRestart = () => {
-    soundEngine.playPop();
     engine.reset();
     setCharIndex(0);
     setErrors(new Set());
@@ -176,7 +171,6 @@ export const LessonView: React.FC = () => {
   };
 
   const handleCompleteReadingLesson = () => {
-    soundEngine.playVictory();
     saveLessonProgress({
       lessonId: lesson.id,
       completed: true,
@@ -231,7 +225,7 @@ export const LessonView: React.FC = () => {
       <div className="flex items-center justify-between">
         <motion.button
           whileTap={{ scale: 0.97 }}
-          onClick={() => { soundEngine.playPop(); navigate('/learn'); }}
+          onClick={() => { navigate('/learn'); }}
           className="flex items-center gap-1.5 min-h-10 px-3 sm:px-3.5 whitespace-nowrap rounded-xl text-sm font-semibold text-slate-700 bg-white/85 border border-slate-900/10 hover:bg-white dark:text-slate-200 dark:bg-slate-900/80 dark:border-white/15 dark:hover:bg-slate-800 backdrop-blur-md cursor-pointer shadow-sm transition-colors"
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.75} /> {t('lesson.backToMap')}
@@ -517,7 +511,7 @@ export const LessonView: React.FC = () => {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => { soundEngine.playPop(); setShareModalOpen(true); }}
+                onClick={() => { setShareModalOpen(true); }}
                 className="w-full mb-2.5 min-h-11 rounded-2xl text-sm font-semibold text-ink border border-slate-900/10 hover:bg-slate-900/5 dark:border-white/15 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Share2 className="w-4 h-4" strokeWidth={1.75} />
@@ -528,7 +522,7 @@ export const LessonView: React.FC = () => {
               <motion.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.95 }}
-                onClick={() => { soundEngine.playPop(); setTutorOpen(true); }}
+                onClick={() => { setTutorOpen(true); }}
                 className="w-full mb-3 min-h-11 rounded-2xl text-sm font-semibold text-ink border border-slate-900/10 hover:bg-slate-900/5 dark:border-white/15 dark:hover:bg-white/5 flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <Brain className="w-4 h-4" strokeWidth={1.75} />
@@ -550,7 +544,6 @@ export const LessonView: React.FC = () => {
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
                     onClick={() => {
-                      soundEngine.playPop();
                       navigate(`/learn/${nextLessonId}`);
                       setLessonState('ready');
                       setCharIndex(0);
@@ -566,7 +559,7 @@ export const LessonView: React.FC = () => {
                   <motion.button
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.94 }}
-                    onClick={() => { soundEngine.playPop(); navigate('/learn'); }}
+                    onClick={() => { navigate('/learn'); }}
                     className="flex-1 btn-chunky btn-chunky-blue text-sm py-3 cursor-pointer"
                   >
                     {t('lesson.backToMap')}

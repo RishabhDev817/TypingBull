@@ -20,7 +20,6 @@ import {
 import { Mascot } from './Mascot';
 import { AITutorChat } from './AITutorChat';
 import { ShareScoreModal } from './social/ShareScoreModal';
-import { soundEngine } from '../utils/audio';
 import type { SessionResult } from '../engine/typingEngine';
 import { useI18n } from '../context/I18nContext';
 import { localeHref } from '../i18n/utils';
@@ -463,7 +462,6 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.96 }}
             onClick={() => {
-              soundEngine.playPop();
               onClose();
               navigate(`/learn/${flaw.replayLessonStart}`);
             }}
@@ -549,7 +547,7 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
               {/* ─── Tab Navigation Bar ─────────────────────── */}
               <div className="flex items-center p-1 rounded-2xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/60 mb-5">
                 <button
-                  onClick={() => { soundEngine.playPop(); setActiveTab('analytics'); }}
+                  onClick={() => { setActiveTab('analytics'); }}
                   className={`relative flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     activeTab === 'analytics'
                       ? 'text-slate-900 dark:text-white'
@@ -570,7 +568,7 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                 </button>
 
                 <button
-                  onClick={() => { soundEngine.playPop(); setActiveTab('chat'); }}
+                  onClick={() => { setActiveTab('chat'); }}
                   className={`relative flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
                     activeTab === 'chat'
                       ? 'text-slate-900 dark:text-white'
@@ -740,7 +738,6 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => {
-                    soundEngine.playPop();
                     setShareModalOpen(true);
                   }}
                   className="px-7 py-3 rounded-2xl text-sm font-black text-white cursor-pointer bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 shadow-lg shadow-emerald-500/25 transition-all flex items-center gap-2"
@@ -752,7 +749,6 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => {
-                    soundEngine.playPop();
                     onClose();
                   }}
                   className="px-9 py-3 rounded-2xl text-sm font-black text-white cursor-pointer bg-primary hover:bg-primary-dark shadow-sm transition-colors"

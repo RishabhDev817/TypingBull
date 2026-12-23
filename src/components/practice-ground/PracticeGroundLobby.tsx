@@ -13,7 +13,6 @@ import {
   UserPlus,
 } from 'lucide-react';
 import type { Room } from '../../types/multiplayer.ts';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 
 interface Props {
@@ -43,7 +42,6 @@ export const PracticeGroundLobby: React.FC<Props> = ({
 
   const handleCopyCode = async () => {
     try {
-      soundEngine.playPop();
       await navigator.clipboard.writeText(room.id);
       setCopiedCode(true);
       setTimeout(() => setCopiedCode(false), 2000);
@@ -54,7 +52,6 @@ export const PracticeGroundLobby: React.FC<Props> = ({
 
   const handleCopyLink = async () => {
     try {
-      soundEngine.playPop();
       const origin = window.location.origin;
       const inviteUrl = `${origin}/play/practice-ground?room=${room.id}`;
       await navigator.clipboard.writeText(inviteUrl);
@@ -71,7 +68,6 @@ export const PracticeGroundLobby: React.FC<Props> = ({
       <div className="w-full flex items-center justify-between gap-3 mb-6">
         <button
           onClick={() => {
-            soundEngine.playPop();
             onLeaveRoom();
           }}
           className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 border-2 border-slate-200 dark:border-slate-700/80 text-xs font-black text-slate-700 dark:text-slate-300 hover:text-rose-600 hover:border-rose-300 shadow-sm cursor-pointer transition-all active:scale-95"
@@ -265,7 +261,6 @@ export const PracticeGroundLobby: React.FC<Props> = ({
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => {
-                soundEngine.playPop();
                 onStartRace();
               }}
               className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white font-black text-lg shadow-xl shadow-emerald-500/30 border-b-4 border-emerald-700 flex items-center justify-center gap-2 cursor-pointer transition-transform"
@@ -287,7 +282,6 @@ export const PracticeGroundLobby: React.FC<Props> = ({
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => {
-                soundEngine.playPop();
                 onToggleReady();
               }}
               className={`w-full py-4 rounded-2xl font-black text-lg shadow-xl border-b-4 flex items-center justify-center gap-2 cursor-pointer transition-all ${

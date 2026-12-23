@@ -14,7 +14,6 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import type { ClassroomLesson } from '../../data/classroom/classroomLessons';
-import { soundEngine } from '../../utils/audio';
 import { PASTE_GUARD_PROPS, isBulkInsert } from '../../utils/typingGuard';
 import { useI18n } from '../../context/I18nContext';
 import { CLASSROOM_PICKER } from '../../i18n/classroomPickerI18n';
@@ -71,7 +70,6 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
     }
 
     setUserInput(val);
-    soundEngine.playClick(val[val.length - 1] === ' ');
 
     // Check accuracy
     let correct = 0;
@@ -92,7 +90,6 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
     // Check completion
     if (val.length >= targetText.length) {
       setIsExerciseDone(true);
-      soundEngine.playLessonComplete();
     }
   };
 
@@ -149,7 +146,6 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
             type="button"
             onClick={() => {
               onAssignToClassroom(lesson.typingExercise.targetText, `Lesson ${lesson.lessonNumber}: ${lesson.shortTitle}`);
-              soundEngine.playVictory();
             }}
             className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-extrabold text-xs shadow-md shadow-blue-500/20 hover:brightness-110 active:scale-95 transition cursor-pointer flex items-center gap-2 shrink-0"
           >
@@ -392,7 +388,6 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
                             'homerow',
                             lesson.id
                           );
-                          soundEngine.playVictory();
                         }}
                         className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shrink-0"
                       >
@@ -630,7 +625,6 @@ export const ClassroomLessonViewer: React.FC<Props> = ({
                             'passage',
                             lesson.id
                           );
-                          soundEngine.playVictory();
                         }}
                         className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-black transition cursor-pointer flex items-center gap-1.5 shadow-sm"
                       >

@@ -5,7 +5,6 @@ import { Sparkles, X } from 'lucide-react';
 import { Mascot } from '../Mascot';
 // The tutor report is large; load it only when the visitor first opens BullBot.
 const AITutorReport = lazy(() => import('../AITutorReport'));
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { FLOATING_BOT_I18N } from '../../i18n/tutorTranslations';
 
@@ -61,7 +60,6 @@ export const FloatingBot: React.FC = () => {
   }, [hasDismissedBubble, isFocusRoute]);
 
   const handleOpen = () => {
-    soundEngine.playPop();
     setShowBubble(false);
     markTipSeen();
     setIsOpen(true);

@@ -1,14 +1,11 @@
 import React from 'react';
-import { Volume2, VolumeX, Code, TrendingUp, Globe, Timer } from 'lucide-react';
-import { soundEngine } from '../utils/audio';
+import { Code, TrendingUp, Globe, Timer } from 'lucide-react';
 
 interface HeaderProps {
   mode: 'standard' | 'developer' | 'wall-street';
   setMode: (mode: 'standard' | 'developer' | 'wall-street') => void;
   timeLimit: number;
   setTimeLimit: (time: number) => void;
-  soundMuted: boolean;
-  setSoundMuted: (muted: boolean) => void;
   onReset: () => void;
 }
 
@@ -17,20 +14,8 @@ export const Header: React.FC<HeaderProps> = ({
   setMode,
   timeLimit,
   setTimeLimit,
-  soundMuted,
-  setSoundMuted,
   onReset,
 }) => {
-  const toggleMute = () => {
-    const nextMute = !soundMuted;
-    setSoundMuted(nextMute);
-    soundEngine.setMute(nextMute);
-    // Play a brief click to confirm unmute
-    if (!nextMute) {
-      setTimeout(() => soundEngine.playClick(), 50);
-    }
-  };
-
   return (
     <header className="sticky top-0 z-50 w-full h-16 border-b border-hairline bg-canvas/80 backdrop-blur-md px-6 md:px-12 flex items-center justify-between">
       {/* Brand logo block */}
@@ -112,19 +97,6 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right controls */}
       <div className="flex items-center gap-3">
-        {/* Sound toggle button */}
-        <button
-          onClick={toggleMute}
-          title={soundMuted ? 'Unmute keypress sounds' : 'Mute keypress sounds'}
-          className="w-9 h-9 flex items-center justify-center rounded-full border border-hairline bg-canvas text-ink hover:bg-canvas-soft transition-all active:scale-95"
-        >
-          {soundMuted ? (
-            <VolumeX className="w-4 h-4 text-error" />
-          ) : (
-            <Volume2 className="w-4 h-4 text-success" />
-          )}
-        </button>
-
         {/* Quick mobile dropdown toggler or details indicator */}
         <div className="flex lg:hidden bg-canvas-soft-2 p-0.5 rounded-pill-sm border border-hairline">
           <select

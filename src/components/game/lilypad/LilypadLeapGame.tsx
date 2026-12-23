@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, RotateCcw, Volume2, VolumeX, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Sparkles, Maximize2, Minimize2 } from 'lucide-react';
 import { LotusLakeCanvas } from './LotusLakeCanvas';
 import { LilypadTrack } from './LilypadTrack';
 import { FrogCharacter } from './FrogCharacter';
@@ -12,9 +12,7 @@ import {
   type LevelConfig,
   type Waypoint,
 } from './lilypadData';
-import { lilypadAudio } from './lilypadAudio';
 import { applyBufferedKeys, MAX_BUFFERED_KEYS } from './typingBuffer';
-import { soundEngine } from '../../../utils/audio';
 import { AITutorReport } from '../../AITutorReport';
 import type { SessionResult } from '../../../engine/typingEngine';
 import { saveSession } from '../../../engine/sessionStore';
@@ -63,7 +61,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
   const [endTime, setEndTime] = useState<number | null>(null);
   const [totalKeystrokes, setTotalKeystrokes] = useState<number>(0);
   const [correctKeystrokes, setCorrectKeystrokes] = useState<number>(0);
-  const [isMuted, setIsMuted] = useState<boolean>(soundEngine.muted);
   const [isVictory, setIsVictory] = useState<boolean>(false);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
   const [tutorOpen, setTutorOpen] = useState<boolean>(false);
@@ -112,8 +109,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
         setFrogPos({ x: newWaypoints[0].x, y: newWaypoints[0].y });
       }
 
-      // Start soothing ambient water sounds
-      lilypadAudio.startAmbient();
 
       // Focus typing input
       setTimeout(() => {
@@ -125,9 +120,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
 
   useEffect(() => {
     initGame(initialLevel, currentLang);
-    return () => {
-      lilypadAudio.stopAmbient();
-    };
   }, [initialLevel, currentLang, initGame]);
 
   // Execute Anti-Gravity 2D Parabolic Jump Animation between Zigzag Waypoints
@@ -151,7 +143,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
       setFlightAngle(angle);
       setIsJumping(true);
       setJumpPhase('takeoff');
-      lilypadAudio.playJumpRibbit();
 
       const jumpDuration = currentConfig.jumpDuration;
 
@@ -175,7 +166,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
         setIsJumping(false);
         setJumpPhase('landing');
         setLandingRippleIndex(nextPadIndex);
-        lilypadAudio.playSplash();
 
         // Check if Grand Blooming Lotus Flower is reached!
         if (isFinalLotusLeap) {
@@ -217,7 +207,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
 
           setTimeout(() => {
             setIsVictory(true);
-            lilypadAudio.playHurrayVictory();
           }, 400);
         }
 
@@ -242,10 +231,9 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
         return;
       }
 
-      // Start timer on first keystroke and ensure ambient audio is playing
+      // Start timer on first keystroke
       if (!startTime) {
         setStartTime(Date.now());
-        lilypadAudio.startAmbient();
       }
 
       setTotalKeystrokes((prev) => prev + 1);
@@ -264,7 +252,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
         setTypedInput(updatedTyped);
         setCorrectKeystrokes((prev) => prev + 1);
         setIsError(false);
-        lilypadAudio.playKeyClick();
 
         // If entire word successfully completed
         if (updatedTyped.length === targetWord.length) {
@@ -274,7 +261,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
         // Mistype
         setIsError(true);
         errorMapRef.current[lowerExp] = (errorMapRef.current[lowerExp] || 0) + 1;
-        lilypadAudio.playKeyError();
         setTimeout(() => setIsError(false), 380);
       }
     },
@@ -294,10 +280,7 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
     setTypedInput(r.typed);
     if (r.missed.length) {
       setIsError(true);
-      lilypadAudio.playKeyError();
       setTimeout(() => setIsError(false), 380);
-    } else if (r.correct) {
-      lilypadAudio.playKeyClick();
     }
     if (r.typed.length === targetWord.length) {
       bufferRef.current = r.rest;
@@ -311,7 +294,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === 'Escape') {
-        lilypadAudio.stopAmbient();
         onBackToHub();
         return;
       }
@@ -339,18 +321,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
       document.documentElement.requestFullscreen().then(() => setIsNativeFullscreen(true)).catch(() => {});
     } else {
       document.exitFullscreen().then(() => setIsNativeFullscreen(false)).catch(() => {});
-    }
-  };
-
-  // Toggle Mute
-  const toggleMute = () => {
-    const nextMute = !isMuted;
-    setIsMuted(nextMute);
-    soundEngine.setMute(nextMute);
-    if (nextMute) {
-      lilypadAudio.stopAmbient();
-    } else {
-      lilypadAudio.startAmbient();
     }
   };
 
@@ -390,7 +360,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => {
-              lilypadAudio.stopAmbient();
               onBackToHub();
             }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-2 border-slate-300 dark:border-slate-700 text-xs font-black shadow-sm hover:border-emerald-400 cursor-pointer"
@@ -427,7 +396,7 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
           </span>
         </div>
 
-        {/* Right: Progress & Sound Controls */}
+        {/* Right: Progress & Screen Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="text-right mr-1">
             <span className="text-[10.5px] font-black uppercase text-slate-400 block leading-tight">
@@ -437,16 +406,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
               {currentPadIndex + 1} / {currentConfig.leafCount}
             </span>
           </div>
-
-          <motion.button
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            onClick={toggleMute}
-            className="p-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-500 shadow-sm cursor-pointer"
-            title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4 text-rose-500" /> : <Volume2 className="w-4 h-4" />}
-          </motion.button>
 
           <motion.button
             whileHover={{ scale: 1.08 }}
@@ -568,7 +527,6 @@ export const LilypadLeapGame: React.FC<LilypadLeapGameProps> = ({
             onNextLevel={() => initGame(level + 1)}
             onPlayAgain={() => initGame(level)}
             onBackToHub={() => {
-              lilypadAudio.stopAmbient();
               onBackToHub();
             }}
             onViewAiReport={() => setTutorOpen(true)}
