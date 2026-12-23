@@ -454,7 +454,7 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => { soundEngine.playPop(); setBackupOpen(true); }}
-              className="mt-4 xl:mb-16 min-h-11 px-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline text-[12px] font-extrabold text-body hover:text-ink hover:bg-white/10 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              className="mt-4 xl:mb-16 min-h-11 px-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-hairline bg-white/85 dark:bg-slate-900/80 text-[12px] font-extrabold text-body hover:text-ink hover:bg-white dark:hover:bg-slate-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
               title="Save your progress as a code, or restore it on this device"
             >
               <Save className="w-3.5 h-3.5" /> Save / restore progress
