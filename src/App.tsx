@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-route
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { Sidebar } from './components/navigation/Sidebar';
+import { DeferredBackground } from './components/DeferredBackground';
 import { BottomNav } from './components/navigation/BottomNav';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { I18nProvider } from './context/I18nContext';
@@ -42,7 +43,6 @@ const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const ArticlesIndexPage = lazy(() => import('./pages/ArticlesIndexPage'));
 const ArticlePage = lazy(() => import('./pages/ArticlePage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
-const LivingBackground = lazy(() => import('./components/LivingBackground'));
 
 function RouteLoadingFallback() {
   return (
@@ -95,44 +95,14 @@ function AnimatedRoutes() {
   );
 }
 
-/**
- * Mounts the 3D sky only after the page has painted, never on phones, with reduced-motion or in data-saver mode,
- * so the dashboard is usable immediately instead of waiting on the Three.js bundle.
- */
-function DeferredBackground() {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
-    const skip =
-      window.matchMedia('(max-width: 767px)').matches ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      nav.connection?.saveData === true;
-    if (skip) return;
-
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setReady(true), { timeout: 1500 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const id = window.setTimeout(() => setReady(true), 600);
-    return () => window.clearTimeout(id);
-  }, []);
-
-  return ready ? (
-    <Suspense fallback={null}>
-      <LivingBackground />
-    </Suspense>
-  ) : null;
-}
-
 function MainLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const location = useLocation();
   const normalizedPathname = stripLocaleFromPathname(location.pathname);
   const { activeTheme } = useTheme();
-  // The starry night backdrop on /learn follows the theme; day mode keeps the normal page
-  const isLearn = normalizedPathname.startsWith('/learn') && activeTheme === 'dark';
+  // /learn has its own 3D world, with a starry backdrop at night; lessons use the shared scene
+  const isWorld = /^\/learn\/?$/.test(normalizedPathname);
+  const isLearn = isWorld && activeTheme === 'dark';
 
   // Toggle body class for route-specific background styling
   useEffect(() => {
@@ -154,7 +124,7 @@ function MainLayout() {
       }`}
     >
       {/* 3D Living Background Canvas (omitted on /learn, which has its own 3D world) */}
-      {!normalizedPathname.startsWith('/learn') && <DeferredBackground />}
+      {!isWorld && <DeferredBackground />}
 
       {/* Desktop Sidebar with Slide Toggle */}
       <Sidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />

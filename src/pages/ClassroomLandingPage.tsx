@@ -19,14 +19,11 @@ import {
   Flame,
   School,
   X,
-  Volume2,
-  VolumeX,
   Pause,
   RotateCcw,
   Check,
 } from 'lucide-react';
 import { Mascot } from '../components/Mascot';
-import { soundEngine } from '../utils/audio';
 import { LESSONS } from '../data/lessonData';
 import { useI18n } from '../context/I18nContext';
 import { CLASSROOM_LANDING_A } from '../i18n/classroomLandingAI18n';
@@ -62,12 +59,10 @@ export const ClassroomLandingPage: React.FC<Props> = ({
     isPlaying: boolean;
     currentChapter: 1 | 2 | 3 | 4;
     progress: number;
-    isMuted: boolean;
   }>({
     isPlaying: true,
     currentChapter: 1,
     progress: 15,
-    isMuted: false,
   });
 
   // Ticking progress for video simulation modal
@@ -92,7 +87,6 @@ export const ClassroomLandingPage: React.FC<Props> = ({
   }, [isVideoModalOpen, videoPlayState.isPlaying]);
 
   const toggleFaq = (id: string) => {
-    soundEngine.playPop();
     setOpenFaqIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -105,17 +99,14 @@ export const ClassroomLandingPage: React.FC<Props> = ({
   };
 
   const handleCreate = () => {
-    soundEngine.playPop();
     onCreateClassroom();
   };
 
   const handleJoin = () => {
-    soundEngine.playPop();
     onJoinClassroom();
   };
 
   const handleOpenVideoGuide = () => {
-    soundEngine.playPop();
     setVideoPlayState((prev) => ({ ...prev, isPlaying: true, progress: 12, currentChapter: 1 }));
     setIsVideoModalOpen(true);
   };
@@ -440,7 +431,6 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                         <div className="h-1 flex-1 mx-4 bg-slate-800 rounded-full overflow-hidden">
                           <div className="h-full bg-emerald-500 w-[55%]" />
                         </div>
-                        <Volume2 className="w-3.5 h-3.5 text-slate-300" />
                       </div>
                     </div>
                   </div>
@@ -451,7 +441,6 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        soundEngine.playPop();
                         setActiveStepTab(1);
                       }}
                       className={`w-full p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex items-start gap-3 ${
@@ -486,7 +475,6 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        soundEngine.playPop();
                         setActiveStepTab(2);
                       }}
                       className={`w-full p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex items-start gap-3 ${
@@ -521,7 +509,6 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        soundEngine.playPop();
                         setActiveStepTab(3);
                       }}
                       className={`w-full p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex items-start gap-3 ${
@@ -804,16 +791,6 @@ export const ClassroomLandingPage: React.FC<Props> = ({
                       className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
                       style={{ width: `${videoPlayState.progress}%` }}
                     />
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setVideoPlayState((prev) => ({ ...prev, isMuted: !prev.isMuted }))}
-                      className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white cursor-pointer transition"
-                    >
-                      {videoPlayState.isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                    </button>
                   </div>
                 </div>
               </div>

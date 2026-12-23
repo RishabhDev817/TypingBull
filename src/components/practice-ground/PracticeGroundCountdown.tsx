@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 
 interface Props {
@@ -19,12 +18,10 @@ export const PracticeGroundCountdown: React.FC<Props> = ({
   const completedRef = React.useRef(false);
   const onCompleteRef = React.useRef(onCountdownComplete);
   onCompleteRef.current = onCountdownComplete;
-  const lastSoundRef = React.useRef<number | string | null>(null);
 
   useEffect(() => {
     let animFrame: number;
     completedRef.current = false;
-    lastSoundRef.current = null;
 
     const tick = () => {
       const now = Date.now();
@@ -32,10 +29,6 @@ export const PracticeGroundCountdown: React.FC<Props> = ({
 
       if (diffMs <= 0) {
         setDisplayNumber('GO!');
-        if (lastSoundRef.current !== 'GO!') {
-          soundEngine.playLevelUnlock();
-          lastSoundRef.current = 'GO!';
-        }
         if (diffMs <= -400 && !completedRef.current) {
           completedRef.current = true;
           if (onCompleteRef.current) {
@@ -45,11 +38,6 @@ export const PracticeGroundCountdown: React.FC<Props> = ({
       } else {
         const secondsRemaining = Math.ceil(diffMs / 1000);
         setDisplayNumber(secondsRemaining);
-
-        if (secondsRemaining !== lastSoundRef.current && secondsRemaining <= 3) {
-          soundEngine.playClick();
-          lastSoundRef.current = secondsRemaining;
-        }
       }
 
       animFrame = requestAnimationFrame(tick);

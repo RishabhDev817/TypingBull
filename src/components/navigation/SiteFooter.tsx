@@ -1,14 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, Shield, BookOpen, Gamepad2 } from 'lucide-react';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { localeHref } from '../../i18n/utils';
 
 export const SiteFooter: React.FC = () => {
   const { currentLang } = useI18n();
   const onLinkClick = () => {
-    soundEngine.playPop();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

@@ -5,7 +5,6 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { CLASSROOM_STUDENT, ERROR_CODE_KEYS } from '../i18n/classroomStudentI18n';
 import { fill } from '../i18n/classroomEntryI18n';
@@ -177,14 +176,12 @@ export function useClassroomSocket(initialRoomCode?: string) {
                   'info',
                   fill(str().toastLessonAdded, { title: latestAdded.title })
                 );
-                soundEngine.playPop();
               } else if (
                 prev.settings?.passageTitle &&
                 updatedRoom.settings?.passageTitle &&
                 prev.settings.passageTitle !== updatedRoom.settings.passageTitle
               ) {
                 addNotification('info', fill(str().toastLessonAssigned, { title: updatedRoom.settings.passageTitle }));
-                soundEngine.playPop();
               }
             }
             return updatedRoom;

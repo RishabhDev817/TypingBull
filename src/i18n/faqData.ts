@@ -179,7 +179,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "What is 'Lilypad Leap' and who is it designed for?",
       answer:
-        'Lilypad Leap is a beginner-friendly typing game designed for kids and early learners. Players type words to guide an animated frog across lilypads with realistic jump physics, peaceful ambient water audio, and progressive vocabulary.',
+        'Lilypad Leap is a beginner-friendly typing game designed for kids and early learners. Players type words to guide an animated frog across lilypads with realistic jump physics and progressive vocabulary.',
     },
     {
       id: 'faq-4',
@@ -222,13 +222,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: 'Does TypingBull support different international keyboard layouts?',
       answer:
         'Yes. In addition to standard US QWERTY, TypingBull supports regional keyboard layouts including French AZERTY, German QWERTZ, and Indian typing layouts (such as InScript and Remington) with dynamic on-screen key remapping.',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'Can I customize the game audio and background sound effects?',
-      answer:
-        'Yes. TypingBull features realistic ambient audio—including peaceful water soundscapes in nature levels and synthwave soundscapes in arcade modes—with full mute toggles in the header.',
     },
     {
       id: 'faq-11',
@@ -315,7 +308,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "¿Qué es 'Lilypad Leap' y para quién está diseñado?",
       answer:
-        'Lilypad Leap es un juego de mecanografía ideal para principiantes y niños. Los jugadores escriben palabras para guiar a una rana animada saltando nenúfares con física realista, sonidos acuáticos relajantes y vocabulario progresivo.',
+        'Lilypad Leap es un juego de mecanografía ideal para principiantes y niños. Los jugadores escriben palabras para guiar a una rana animada saltando nenúfares con física realista y vocabulario progresivo.',
     },
     {
       id: 'faq-4',
@@ -358,13 +351,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: '¿TypingBull es compatible con diferentes distribuciones de teclado internacionales?',
       answer:
         'Sí. Además de US QWERTY estándar, TypingBull admite distribuciones como AZERTY francés, QWERTZ alemán y teclados de la India (como InScript y Remington) con remapeo dinámico en pantalla.',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: '¿Puedo personalizar el audio y los efectos de sonido de los juegos?',
-      answer:
-        'Sí. TypingBull incluye paisajes sonoros realistas —desde agua relajante en niveles naturales hasta synthwave en modos arcade— con controles de silencio en la cabecera.',
     },
     {
       id: 'faq-11',
@@ -451,7 +437,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "Qu'est-ce que 'Lilypad Leap' et à qui s'adresse-t-il ?",
       answer:
-        "Lilypad Leap est un jeu de dactylographie parfait pour les débutants et les enfants. Vous tapez des mots pour faire sauter une grenouille d'un nénuphar à l'autre avec une physique réaliste, une ambiance aquatique apaisante et un vocabulaire progressif.",
+        "Lilypad Leap est un jeu de dactylographie parfait pour les débutants et les enfants. Vous tapez des mots pour faire sauter une grenouille d'un nénuphar à l'autre avec une physique réaliste et un vocabulaire progressif.",
     },
     {
       id: 'faq-4',
@@ -494,13 +480,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: 'TypingBull supporte-t-il les claviers internationaux (AZERTY, QWERTZ) ?',
       answer:
         "Oui. Outre le QWERTY américain, TypingBull prend en charge l'AZERTY français, le QWERTZ allemand ainsi que des dispositions indiennes avec réagencement visuel dynamique à l'écran.",
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'Puis-je régler le son et la musique des jeux ?',
-      answer:
-        "Absolument. TypingBull propose des ambiances sonores soignées (sons d'eau apaisants ou rythmes synthwave rétro) avec un bouton de coupure du son accessible directement dans l'en-tête.",
     },
     {
       id: 'faq-11',
@@ -587,7 +566,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "Was ist 'Lilypad Leap' und für wen ist es gedacht?",
       answer:
-        'Lilypad Leap ist ein kinderfreundliches Tippspiel für Einsteiger. Spieler tippen Wörter, um einen animierten Frosch über Seerosenblätter hüpfen zu lassen – inklusive realistischer Physik, beruhigenden Naturklängen und steigendem Wortschatz.',
+        'Lilypad Leap ist ein kinderfreundliches Tippspiel für Einsteiger. Spieler tippen Wörter, um einen animierten Frosch über Seerosenblätter hüpfen zu lassen – inklusive realistischer Physik und steigendem Wortschatz.',
     },
     {
       id: 'faq-4',
@@ -630,13 +609,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: 'Unterstützt TypingBull verschiedene internationale Tastaturlayouts?',
       answer:
         'Ja. Neben dem US-QWERTY-Layout unterstützt TypingBull deutsches QWERTZ, französisches AZERTY und indische Tastaturlayouts mit dynamischer Bildschirm-Tastenbelegung.',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'Kann ich Spiel-Audio und Soundeffekte anpassen?',
-      answer:
-        'Ja. TypingBull bietet atmosphärische Klangwelten – von entspannenden Wasserklängen bis hin zu packendem Synthwave-Sound – mit Stummschaltfunktion direkt in der Kopfzeile.',
     },
     {
       id: 'faq-11',
@@ -723,7 +695,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "O que é o 'Lilypad Leap' e para quem é indicado?",
       answer:
-        'Lilypad Leap é um jogo de digitação ideal para iniciantes e crianças. Os jogadores digitam palavras para guiar um sapinho animado saltando sobre vitórias-régias com física suave, sons relaxantes e vocabulário progressivo.',
+        'Lilypad Leap é um jogo de digitação ideal para iniciantes e crianças. Os jogadores digitam palavras para guiar um sapinho animado saltando sobre vitórias-régias com física suave e vocabulário progressivo.',
     },
     {
       id: 'faq-4',
@@ -766,13 +738,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: 'O TypingBull suporta layouts de teclado internacionais?',
       answer:
         'Sim. Além do padrão US QWERTY e ABNT, suporta AZERTY francês, QWERTZ alemão e teclados indianos com remapeamento dinâmico visual na tela.',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'Posso configurar os efeitos sonoros e músicas dos jogos?',
-      answer:
-        'Sim. O TypingBull conta com trilhas sonoras imersivas (sons relaxantes de água ou batidas synthwave arcade) com botão rápido de silenciamento no cabeçalho.',
     },
     {
       id: 'faq-11',
@@ -859,7 +824,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "Cos'è 'Lilypad Leap' e a chi è dedicato?",
       answer:
-        "Lilypad Leap è un gioco di digitazione per principianti e ragazzi. Si digitano parole per far saltare una simpatica rana sulle ninfee, con fisica realistica, suoni d'acqua rilassanti e vocabolario progressivo.",
+        "Lilypad Leap è un gioco di digitazione per principianti e ragazzi. Si digitano parole per far saltare una simpatica rana sulle ninfee, con fisica realistica e vocabolario progressivo.",
     },
     {
       id: 'faq-4',
@@ -902,13 +867,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: 'TypingBull supporta layout di tastiera internazionali?',
       answer:
         'Sì. Oltre al layout US QWERTY standard, TypingBull supporta tastiere AZERTY francesi, QWERTZ tedesche e layout indiani con rimappatura visiva automatica a schermo.',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'È possibile personalizzare audio e suoni di sottofondo?',
-      answer:
-        "Sì. TypingBull offre soundscape realistici (dall'acqua rilassante nei livelli natura fino ai ritmi synthwave arcade) con pratico pulsante di muto nell'intestazione.",
     },
     {
       id: 'faq-11',
@@ -995,7 +953,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: '「Lilypad Leap」はどのようなゲームで、誰向けですか？',
       answer:
-        'Lilypad Leapは、子どもやタイピング初心者向けの楽しいタイピングゲームです。入力した単語に応じて可愛いカエルが蓮の葉をジャンプし、心地よい水音の環境音と段階的な語彙で楽しく基礎を学べます。',
+        'Lilypad Leapは、子どもやタイピング初心者向けの楽しいタイピングゲームです。入力した単語に応じて可愛いカエルが蓮の葉をジャンプし、段階的な語彙で楽しく基礎を学べます。',
     },
     {
       id: 'faq-4',
@@ -1038,13 +996,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: '海外や各種キーボード配列に対応していますか？',
       answer:
         '標準のUS QWERTYに加え、フランスのAZERTY、ドイツのQWERTZ、インドの各言語配列（InScriptなど）に対応しており、画面上のキー配置も自動的に切り替わります。',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'ゲーム内のサウンドやBGMは調整・ミュートできますか？',
-      answer:
-        'はい。穏やかな水音からシンセウェーブのアーケードサウンドまでリアルな音響を備えており、画面上部のヘッダーからいつでもワンクリックでミュート可能です。',
     },
     {
       id: 'faq-11',
@@ -1131,7 +1082,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "'Lilypad Leap'은 어떤 게임이며 누구에게 적합한가요?",
       answer:
-        'Lilypad Leap은 타자 입문자와 어린이를 위한 타자 게임입니다. 단어를 타이핑하여 연잎 위를 뛰는 개구리를 조작하며 부드러운 수면 효과음과 단계별 어휘를 통해 재미있게 타자를 익힙니다.',
+        'Lilypad Leap은 타자 입문자와 어린이를 위한 타자 게임입니다. 단어를 타이핑하여 연잎 위를 뛰는 개구리를 조작하며 단계별 어휘를 통해 재미있게 타자를 익힙니다.',
     },
     {
       id: 'faq-4',
@@ -1174,13 +1125,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: '다양한 국제 키보드 자판 배열을 지원하나요?',
       answer:
         '표준 US QWERTY 자판 외에도 프랑스 AZERTY, 독일 QWERTZ, 인도어 자판(InScript 등)을 지원하며 화면 키보드가 선택한 배열에 맞춰 동적으로 전환됩니다.',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: '게임 효과음과 배경 음악을 조절할 수 있나요?',
-      answer:
-        '네. 평화로운 자연 물소리부터 흥겨운 신스웨이브 사운드까지 고품질 음향을 제공하며, 상단 헤더의 음소거 토글을 통해 언제든 손쉽게 켜고 끌 수 있습니다.',
     },
     {
       id: 'faq-11',
@@ -1267,7 +1211,7 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       category: 'Games',
       question: "'Lilypad Leap' क्या है और यह किसके लिए उपयोगी है?",
       answer:
-        'Lilypad Leap शुरुआती शिक्षार्थियों और बच्चों के लिए एक आकर्षक टाइपिंग गेम है। खिलाड़ी शब्द टाइप करके एक मेंढक को लिली पैड पर छलांग लगवाते हैं, जिसमें सुखद जल ध्वनि और सरल से कठिन शब्दावली शामिल है।',
+        'Lilypad Leap शुरुआती शिक्षार्थियों और बच्चों के लिए एक आकर्षक टाइपिंग गेम है। खिलाड़ी शब्द टाइप करके एक मेंढक को लिली पैड पर छलांग लगवाते हैं, जिसमें सरल से कठिन शब्दावली शामिल है।',
     },
     {
       id: 'faq-4',
@@ -1310,13 +1254,6 @@ export const FAQ_DATA_BY_LANG: Record<SupportedLocale, LocalizedFAQItem[]> = {
       question: 'क्या TypingBull विभिन्न अंतरराष्ट्रीय कीबोर्ड लेआउट का समर्थन करता है?',
       answer:
         'हाँ। मानक US QWERTY के साथ, TypingBull फ्रेंच AZERTY, जर्मन QWERTZ और भारतीय टाइपिंग लेआउट (जैसे InScript व Remington) का गतिशील ऑन-स्क्रीन कीबोर्ड के साथ समर्थन करता है।',
-    },
-    {
-      id: 'faq-10',
-      category: 'Games',
-      question: 'क्या मैं गेम ऑडियो और ध्वनि प्रभाव को म्यूट या कस्टमाइज़ कर सकता हूँ?',
-      answer:
-        'हाँ। TypingBull में शांत जल तरंगों से लेकर सिंथवेव धुन तक उच्च गुणवत्ता वाला ऑडियो है, जिसे हेडर में दिए गए म्यूट बटन से आसानी से चालू या बंद किया जा सकता है।',
     },
     {
       id: 'faq-11',

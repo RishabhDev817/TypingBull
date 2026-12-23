@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, HelpCircle, Search, Sparkles, Gamepad2, Brain, BookOpen, Keyboard, Users } from 'lucide-react';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import {
   type FAQCategoryKey,
@@ -68,7 +67,6 @@ export const TypingFAQ: React.FC<TypingFAQProps> = ({ className = '' }) => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const toggleItem = (id: string) => {
-    soundEngine.playPop();
     setOpenIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -146,7 +144,6 @@ export const TypingFAQ: React.FC<TypingFAQProps> = ({ className = '' }) => {
               <button
                 key={key}
                 onClick={() => {
-                  soundEngine.playPop();
                   setActiveCategory(key);
                 }}
                 className={`relative min-h-11 px-4 py-2 rounded-2xl text-xs sm:text-sm font-black transition-all flex items-center gap-2 cursor-pointer border ${

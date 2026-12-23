@@ -5,7 +5,7 @@
  * the TypingBull 528-lesson curriculum.
  */
 
-import type { Chapter, Section } from './lessons/types';
+import type { Chapter, Section } from './lessons/types.ts';
 
 // ─── Sections ────────────────────────────────────────────────────
 

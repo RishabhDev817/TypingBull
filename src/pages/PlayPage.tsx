@@ -46,6 +46,12 @@ export const PlayPage: React.FC = () => {
     }
   }, [isPracticeGroundRoute]);
 
+  // Neon Velocity fills the screen, so the 3D background can stop drawing behind it
+  useEffect(() => {
+    document.body.classList.toggle('scene-covered', viewMode === 'neon-velocity');
+    return () => document.body.classList.remove('scene-covered');
+  }, [viewMode]);
+
   const handleLaunchKidsGame = (level = 1) => {
     setSelectedLevel(level);
     setViewMode('lilypad-leap');

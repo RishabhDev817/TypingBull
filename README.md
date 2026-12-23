@@ -88,7 +88,7 @@
 ### Also included
 - Dashboard with streaks, history and progress backup.
 - In-app feedback form, delivered by email through Resend (`functions/api/feedback.ts`).
-- Light and dark themes, keystroke sounds, reduced-motion friendly UI.
+- Light and dark themes, reduced-motion friendly UI.
 
 ## Languages
 
@@ -106,7 +106,7 @@ The whole interface, lessons, game words and FAQ are translated into 9 languages
 | :--- | :--- |
 | App | React 19, TypeScript 6, Vite 8, React Router 7 |
 | Styling and motion | Tailwind CSS v4, Framer Motion, GSAP |
-| 3D, games, audio | Three.js, Phaser 4, Howler.js |
+| 3D and games | Three.js, Phaser 4 |
 | Real-time | Cloudflare Workers + Durable Objects, Node.js `ws` for local servers |
 | AI | Google Gemini (`@google/generative-ai`) |
 | Serverless and email | Cloudflare Pages Functions, Resend |
@@ -242,10 +242,10 @@ TypingBull/
 │   └── geminiChat.ts       # Gemini request handling and sanitizing
 ├── src/
 │   ├── components/         # UI: classroom, game, keyboard, navigation, practice-ground, social
-│   ├── context/            # i18n, theme, audio, stats
+│   ├── context/            # i18n, theme, stats
 │   ├── data/               # Lessons, practice levels, passages, game words
 │   ├── engine/             # WPM, accuracy and keystroke analysis
-│   ├── hooks/              # Sockets, SEO, audio, timers
+│   ├── hooks/              # Sockets, SEO, timers
 │   ├── i18n/               # Dictionaries for 9 languages
 │   ├── pages/              # Lazy-loaded routes
 │   └── seo/                # Route and localized SEO metadata

@@ -1,7 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Keyboard } from 'lucide-react';
-import { soundEngine } from '../utils/audio';
 import { PASTE_GUARD_PROPS, isBulkInsert } from '../utils/typingGuard';
 import { emitKeystroke } from '../utils/typingEvents';
 
@@ -85,9 +84,6 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
       }
       setTotalTypedChars((prev) => prev + value.length);
 
-      // Play spacebar clack sound
-      soundEngine.playClick(true);
-
       // Update history and shift to next word
       const newHistory = [...typedHistory, wordInput];
       setTypedHistory(newHistory);
@@ -104,20 +100,11 @@ export const TypingArena: React.FC<TypingArenaProps> = ({
 
     if (newChar === expectedChar) {
       // Correct character
-      soundEngine.playClick(false);
       emitKeystroke(true);
-      setStreak((prev) => {
-        const next = prev + 1;
-        // Every 15 streak, trigger a streak effect audio cue
-        if (next > 0 && next % 15 === 0) {
-          soundEngine.playStreak();
-        }
-        return next;
-      });
+      setStreak((prev) => prev + 1);
       setTotalCorrectChars((prev) => prev + 1);
     } else {
-      // Incorrect character -> trigger shake and error sound
-      soundEngine.playError();
+      // Incorrect character -> trigger shake
       emitKeystroke(false);
       setStreak(0); // Break the streak
       setShakeWord(true);

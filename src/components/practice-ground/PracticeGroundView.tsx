@@ -9,7 +9,6 @@ import { PracticeGroundRaceTrack } from './PracticeGroundRaceTrack';
 import { PracticeGroundTypingArea } from './PracticeGroundTypingArea';
 import { PracticeGroundResults } from './PracticeGroundResults';
 import { PracticeGroundErrorBoundary } from './PracticeGroundErrorBoundary';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { Loader2 } from 'lucide-react';
 
@@ -292,7 +291,6 @@ export const PracticeGroundView: React.FC<Props> = ({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => {
-                  soundEngine.playPop();
                   cancelQuickMatch();
                 }}
                 className="px-6 py-3 rounded-2xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-black border-2 border-rose-200 dark:border-rose-900/60 shadow-md transition-all cursor-pointer"

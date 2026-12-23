@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { LayoutDashboard, BookOpen, Gamepad2, Keyboard, Info, Sparkles, School, Timer, MoreHorizontal, MessageSquareHeart } from 'lucide-react';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { stripLocaleFromPathname, localeHref } from '../../i18n/utils';
 import { useFeedback } from '../../context/FeedbackContext';
@@ -69,7 +68,7 @@ export const BottomNav: React.FC = () => {
                 key={to}
                 to={localeHref(to, currentLang)}
                 role="menuitem"
-                onClick={() => { soundEngine.playPop(); setMoreOpen(false); }}
+                onClick={() => { setMoreOpen(false); }}
                 className="flex items-center gap-3 min-h-12 px-3 rounded-xl text-sm font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10"
               >
                 <Icon className="w-5 h-5 shrink-0" style={{ color: 'var(--color-mute)' }} aria-hidden="true" />
@@ -79,7 +78,7 @@ export const BottomNav: React.FC = () => {
             <button
               type="button"
               role="menuitem"
-              onClick={() => { soundEngine.playPop(); setMoreOpen(false); openFeedback('feature_request', 'bottom_nav'); }}
+              onClick={() => { setMoreOpen(false); openFeedback('feature_request', 'bottom_nav'); }}
               className="col-span-2 flex items-center gap-3 min-h-12 px-3 rounded-xl text-sm font-bold text-ink hover:bg-black/5 dark:hover:bg-white/10 text-left"
             >
               <MessageSquareHeart className="w-5 h-5 shrink-0 text-purple-500" aria-hidden="true" />
@@ -97,7 +96,7 @@ export const BottomNav: React.FC = () => {
           {primary.map(({ to, icon: Icon, label, color }) => {
             const active = isActive(to);
             return (
-              <NavLink key={to} to={localeHref(to, currentLang)} end={to === '/'} onClick={() => { soundEngine.playPop(); setMoreOpen(false); }} className={itemClass}>
+              <NavLink key={to} to={localeHref(to, currentLang)} end={to === '/'} onClick={() => { setMoreOpen(false); }} className={itemClass}>
                 <motion.div className="flex flex-col items-center w-full min-w-0" whileTap={{ scale: 0.85 }} tabIndex={-1}>
                   {icon(Icon, color, active)}
                   {labelEl(label, color, active)}
@@ -110,7 +109,7 @@ export const BottomNav: React.FC = () => {
             type="button"
             aria-expanded={moreOpen}
             aria-controls="bottom-nav-more"
-            onClick={() => { soundEngine.playPop(); setMoreOpen((v) => !v); }}
+            onClick={() => { setMoreOpen((v) => !v); }}
             className={itemClass}
           >
             <motion.div className="flex flex-col items-center w-full min-w-0" whileTap={{ scale: 0.85 }} tabIndex={-1}>

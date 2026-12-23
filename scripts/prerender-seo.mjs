@@ -290,8 +290,9 @@ try {
   for (const page of ['about', 'contact', 'terms']) {
     const file = resolve(dist, page, 'index.html');
     let html = readFileSync(file, 'utf8');
-    const m = html.match(/<noscript>\s*([\s\S]*?)\s*<\/noscript>/);
-    if (!m) throw new Error(`${page}/index.html: fallback <noscript> block not found`);
+    // Look inside #root only: <head> has its own <noscript> for the font stylesheet
+    const m = html.slice(html.indexOf('id="root"')).match(/<noscript>\s*([\s\S]*?)\s*<\/noscript>/);
+    if (!m || !m[1].includes('<h1')) throw new Error(`${page}/index.html: fallback <noscript> block not found`);
     const homeLink = `<nav aria-label="TypingBull"><ul><li><a href="${ORIGIN}/">TypingBull home</a></li>${navLinks('en').map(([href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul></nav>`;
     html = html.replace(m[0], `<main class="seo-shell">\n        ${m[1]}\n        ${homeLink}\n        ${shellFooter()}\n      </main>`);
     html = html.replace('</head>', `    ${SHELL_STYLE}\n  </head>`);

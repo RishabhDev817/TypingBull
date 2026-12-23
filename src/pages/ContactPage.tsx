@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, MessageSquare, Send, CheckCircle2, HelpCircle, MapPin, Clock } from 'lucide-react';
 import { SiteFooter } from '../components/navigation/SiteFooter';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { SUBPAGES_I18N } from '../i18n/subpagesI18n';
@@ -58,7 +57,6 @@ export const ContactPage: React.FC = () => {
       return;
     }
 
-    soundEngine.playPop();
     setIsSubmitting(true);
 
     try {
@@ -84,7 +82,6 @@ export const ContactPage: React.FC = () => {
       }
 
       setIsSubmitted(true);
-      soundEngine.playStarEarn();
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Unable to send message right now.';
       setErrorMessage(`${errMsg} If this persists, please email support@typingbull.com directly.`);
@@ -282,7 +279,7 @@ export const ContactPage: React.FC = () => {
                             <option value="Feedback & Suggestions">💡 Feedback & Suggestions</option>
                             <option value="Bug Report">🐛 Bug Report</option>
                             <option value="Classroom & School Integration">🏫 Classroom & School Integration</option>
-                            <option value="Audio & Theme Questions">🎵 Audio & Theme Inquiries</option>
+                            <option value="Theme Questions">🎨 Theme Questions</option>
                             <option value="General Question">💬 General Question</option>
                           </select>
                         </div>

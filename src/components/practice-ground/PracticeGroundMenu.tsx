@@ -11,7 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import { Mascot } from '../Mascot';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 
 interface Props {
@@ -64,21 +63,18 @@ export const PracticeGroundMenu: React.FC<Props> = ({
 
   const handleSaveProfile = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    soundEngine.playPop();
     const clean = nameInput.trim() || 'Typist-101';
     onSaveProfile(clean, selectedEmoji);
     setIsEditingProfile(false);
   };
 
   const handleQuickMatch = () => {
-    soundEngine.playPop();
     const clean = nameInput.trim() || 'Typist-101';
     onSaveProfile(clean, selectedEmoji);
     onQuickMatch();
   };
 
   const handleCreateRoom = () => {
-    soundEngine.playPop();
     const clean = nameInput.trim() || 'Typist-101';
     onSaveProfile(clean, selectedEmoji);
     onCreateRoom();
@@ -87,7 +83,6 @@ export const PracticeGroundMenu: React.FC<Props> = ({
   const handleJoin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!roomCodeInput.trim()) return;
-    soundEngine.playPop();
     const clean = nameInput.trim() || 'Typist-101';
     onSaveProfile(clean, selectedEmoji);
     onJoinRoom(roomCodeInput.trim().toUpperCase());
@@ -105,7 +100,6 @@ export const PracticeGroundMenu: React.FC<Props> = ({
         {/* Left: Back to Arcade Hub */}
         <button
           onClick={() => {
-            soundEngine.playPop();
             onBackToHub();
           }}
           className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 text-xs font-black text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 shadow-md backdrop-blur-md cursor-pointer transition-all hover:scale-105 active:scale-95"
@@ -121,7 +115,6 @@ export const PracticeGroundMenu: React.FC<Props> = ({
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => {
-              soundEngine.playPop();
               setIsEditingProfile(true);
             }}
             className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border-2 border-indigo-400 dark:border-indigo-500 shadow-md backdrop-blur-md text-xs font-black text-slate-800 dark:text-slate-200 cursor-pointer"

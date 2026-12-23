@@ -116,7 +116,7 @@ export const CLASSROOM_GAMES = [
     gradient: 'from-emerald-500/20 via-teal-500/10 to-transparent',
     borderColor: 'border-emerald-300 dark:border-emerald-800',
     badgeColor: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300',
-    tags: ['Levels 1–5', 'Water Lilypad Track', 'Sound Effects', 'Zero Account Needed'],
+    tags: ['Levels 1–5', 'Water Lilypad Track', 'Zero Account Needed'],
   },
   {
     id: 'game-neon-velocity',

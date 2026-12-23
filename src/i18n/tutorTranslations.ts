@@ -597,6 +597,8 @@ export interface ChatUIStrings {
   suggestions: string;
   thinking: string;
   fallbackError: string;
+  busy: string;
+  retry: string;
   openLesson: string;
 }
 
@@ -613,6 +615,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'Suggestions:',
     thinking: 'BullBot is thinking',
     fallbackError: "Oops, my circuits crossed. Let's try that again!",
+    busy: 'Too many questions at once. Give me a few minutes, then ask again.',
+    retry: 'Try again',
     openLesson: 'Open',
   },
   es: {
@@ -627,6 +631,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'Sugerencias:',
     thinking: 'BullBot está pensando',
     fallbackError: '¡Ups, se cruzaron mis cables! Intentémoslo de nuevo.',
+    busy: 'Demasiadas preguntas seguidas. Espera unos minutos y vuelve a preguntar.',
+    retry: 'Reintentar',
     openLesson: 'Abrir',
   },
   ja: {
@@ -641,6 +647,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'おすすめの質問:',
     thinking: 'BullBotが思考中',
     fallbackError: 'おっと、通信エラーが発生しました。もう一度お試しください！',
+    busy: '質問が続いています。数分待ってからもう一度聞いてください。',
+    retry: 'もう一度試す',
     openLesson: '開く',
   },
   fr: {
@@ -655,6 +663,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'Suggestions :',
     thinking: 'BullBot réfléchit',
     fallbackError: 'Oups, un petit faux contact. Réessayons !',
+    busy: 'Trop de questions d’affilée. Patientez quelques minutes, puis réessayez.',
+    retry: 'Réessayer',
     openLesson: 'Ouvrir',
   },
   de: {
@@ -669,6 +679,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'Vorschläge:',
     thinking: 'BullBot denkt nach',
     fallbackError: 'Hoppla, ein kleiner Kurzschluss. Lass es uns noch einmal versuchen!',
+    busy: 'Zu viele Fragen auf einmal. Warte ein paar Minuten und frag dann noch einmal.',
+    retry: 'Erneut versuchen',
     openLesson: 'Öffnen',
   },
   pt: {
@@ -683,6 +695,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'Sugestões:',
     thinking: 'BullBot está pensando',
     fallbackError: 'Ops, meus circuitos se cruzaram. Vamos tentar de novo!',
+    busy: 'Muitas perguntas seguidas. Espere alguns minutos e pergunte de novo.',
+    retry: 'Tentar de novo',
     openLesson: 'Abrir',
   },
   ko: {
@@ -697,6 +711,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: '추천 질문:',
     thinking: 'BullBot이 생각 중입니다',
     fallbackError: '앗, 회로에 잠시 문제가 생겼어요. 다시 시도해 주세요!',
+    busy: '질문이 너무 많아요. 몇 분 뒤에 다시 물어봐 주세요.',
+    retry: '다시 시도',
     openLesson: '열기',
   },
   it: {
@@ -711,6 +727,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'Suggerimenti:',
     thinking: 'BullBot sta pensando',
     fallbackError: 'Ops, c’è stato un intoppo nei circuiti. Riprova tra poco!',
+    busy: 'Troppe domande di fila. Aspetta qualche minuto e riprova.',
+    retry: 'Riprova',
     openLesson: 'Apri',
   },
   hi: {
@@ -725,6 +743,8 @@ export const CHAT_I18N: Record<SupportedLocale, ChatUIStrings> = {
     suggestions: 'सुझाव:',
     thinking: 'बुलबॉट सोच रहा है',
     fallbackError: 'ओह, कुछ तकनीकी समस्या आई। आइए फिर से प्रयास करें!',
+    busy: 'एक साथ बहुत सारे सवाल हो गए। कुछ मिनट बाद फिर पूछें।',
+    retry: 'फिर कोशिश करें',
     openLesson: 'खोलें',
   },
 };

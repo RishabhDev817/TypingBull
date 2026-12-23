@@ -1,61 +1,53 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Sparkles, BookOpen, Lightbulb, Bot } from 'lucide-react';
+import { Send, Lightbulb, RotateCcw } from 'lucide-react';
 import { Mascot } from './Mascot';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { CHAT_I18N } from '../i18n/tutorTranslations';
+import { parseChat } from '../utils/chatMarkup';
 import type { TutorReport } from '../engine/tutorDiagnostics';
-import type { SessionResult } from '../engine/typingEngine';
 
-export interface ChatMessage {
+interface ChatMessage {
   id: string;
   role: 'user' | 'model';
   content: string;
-  timestamp: number;
-  recommendationLink?: {
-    lessonId: number;
-    label: string;
-  };
+  /** Set on a failed reply: it is shown with a retry button and never sent back to the model. */
+  failed?: boolean;
 }
 
-/** Gemini API chat history format */
-export interface GeminiHistoryMessage {
-  role: 'user' | 'model';
-  parts: Array<{ text: string }>;
-}
+/** Give up when nothing has arrived for this long. */
+const QUIET_MS = 20_000;
 
-export interface UserStatsPayload {
-  currentWPM?: number;
-  targetWPM?: number;
-  accuracy?: number;
-  grade?: string;
-  errorMap?: Record<string, number>;
-  flaws?: Array<{
-    id: string;
-    label: string;
-    keys: string[];
-    errorRate: number;
-    severity: string;
-    recommendation: string;
-  }>;
-  stamina?: {
-    dropOffPercent: number;
-    verdict: string;
-    message: string;
-  };
-}
+const Reply: React.FC<{ text: string; onLink: (href: string) => void }> = ({ text, onLink }) => (
+  <div className="space-y-1.5">
+    {parseChat(text).map((block, i) => (
+      <p key={i} className={block.kind === 'bullet' ? "relative pl-4 before:absolute before:left-1 before:content-['•'] before:text-primary" : ''}>
+        {block.parts.map((part, k) => {
+          if (part.kind === 'bold') return <strong key={k} className="font-bold text-ink">{part.text}</strong>;
+          if (part.kind === 'key') return <kbd key={k} className="px-1.5 py-px rounded-md border border-hairline-strong bg-slate-900/5 dark:bg-white/10 font-mono text-[0.85em]">{part.text}</kbd>;
+          if (part.kind === 'link') {
+            return (
+              <button key={k} type="button" onClick={() => onLink(part.href)} className="font-semibold text-primary underline underline-offset-2 hover:text-primary-dark cursor-pointer">
+                {part.text}
+              </button>
+            );
+          }
+          return part.text;
+        })}
+      </p>
+    ))}
+  </div>
+);
 
 interface AITutorChatProps {
   report: TutorReport | null;
-  sessionResult?: SessionResult | null;
-  onNavigateToLesson?: (lessonId: number) => void;
+  /** Open a TypingBull page BullBot linked to. */
+  onNavigate: (path: string) => void;
 }
 
 export const AITutorChat: React.FC<AITutorChatProps> = ({
   report,
-  sessionResult,
-  onNavigateToLesson,
+  onNavigate,
 }) => {
   const { currentLang } = useI18n();
   const chatUi = CHAT_I18N[currentLang] || CHAT_I18N.en;
@@ -64,8 +56,7 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
     {
       id: 'welcome_msg',
       role: 'model',
-      content: (CHAT_I18N[currentLang] || CHAT_I18N.en).welcome,
-      timestamp: Date.now(),
+      content: chatUi.welcome,
     },
   ]);
   const [inputValue, setInputValue] = useState('');
@@ -84,16 +75,17 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
     });
   }, [currentLang, chatUi.welcome]);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const requestRef = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+  }, []);
 
-  // Auto-scroll to bottom of chat whenever messages or typing state updates
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+  // Follow the newest words, moving only the chat log and never the page behind it
   useEffect(() => {
-    scrollToBottom();
+    logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [messages, isTyping]);
 
   // Focus input on mount
@@ -101,138 +93,83 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
     inputRef.current?.focus();
   }, []);
 
-  /** Build live user typing statistics context payload for Gemini */
-  const buildUserStatsPayload = (): UserStatsPayload | undefined => {
-    if (!report && !sessionResult) return undefined;
-
+  /** What the learner's own sessions show; nothing at all until there is a session. */
+  const buildStats = () => {
+    if (!report?.sessions) return undefined;
     return {
-      currentWPM: report?.averageWpm ?? sessionResult?.wpm,
-      targetWPM: report?.targetWpm,
-      accuracy: sessionResult?.accuracy ?? (report ? 100 : undefined),
-      grade: report?.grade,
-      errorMap: report?.keyHeatmap ?? sessionResult?.perKeyErrors,
-      flaws: report?.flaws.map((f) => ({
-        id: f.id,
-        label: f.label,
-        keys: f.keys,
-        errorRate: f.errorRate,
-        severity: f.severity,
-        recommendation: f.recommendation,
-      })),
-      stamina: report?.stamina
-        ? {
-            dropOffPercent: report.stamina.dropOffPercent,
-            verdict: report.stamina.verdict,
-            message: report.stamina.message,
-          }
-        : undefined,
+      currentWPM: report.averageWpm,
+      targetWPM: report.targetWpm,
+      accuracy: report.accuracy,
+      sessions: report.sessions,
+      errorMap: report.keyHeatmap,
+      flaws: report.flaws.map((f) => ({ label: f.label, keys: f.keys, errorRate: f.errorRate, recommendation: f.recommendation, lessonId: f.replayLessonStart })),
+      stamina: { dropOffPercent: report.stamina.dropOffPercent, verdict: report.stamina.verdict },
     };
   };
 
-  /** Format conversation history into Gemini standard structure */
-  const formatHistoryForGemini = (
-    chatMessages: ChatMessage[]
-  ): GeminiHistoryMessage[] => {
-    const formatted = chatMessages.map((msg) => ({
-      role: (msg.role === 'user' ? 'user' : 'model') as 'user' | 'model',
-      parts: [{ text: msg.content }],
-    }));
-
-    // Gemini requires chat history to start with a user message
-    let startIdx = 0;
-    while (startIdx < formatted.length && formatted[startIdx].role !== 'user') {
-      startIdx++;
-    }
-    return formatted.slice(startIdx);
-  };
-
-  // Send message handler using real Google Gemini API
-  const handleSendMessage = async (customText?: string) => {
-    const textToSend = (customText !== undefined ? customText : inputValue).trim();
-    if (!textToSend || isTyping) return;
-
-    soundEngine.playPop();
-
-    // 1. Add user message to UI state
-    const userMsg: ChatMessage = {
-      id: `user_${Date.now()}`,
-      role: 'user',
-      content: textToSend,
-      timestamp: Date.now(),
-    };
-
-    const newHistory = [...messages, userMsg];
-    setMessages(newHistory);
-    setInputValue('');
+  /** `history` ends with the learner's message. */
+  const ask = async (history: ChatMessage[]) => {
+    const replyId = `ai_${Date.now()}`;
+    const show = (message: Omit<ChatMessage, 'id' | 'role'>) => setMessages([...history, { id: replyId, role: 'model', ...message }]);
+    setMessages(history);
     setIsTyping(true);
 
-    // 2. Prepare Gemini payload with chat history and user typing stats
-    const chatHistory = formatHistoryForGemini(newHistory);
-    const userData = buildUserStatsPayload();
-
+    const request = new AbortController();
+    requestRef.current = request;
+    let quiet = setTimeout(() => request.abort(), QUIET_MS);
+    let reply = '';
+    let status = 0;
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'text/plain' },
         body: JSON.stringify({
-          chatHistory,
-          userData,
+          chatHistory: history.filter((m) => m.id !== 'welcome_msg' && !m.failed).slice(-12).map((m) => ({ role: m.role, parts: [{ text: m.content }] })),
+          userData: buildStats(),
+          lang: currentLang,
         }),
+        signal: request.signal,
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP_${response.status}`);
-      }
-
-      const data = await response.json();
-      const replyContent = data.reply || data.text;
-
-      if (!replyContent || typeof replyContent !== 'string') {
-        throw new Error('INVALID_RESPONSE');
-      }
-
-      // Check if message recommends a specific replay lesson from flaws
-      let matchedLesson: { lessonId: number; label: string } | undefined;
-      if (report && report.flaws.length > 0) {
-        const topFlaw = report.flaws[0];
-        if (
-          topFlaw.replayLessonStart &&
-          replyContent.toLowerCase().includes(topFlaw.label.toLowerCase())
-        ) {
-          matchedLesson = {
-            lessonId: topFlaw.replayLessonStart,
-            label: `${chatUi.openLesson}: ${topFlaw.replayLabel}`,
-          };
+      status = response.status;
+      if (!response.ok || !response.body) throw new Error(`HTTP ${status}`);
+      if (response.headers.get('Content-Type')?.includes('json')) {
+        reply = (await response.json()).reply ?? '';
+      } else {
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          clearTimeout(quiet);
+          quiet = setTimeout(() => request.abort(), QUIET_MS);
+          reply += value;
+          show({ content: reply });
         }
       }
-
-      const aiMsg: ChatMessage = {
-        id: `ai_${Date.now()}`,
-        role: 'model',
-        content: replyContent,
-        timestamp: Date.now(),
-        recommendationLink: matchedLesson,
-      };
-
-      setMessages((prev) => [...prev, aiMsg]);
-      soundEngine.playStarEarn();
+      if (!reply.trim()) throw new Error('empty reply');
+      show({ content: reply });
     } catch (err) {
-      console.error('[BullBot API Connection Error]:', err);
-
-      // Fallback message strictly required by specifications
-      const errorMsg: ChatMessage = {
-        id: `ai_err_${Date.now()}`,
-        role: 'model',
-        content: chatUi.fallbackError,
-        timestamp: Date.now(),
-      };
-
-      setMessages((prev) => [...prev, errorMsg]);
+      if (requestRef.current !== request) return; // the chat was closed
+      console.warn('[BullBot]', err);
+      // Keep whatever arrived; only a reply that never started counts as failed
+      show(reply.trim() ? { content: reply } : { content: status === 429 ? chatUi.busy : chatUi.fallbackError, failed: true });
     } finally {
-      setIsTyping(false);
+      clearTimeout(quiet);
+      if (requestRef.current === request) {
+        setIsTyping(false);
+        setTimeout(() => inputRef.current?.focus(), 0);
+      }
     }
+  };
+
+  const handleSendMessage = (customText?: string) => {
+    const content = (customText ?? inputValue).trim().slice(0, 1000);
+    if (!content || isTyping) return;
+    setInputValue('');
+    void ask([...messages, { id: `user_${Date.now()}`, role: 'user', content }]);
+  };
+
+  const handleRetry = () => {
+    if (!isTyping) void ask(messages.filter((m) => !m.failed));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -242,107 +179,62 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
     }
   };
 
+  const waiting = isTyping && messages[messages.length - 1]?.role === 'user';
+
   return (
-    <div className="flex flex-col h-[460px] sm:h-[480px]">
-      {/* ─── Scrollable Message History Area ───────────────────── */}
-      <div className="flex-1 overflow-y-auto tutor-scrollbar pr-1 space-y-3.5 pb-3">
+    <div className="flex flex-col h-[min(480px,62dvh)]">
+      <div ref={logRef} role="log" aria-live="polite" aria-busy={isTyping} className="flex-1 overflow-y-auto tutor-scrollbar pr-1 space-y-3.5 pb-3">
         {messages.map((msg) => {
           const isUser = msg.role === 'user';
-
           return (
             <motion.div
               key={msg.id}
-              initial={{ opacity: 0, y: 8, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
               className={`flex items-start gap-2.5 ${isUser ? 'justify-end' : 'justify-start'}`}
             >
-              {/* AI Mascot Avatar (only on assistant messages) */}
-              {!isUser && (
-                <div className="shrink-0 mt-0.5">
-                  <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-600/50 flex items-center justify-center shadow-xs">
-                    <Mascot mood="idle" size="xs" />
-                  </div>
-                </div>
-              )}
-
-              {/* Message Bubble */}
+              {!isUser && <div className="shrink-0 mt-0.5"><Mascot mood={msg.failed ? 'sad' : 'idle'} size="xs" /></div>}
               <div
-                className={`max-w-[85%] sm:max-w-[80%] rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed shadow-xs ${
+                className={`max-w-[85%] sm:max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words ${
                   isUser
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-tr-xs'
-                    : 'bg-white/85 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/70 text-slate-800 dark:text-slate-100 rounded-tl-xs backdrop-blur-md'
+                    ? 'bg-primary text-white rounded-tr-md whitespace-pre-wrap'
+                    : 'bg-slate-100 dark:bg-slate-800 text-body rounded-tl-md'
                 }`}
               >
-                {!isUser && (
-                  <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-1">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                    <span>BullBot</span>
-                    <span className="text-[10.5px] font-bold text-slate-400 dark:text-slate-500 px-1 py-0.2 rounded bg-purple-100/60 dark:bg-purple-950/40">
-                      Gemini Flash AI
-                    </span>
-                  </div>
-                )}
-
-                <p className="font-medium whitespace-pre-wrap">{msg.content}</p>
-
-                {/* Optional Lesson Recommendation deep-link card */}
-                {msg.recommendationLink && onNavigateToLesson && (
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => onNavigateToLesson(msg.recommendationLink!.lessonId)}
-                    className="mt-2.5 w-full px-3 py-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/40 dark:border-purple-500/40 text-purple-700 dark:text-purple-300 text-xs font-black flex items-center justify-center gap-2 cursor-pointer transition-all"
+                {isUser ? msg.content : <Reply text={msg.content} onLink={(href) => { onNavigate(href); }} />}
+                {msg.failed && (
+                  <button
+                    type="button"
+                    onClick={handleRetry}
+                    className="mt-2.5 min-h-10 px-3.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                   >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>{msg.recommendationLink.label}</span>
-                  </motion.button>
+                    <RotateCcw className="w-4 h-4" strokeWidth={1.75} /> {chatUi.retry}
+                  </button>
                 )}
               </div>
             </motion.div>
           );
         })}
 
-        {/* ─── Animated Pulsing Typing Bubble Indicator ──────────────── */}
         <AnimatePresence>
-          {isTyping && (
-            <motion.div
-              initial={{ opacity: 0, y: 6, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, scale: 0.95 }}
-              className="flex items-start gap-2.5"
-            >
-              <div className="shrink-0 mt-0.5">
-                <div className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-600/50 flex items-center justify-center shadow-xs animate-pulse">
-                  <Mascot mood="thinking" size="xs" />
-                </div>
-              </div>
-              <div className="bg-white/85 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/70 p-3.5 rounded-2xl rounded-tl-xs shadow-xs flex items-center gap-2 backdrop-blur-md">
-                <Bot className="w-3.5 h-3.5 text-purple-500 animate-spin" style={{ animationDuration: '3s' }} />
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{chatUi.thinking}</span>
-                <div className="flex items-center gap-1 ml-1">
+          {waiting && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-2.5">
+              <Mascot mood="thinking" size="xs" />
+              <span className="flex items-center gap-1.5 text-sm text-mute">
+                {chatUi.thinking}
+                {[0, 1, 2].map((i) => (
                   <motion.span
-                    animate={{ y: [0, -5, 0], opacity: [0.4, 1, 0.4] }}
-                    transition={{ repeat: Infinity, duration: 0.7, delay: 0 }}
-                    className="w-1.5 h-1.5 rounded-full bg-purple-500"
+                    key={i}
+                    animate={{ opacity: [0.25, 1, 0.25] }}
+                    transition={{ repeat: Infinity, duration: 1.2, delay: i * 0.2 }}
+                    className="w-1.5 h-1.5 rounded-full bg-primary"
                   />
-                  <motion.span
-                    animate={{ y: [0, -5, 0], opacity: [0.4, 1, 0.4] }}
-                    transition={{ repeat: Infinity, duration: 0.7, delay: 0.2 }}
-                    className="w-1.5 h-1.5 rounded-full bg-indigo-500"
-                  />
-                  <motion.span
-                    animate={{ y: [0, -5, 0], opacity: [0.4, 1, 0.4] }}
-                    transition={{ repeat: Infinity, duration: 0.7, delay: 0.4 }}
-                    className="w-1.5 h-1.5 rounded-full bg-pink-500"
-                  />
-                </div>
-              </div>
+                ))}
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
-
-        <div ref={messagesEndRef} />
       </div>
 
       {/* ─── Quick Suggestion Chips ───────────────────────────── */}
@@ -356,7 +248,7 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
             key={prompt}
             onClick={() => handleSendMessage(prompt)}
             disabled={isTyping}
-            className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/70 hover:bg-purple-50 dark:bg-slate-800/70 dark:hover:bg-purple-950/40 border border-slate-200/90 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300 transition-all cursor-pointer disabled:opacity-50"
+            className="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/70 hover:bg-white dark:bg-slate-800/70 dark:hover:bg-slate-700 border border-slate-200/90 dark:border-slate-700/70 text-slate-600 dark:text-slate-300 hover:text-ink transition-colors cursor-pointer disabled:opacity-50"
           >
             {prompt}
           </button>
@@ -365,16 +257,17 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
 
       {/* ─── Input Area Docked At Bottom ─────────────────────── */}
       <div className="pt-1">
-        <div className="p-2 pl-3.5 rounded-2xl bg-white/90 dark:bg-slate-800/90 border-2 border-slate-200/90 dark:border-slate-700/80 shadow-sm flex items-center gap-2 focus-within:border-purple-500/70 transition-colors">
+        <div className="p-2 pl-3.5 rounded-2xl bg-white/90 dark:bg-slate-800/90 border-2 border-slate-200/90 dark:border-slate-700/80 shadow-sm flex items-center gap-2 focus-within:border-primary transition-colors">
           <input
             ref={inputRef}
             type="text"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            disabled={isTyping}
+            maxLength={1000}
+            aria-label={chatUi.placeholder}
             placeholder={chatUi.placeholder}
-            className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none disabled:opacity-60"
+            className="flex-1 bg-transparent text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none"
           />
 
           <motion.button
@@ -382,7 +275,7 @@ export const AITutorChat: React.FC<AITutorChatProps> = ({
             whileTap={{ scale: 0.95 }}
             onClick={() => handleSendMessage()}
             disabled={!inputValue.trim() || isTyping}
-            className="w-9 h-9 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-sm cursor-pointer transition-all shrink-0"
+            className="w-9 h-9 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shadow-sm cursor-pointer transition-all shrink-0"
             title="Send Message"
             aria-label="Send message"
           >

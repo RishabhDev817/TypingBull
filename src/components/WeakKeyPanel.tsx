@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Target, Zap, AlertTriangle } from 'lucide-react';
 import { analyzeWeakKeys, type WeakKeyRecommendation } from '../engine/weakKeyAnalyzer';
-import { soundEngine } from '../utils/audio';
 import { useI18n } from '../context/I18nContext';
 import { WEAK_KEY_UI_I18N } from '../i18n/tutorTranslations';
 
@@ -119,7 +118,6 @@ export const WeakKeyPanel: React.FC<WeakKeyPanelProps> = ({
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.96 }}
           onClick={() => {
-            soundEngine.playPop();
             const m = recommendation.mission!;
             onStartMission(m.content, m.targetKeys, recommendation.weakKeys.filter((k) => k.errorRate > 0.05).map((k) => k.key));
           }}

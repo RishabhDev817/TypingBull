@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Star, CheckCircle2, Sparkles, Send, AlertCircle } from 'lucide-react';
-import { soundEngine } from '../../utils/audio';
 import {
   type FeedbackType,
   type FeedbackPriority,
@@ -96,20 +95,17 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   };
 
   const handleTypeSelect = (type: FeedbackType) => {
-    soundEngine.playPop();
     setFeedbackType(type);
     trackAnalytics('feedback_type_selected', { feedback_type: type });
   };
 
   const toggleUseCase = (useCase: string) => {
-    soundEngine.playPop();
     setSelectedUseCases((prev) =>
       prev.includes(useCase) ? prev.filter((item) => item !== useCase) : [...prev, useCase]
     );
   };
 
   const handleRatingSelect = (stars: number) => {
-    soundEngine.playPop();
     setRating(stars);
     trackAnalytics('rating_submitted', { stars });
   };
@@ -188,13 +184,11 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       use_case_count: selectedUseCases.length,
     });
 
-    soundEngine.playStarEarn();
     setIsSubmitting(false);
     setIsSuccess(true);
   };
 
   const handleResetAndClose = () => {
-    soundEngine.playPop();
     setMessage('');
     setSelectedUseCases([]);
     setEmail('');
@@ -232,7 +226,6 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
             <div className="relative px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800/80 shrink-0 bg-gradient-to-b from-slate-50/70 to-transparent dark:from-slate-800/40">
               <button
                 onClick={() => {
-                  soundEngine.playPop();
                   onClose();
                 }}
                 disabled={isSubmitting}
@@ -389,7 +382,6 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                             key={id}
                             type="button"
                             onClick={() => {
-                              soundEngine.playPop();
                               setPriority(id);
                             }}
                             className={`flex items-center gap-2 p-2.5 rounded-2xl text-xs font-extrabold border transition-all cursor-pointer ${

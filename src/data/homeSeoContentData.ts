@@ -54,7 +54,7 @@ export const HOME_SEO_DATA: Record<SupportedLocale, HomeSEOData> = {
         badge: 'All Ages & Skill Levels',
         heading: 'Engaging Arcade Adventures & Safe Typing Practice for Kids',
         paragraphs: [
-          'TypingBull integrates two distinctive arcade game modes tailored to diverse developmental stages. Lilypad Leap serves as an accessible, visually delightful playground ideal for typing practice for kids and beginners. Players type curated, high-frequency vocabulary words to guide an animated character across serene pond environments, accompanied by authentic nature soundscapes and gentle spatial water physics.',
+          'TypingBull integrates two distinctive arcade game modes tailored to diverse developmental stages. Lilypad Leap serves as an accessible, visually delightful playground ideal for typing practice for kids and beginners. Players type curated, high-frequency vocabulary words to guide an animated character across serene pond environments, with gentle water physics.',
           'For intermediate and advanced typists seeking adrenaline-fueled workouts, Neon Velocity delivers a high-octane synthwave retro-arcade speedrun. In Neon Velocity, cyber-themed obstacles cascade down multi-lane digital highways at escalating velocities. Players must destroy descending words before shields are breached, building high-multiplier combo streaks (2x, 4x, 8x) that demand rapid peripheral vision and flawless burst cadences. Together, these complementary game modes ensure that learners of every age group find their ideal equilibrium between low-stress foundational skill acquisition and high-intensity reflex conditioning.',
         ],
       },
@@ -115,7 +115,7 @@ export const HOME_SEO_DATA: Record<SupportedLocale, HomeSEOData> = {
         badge: 'Juegos Arcade',
         heading: 'Aventuras Arcade y Práctica de Teclado Divertida para Todas las Edades',
         paragraphs: [
-          'TypingBull incorpora modos de juego diseñados para cada nivel de habilidad. Salto en el Nenúfar (Lilypad Leap) es ideal para principiantes y jóvenes aprendices, guiando una rana sobre nenúfares mediante vocabulario progresivo y agradables sonidos de agua.',
+          'TypingBull incorpora modos de juego diseñados para cada nivel de habilidad. Salto en el Nenúfar (Lilypad Leap) es ideal para principiantes y jóvenes aprendices, guiando una rana sobre nenúfares mediante vocabulario progresivo.',
           'Para quienes buscan adrenalina y velocidad extrema, Neon Velocity ofrece carreras retro synthwave donde debes destruir palabras que caen en múltiples carriles cibernéticos. Ambos modos convierten la práctica de teclado en un pasatiempo emocionante.',
         ],
       },

@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Sparkles, Gamepad2, Users, Trophy, Code2 } from 'lucide-react';
 import { useI18n } from '../context/I18nContext';
-import { soundEngine } from '../utils/audio';
 
 export interface RoadmapCardData {
   id: string;
@@ -104,9 +103,6 @@ export const ProductRoadmap: React.FC<ProductRoadmapProps> = ({ className = '' }
               key={item.id}
               whileHover={{ y: -6 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              onMouseEnter={() => {
-                soundEngine.playPop();
-              }}
               className="group relative flex flex-col justify-between p-5 sm:p-6 rounded-2xl md:rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-md border border-white/70 dark:border-white/10 shadow-lg hover:shadow-2xl hover:brightness-105 transition-all duration-300 overflow-hidden"
             >
               {/* Subtle dynamic glow ring on hover based on card category */}

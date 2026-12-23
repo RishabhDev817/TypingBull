@@ -4,8 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   RotateCcw,
-  Volume2,
-  VolumeX,
   Pause,
   Play,
   Zap,
@@ -30,12 +28,10 @@ import {
   getRandomWord,
   getMultiplier
 } from './neonData';
-import { neonAudio } from './neonAudio';
 import {
   createTrauma, addTrauma, stepTrauma, shakeOffset,
   createHitStop, triggerHitStop, hitStopScale, prefersReducedMotion, easeOutBack,
 } from '../juice';
-import { soundEngine } from '../../../utils/audio';
 import { Mascot } from '../../Mascot';
 import { AITutorReport } from '../../AITutorReport';
 import { useI18n } from '../../../context/I18nContext';
@@ -82,7 +78,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
   const [peakWpm, setPeakWpm] = useState<number>(0);
   const [accuracy, setAccuracy] = useState<number>(100);
   const [wordsDestroyed, setWordsDestroyed] = useState<number>(0);
-  const [isMuted, setIsMuted] = useState<boolean>(soundEngine.muted);
   const [isVictory, setIsVictory] = useState<boolean>(false);
   const [highScore, setHighScore] = useState<number>(() => {
     try {
@@ -127,20 +122,8 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     laserCannonToggle: false,
   });
 
-  const handleToggleMute = useCallback(() => {
-    const nextMute = !isMuted;
-    setIsMuted(nextMute);
-    soundEngine.setMute(nextMute);
-    if (nextMute) {
-      neonAudio.stopBgm();
-    } else if (gameState === 'playing') {
-      neonAudio.startBgm();
-    }
-  }, [isMuted, gameState]);
-
   // Restart / Reset Game
   const startNewGame = useCallback(() => {
-    neonAudio.stopBgm();
 
     const engine = engineRef.current;
     engine.words = [];
@@ -211,19 +194,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
 
   useEffect(() => {
     startNewGame();
-    return () => {
-      neonAudio.stopBgm();
-    };
   }, [startNewGame]);
-
-  // Handle BGM on pause / resume
-  useEffect(() => {
-    if (gameState === 'playing' && !isMuted) {
-      neonAudio.startBgm();
-    } else {
-      neonAudio.stopBgm();
-    }
-  }, [gameState, isMuted]);
 
   // Countdown timer
   useEffect(() => {
@@ -236,11 +207,8 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
       engineRef.current.gameStartTime = performance.now();
       engineRef.current.lastSpawnTime = performance.now();
       engineRef.current.lastTime = performance.now();
-      if (!isMuted) {
-        neonAudio.startBgm();
-      }
     }
-  }, [countdown, gameState, isMuted]);
+  }, [countdown, gameState]);
 
   // Game over / victory trigger
   const triggerGameOver = useCallback((forceVictory = false) => {
@@ -248,7 +216,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     if (engine.gameOverTriggered) return;
     engine.gameOverTriggered = true;
 
-    neonAudio.stopBgm();
 
     const finalScore = engine.scoreVal;
     let won = forceVictory || finalScore >= 1200;
@@ -266,11 +233,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
     }
 
     setIsVictory(won);
-    if (won) {
-      neonAudio.playVictoryCrescendo();
-    } else {
-      soundEngine.gameOver.play();
-    }
 
     setGameState('gameover');
   }, []);
@@ -323,15 +285,8 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
             if (nextMultiplier === 8) {
               engine.isTurboActive = true;
               setIsTurbo(true);
-              neonAudio.playTurboActivated();
-            } else {
-              neonAudio.playComboUp(nextMultiplier);
             }
           }
-
-          // Sci-Fi Snap Zap sound
-          const pitch = 0.95 + Math.min(0.6, activeWord.typedLength * 0.12);
-          neonAudio.playLaser(pitch);
 
           const canvas = canvasRef.current;
           if (canvas) {
@@ -386,7 +341,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
             engine.scoreVal += Math.round(wordBonus);
 
             // Digital confirm beep
-            neonAudio.playWordDestroyed(activeWord.isTurboWord);
 
             const canvas = canvasRef.current;
             if (canvas) {
@@ -437,7 +391,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
           setMultiplier(engine.multiplierVal);
           setWordsDestroyed(engine.wordsDestroyedVal);
         } else {
-          neonAudio.playTypoZap();
           engine.streakVal = 0;
           engine.multiplierVal = 1;
           engine.isTurboActive = false;
@@ -447,7 +400,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
           addTrauma(engine.trauma, 0.18);
         }
       } else {
-        neonAudio.playTypoZap();
         engine.streakVal = 0;
         engine.multiplierVal = 1;
         engine.isTurboActive = false;
@@ -551,7 +503,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
 
           if (w.progress >= 1.0) {
             // Player hit / Shield damage
-            neonAudio.playDamage();
             engine.shieldVal = Math.max(0, engine.shieldVal - 20);
             engine.streakVal = 0;
             engine.multiplierVal = 1;
@@ -1142,7 +1093,7 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
 
       {/* ─── TOP SYNTHWAVE HUD BAR ─── */}
       <div className="relative z-10 w-full px-6 py-4 flex items-center justify-between pointer-events-auto bg-gradient-to-b from-[#03020c]/95 via-[#03020c]/50 to-transparent backdrop-blur-[2px]">
-        {/* Left: Navigation & Audio Controls */}
+        {/* Left: Navigation Controls */}
         <div className="flex items-center gap-2.5">
           {onBackToHub && (
             <button
@@ -1164,14 +1115,6 @@ export const NeonVelocityGame: React.FC<NeonVelocityGameProps> = ({ onBackToHub 
               <Pause className="w-4 h-4" />
             </button>
           )}
-
-          <button
-            onClick={handleToggleMute}
-            className="p-2.5 rounded-xl bg-slate-900/85 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-950 hover:text-white transition-all shadow-[0_0_15px_rgba(0,240,255,0.15)] text-xs font-black cursor-pointer active:scale-95"
-            title={isMuted ? 'Unmute Sound' : 'Mute Sound'}
-          >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
         </div>
 
         {/* Center: Enhanced Shield Progress Bar & Multiplier */}

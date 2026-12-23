@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Clock, Zap, Target, CheckCircle2 } from 'lucide-react';
-import { soundEngine } from '../../utils/audio';
 import { KeyboardDiagram } from '../keyboard/KeyboardDiagram';
 import { getLessonById } from '../../data/lessonData';
 import type { StudentProgressUpdate, StudentFinishPayload, ClassroomSessionType } from '../../types/classroom';
@@ -130,10 +129,6 @@ export const ClassroomTypingArea: React.FC<Props> = ({
     const timeSpentSec = Math.max(1, Math.round((now - effectiveStart) / 1000));
     const isCompleted = !isTimeout && typedLen >= totalChars;
 
-    if (isCompleted) {
-      soundEngine.playVictory();
-    }
-
     onFinish({
       wpm: finalWpm,
       accuracy: finalAccuracy,
@@ -165,12 +160,10 @@ export const ClassroomTypingArea: React.FC<Props> = ({
       const expectedChar = safeTargetText[charIndex];
 
       if (typedChar === expectedChar) {
-        soundEngine.playClick(typedChar === ' ');
         emitKeystroke(true);
       } else {
         newMistakesCount += 1;
         setMistakesCount(newMistakesCount);
-        soundEngine.playError();
         emitKeystroke(false);
       }
     }

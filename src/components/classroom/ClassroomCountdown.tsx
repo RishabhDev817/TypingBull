@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { soundEngine } from '../../utils/audio';
 import { useI18n } from '../../context/I18nContext';
 import { CLASSROOM_STUDENT } from '../../i18n/classroomStudentI18n';
 
@@ -27,14 +26,6 @@ export const ClassroomCountdown: React.FC<Props> = ({ sessionStartAt }) => {
     const interval = setInterval(checkTimer, 100);
     return () => clearInterval(interval);
   }, [sessionStartAt]);
-
-  useEffect(() => {
-    if (secondsRemaining > 0) {
-      soundEngine.playPop();
-    } else {
-      soundEngine.playVictory();
-    }
-  }, [secondsRemaining]);
 
   const displayLabel = secondsRemaining > 0 ? String(secondsRemaining) : s.go;
 
