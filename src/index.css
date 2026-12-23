@@ -14,7 +14,9 @@
   --color-canvas-soft: #E8F4FD;      /* Sky blue page bg */
   --color-canvas-soft-2: #F0F7FF;    /* Lighter blue accents */
 
-  --color-card-bg: rgba(255, 255, 255, 0.8);
+  /* Near-solid: the 3D scene must not show through words. No blur either, which would be
+     recomputed on every background frame. */
+  --color-card-bg: rgba(255, 255, 255, 0.95);
   --color-card-border: rgba(255, 255, 255, 0.6);
   --color-direct-text: #1E293B;      /* Text sitting directly on page background */
   --color-direct-subtext: #475569;
@@ -55,7 +57,7 @@
   --color-canvas-soft: #0F172A;
   --color-canvas-soft-2: #1E293B;
 
-  --color-card-bg: rgba(15, 23, 42, 0.75);
+  --color-card-bg: rgba(17, 25, 46, 0.94);
   --color-card-border: rgba(255, 255, 255, 0.1);
   --color-direct-text: #F8FAFC;
   --color-direct-subtext: #CBD5E1;
@@ -526,15 +528,11 @@ canvas, .cloud, .confetti-piece {
   border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: var(--radius-xl);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background-color 0.35s ease, border-color 0.35s ease;
 }
 
 [data-theme="dark"] .card-game {
   border-color: rgba(248, 250, 252, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -550,18 +548,6 @@ canvas, .cloud, .confetti-piece {
 .card-game:active {
   transform: translateY(1px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-/* Reading and typing surfaces are near-solid: the 3D scene must not show through the words.
-   Solid also means no backdrop blur to recompute on every background frame. */
-.card-game.card-static {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-[data-theme="dark"] .card-game.card-static {
-  background: rgba(17, 25, 46, 0.94);
 }
 
 /* Content containers (text, tables, the typing box) should not lift or press like buttons. */

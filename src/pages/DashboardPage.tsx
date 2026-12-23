@@ -109,8 +109,7 @@ export const DashboardPage: React.FC = () => {
       className="w-full flex-1 flex flex-col px-4 sm:px-6 lg:px-8 py-4 sm:py-6"
     >
 
-      {/* Glassmorphism wrapper for dashboard content */}
-      <div className="glass-panel rounded-2xl md:rounded-3xl p-5 sm:p-6 lg:p-8 flex-1 flex flex-col min-h-[calc(100vh-8rem)] min-h-[calc(100dvh-8rem)]">
+      <div className="flex-1 flex flex-col min-h-[calc(100vh-8rem)] min-h-[calc(100dvh-8rem)]">
         {/* Dashboard Main 2-Column Layout */}
         <div className="flex flex-col xl:flex-row gap-6 xl:gap-8 items-stretch flex-1">
           {/* Left Primary Content Area (Hero + Quick Actions + Analytics Row) */}
