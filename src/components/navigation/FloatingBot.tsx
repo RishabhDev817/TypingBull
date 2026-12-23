@@ -79,9 +79,9 @@ export const FloatingBot: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 6, scale: 0.9 }}
               transition={{ duration: 0.25 }}
-              className="pointer-events-auto hidden sm:block mb-2.5 max-w-[220px] p-3 rounded-2xl shadow-xl border text-xs font-bold leading-snug relative bg-white/90 dark:bg-slate-900/90 border-slate-200/90 dark:border-purple-500/30 text-slate-800 dark:text-slate-100 backdrop-blur-md"
+              className="pointer-events-auto hidden sm:block mb-2.5 max-w-[220px] p-3 rounded-2xl shadow-xl border text-xs font-bold leading-snug relative bg-white/90 dark:bg-slate-900/90 border-slate-200/90 dark:border-white/10 text-slate-800 dark:text-slate-100 backdrop-blur-md"
               style={{
-                boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.12), 0 0 16px rgba(168, 85, 247, 0.12)',
+                boxShadow: '0 12px 30px -4px rgba(0, 0, 0, 0.12)',
               }}
             >
               <button
@@ -96,7 +96,7 @@ export const FloatingBot: React.FC = () => {
                 <X className="w-3 h-3" />
               </button>
 
-              <div className="flex items-center gap-1.5 text-purple-600 dark:text-purple-300 text-[11px] font-black uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-1.5 text-primary text-[11px] font-black uppercase tracking-wider mb-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 <span>{botUi.tipTitle}</span>
               </div>
@@ -106,7 +106,7 @@ export const FloatingBot: React.FC = () => {
 
               {/* Speech triangle pointing down to bot */}
               <div
-                className="absolute -bottom-1.5 right-6 w-3 h-3 rotate-45 bg-white/90 dark:bg-slate-900/90 border-r border-b border-slate-200/90 dark:border-purple-500/30"
+                className="absolute -bottom-1.5 right-6 w-3 h-3 rotate-45 bg-white/90 dark:bg-slate-900/90 border-r border-b border-slate-200/90 dark:border-white/10"
               />
             </motion.div>
           )}
@@ -117,33 +117,29 @@ export const FloatingBot: React.FC = () => {
           whileHover={{ scale: 1.05, y: -2 }}
           whileTap={{ scale: 0.94 }}
           onClick={handleOpen}
-          className={`pointer-events-auto group relative flex items-center gap-2.5 pl-2 ${isFocusRoute ? 'pr-2 opacity-60 sm:opacity-70 hover:opacity-100 focus-visible:opacity-100' : 'pr-2 sm:pr-3.5'} py-1.5 rounded-full shadow-xl transition-all cursor-pointer select-none bg-white/85 dark:bg-slate-900/85 border-2 border-white dark:border-slate-700/80 backdrop-blur-xl hover:border-purple-400 dark:hover:border-purple-500/60`}
+          className={`pointer-events-auto group relative flex items-center gap-2.5 pl-2 ${isFocusRoute ? 'pr-2 opacity-60 sm:opacity-70 hover:opacity-100 focus-visible:opacity-100' : 'pr-2 sm:pr-3.5'} py-1.5 rounded-full shadow-xl transition-all cursor-pointer select-none bg-white/85 dark:bg-slate-900/85 border-2 border-white dark:border-slate-700/80 backdrop-blur-xl hover:border-primary dark:hover:border-primary`}
           style={{
-            boxShadow: '0 10px 28px -4px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04), 0 0 16px rgba(168, 85, 247, 0.15)',
+            boxShadow: '0 10px 28px -4px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.04)',
           }}
           title="Open BullBot — AI Typing Tutor & Analytics"
           aria-label="Open BullBot AI Tutor"
         >
-          {/* Subtle Hover Aura Glow */}
-          <div className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-400/15 via-pink-400/15 to-amber-400/15 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-
           {/* Bot Avatar */}
           <div className="relative shrink-0">
             <Mascot mood="idle" size="xs" />
 
             {/* Online Status Dot */}
             <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900 ring-1 ring-emerald-500/50 shadow-xs">
-              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-60" />
             </span>
           </div>
 
           {/* Bot Name & Subtitle */}
           <div className={`flex-col items-start pr-0.5 ${isFocusRoute ? 'hidden' : 'hidden sm:flex'}`}>
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="text-xs font-black tracking-tight text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">
+              <span className="text-xs font-black tracking-tight text-slate-900 dark:text-white group-hover:text-primary transition-colors">
                 BullBot
               </span>
-              <span className="px-1.5 py-0.2 rounded-full text-[10.5px] font-black uppercase tracking-wider bg-gradient-to-r from-purple-500 to-indigo-500 text-white shadow-xs">
+              <span className="px-1.5 py-0.2 rounded-full text-[10.5px] font-black uppercase tracking-wider bg-primary text-white">
                 AI
               </span>
             </div>

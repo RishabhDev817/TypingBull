@@ -1,4 +1,4 @@
-import { handleGeminiChat, type ChatRequestBody } from '../../server/geminiChat';
+import { handleGeminiChat, streamChat, type ChatRequestBody } from '../../server/geminiChat';
 import {
   clientIp,
   corsHeaders,
@@ -35,7 +35,11 @@ function sanitizeBody(body: ChatRequestBody | null): ChatRequestBody | null {
       parts: [{ text: m.parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('\n').slice(0, MAX_MESSAGE_CHARS) }],
     }));
   if (chatHistory.length === 0) return null;
-  return { chatHistory, userData: typeof body.userData === 'object' ? body.userData : undefined };
+  return {
+    chatHistory,
+    userData: body.userData && typeof body.userData === 'object' ? body.userData : undefined,
+    lang: typeof body.lang === 'string' ? body.lang : undefined,
+  };
 }
 
 export async function onRequestPost(context: { request: Request; env: Env }) {
@@ -68,8 +72,23 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
   }
 
   try {
-    const result = await handleGeminiChat(body, apiKey);
-    return jsonResponse({ reply: result.text }, 200, headers);
+    // Pages opened before this version still expect one JSON reply
+    if (!request.headers.get('Accept')?.includes('text/plain')) {
+      return jsonResponse({ reply: (await handleGeminiChat(body, apiKey)).text }, 200, headers);
+    }
+    const pieces = await streamChat(body, apiKey);
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async pull(controller) {
+        const { value, done } = await pieces.next();
+        if (done) controller.close();
+        else controller.enqueue(encoder.encode(value));
+      },
+      cancel() {
+        pieces.return(undefined).catch(() => {});
+      },
+    });
+    return new Response(stream, { headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
   } catch (err: unknown) {
     // Log the details for us; never send internal error text to the browser.
     console.error('[Cloudflare Pages BullBot Error]:', err instanceof Error ? err.message : String(err));

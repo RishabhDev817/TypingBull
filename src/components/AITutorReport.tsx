@@ -23,6 +23,7 @@ import { ShareScoreModal } from './social/ShareScoreModal';
 import { soundEngine } from '../utils/audio';
 import type { SessionResult } from '../engine/typingEngine';
 import { useI18n } from '../context/I18nContext';
+import { localeHref } from '../i18n/utils';
 import { TUTOR_UI_STRINGS } from '../i18n/tutorTranslations';
 import {
   generateSessionReport,
@@ -182,7 +183,8 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
       : generateLifetimeReport(targetWpm, currentLang);
     setReport(r);
     setTypewriterText('');
-    setActiveTab('analytics');
+    // With no sessions there is nothing to analyse, so open on the chat
+    setActiveTab(r.sessions ? 'analytics' : 'chat');
   }, [isOpen, sessionResult, targetWpm, currentLang]);
 
   // Typewriter effect for mascot message
@@ -501,7 +503,7 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
             transition={{ type: 'spring', stiffness: 160, damping: 18 }}
             className="relative w-full max-w-2xl max-h-[90vh] rounded-3xl overflow-hidden bg-white/95 dark:bg-slate-900/95 border-2 border-white/90 dark:border-slate-700/80 backdrop-blur-2xl"
             style={{
-              boxShadow: '0 25px 60px -10px rgba(0, 0, 0, 0.18), 0 0 35px rgba(168, 85, 247, 0.12)',
+              boxShadow: '0 25px 60px -10px rgba(0, 0, 0, 0.18)',
             }}
           >
             {/* Scrollable content with subtle gray scrollbar and generous bottom padding */}
@@ -521,7 +523,7 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                 <Mascot mood="thinking" size="md" />
                 <div>
                   <h2 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    <Brain className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                    <Brain className="w-5 h-5 text-primary" />
                     {ui.title}
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-0.5">
@@ -529,8 +531,8 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                   </p>
                 </div>
 
-                {/* Grade badge */}
-                <div className="ml-auto">
+                {/* Grade badge, once there is something to grade */}
+                <div className={`ml-auto ${report.sessions ? '' : 'hidden'}`}>
                   <span
                     className="px-3 py-1.5 rounded-full text-xs font-black inline-flex items-center gap-1.5 shadow-xs"
                     style={{
@@ -600,18 +602,18 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                 >
                   {/* ─── Mascot Chat Bubble ─────────────────────── */}
                   <div
-                    className="relative p-4 rounded-2xl mb-6 bg-gradient-to-r from-purple-500/10 via-indigo-500/5 to-purple-500/10 border border-purple-400/30 dark:border-purple-500/30"
+                    className="relative p-4 rounded-2xl mb-6 bg-amber-500/10 border border-amber-500/25"
                   >
                     {/* Speech triangle */}
                     <div
-                      className="absolute -top-2 left-16 w-4 h-4 rotate-45 bg-white dark:bg-slate-900 border-l border-t border-purple-400/30 dark:border-purple-500/30"
+                      className="absolute -top-2 left-16 w-4 h-4 rotate-45 bg-white dark:bg-slate-900 border-l border-t border-amber-500/25"
                     />
                     <p className="text-sm text-slate-800 dark:text-slate-200 font-semibold leading-relaxed min-h-[40px]">
                   {typewriterText}
                   <motion.span
                     animate={{ opacity: [1, 0] }}
                     transition={{ repeat: Infinity, duration: 0.7 }}
-                    className="inline-block w-[2px] h-[14px] bg-purple-500 ml-0.5 align-middle"
+                    className="inline-block w-[2px] h-[14px] bg-primary ml-0.5 align-middle"
                   />
                 </p>
               </div>
@@ -753,7 +755,7 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
                     soundEngine.playPop();
                     onClose();
                   }}
-                  className="px-9 py-3 rounded-2xl text-sm font-black text-white cursor-pointer bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-600 hover:from-purple-500 hover:to-indigo-500 shadow-lg shadow-purple-500/25 transition-all"
+                  className="px-9 py-3 rounded-2xl text-sm font-black text-white cursor-pointer bg-primary hover:bg-primary-dark shadow-sm transition-colors"
                 >
                   {ui.gotIt}
                 </motion.button>
@@ -772,10 +774,9 @@ export const AITutorReport: React.FC<AITutorReportProps> = ({
             >
               <AITutorChat
                 report={report}
-                sessionResult={sessionResult}
-                onNavigateToLesson={(lessonId) => {
+                onNavigate={(path) => {
                   onClose();
-                  navigate(`/learn/${lessonId}`);
+                  navigate(path.startsWith('/learn/') ? path : localeHref(path, currentLang));
                 }}
               />
             </motion.div>

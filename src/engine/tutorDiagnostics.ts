@@ -43,6 +43,9 @@ export interface TutorReport {
   stamina: StaminaAnalysis;
   keyHeatmap: Record<string, number>;
   averageWpm: number;
+  accuracy: number;
+  /** Sessions behind this report; 0 means there is nothing to analyse yet. */
+  sessions: number;
   targetWpm: number;
   mascotMessage: string;
   grade: 'excellent' | 'good' | 'needs-work' | 'struggling';
@@ -292,6 +295,8 @@ export function generateSessionReport(
     stamina,
     keyHeatmap,
     averageWpm: session.wpm,
+    accuracy: session.accuracy,
+    sessions: 1,
     targetWpm,
     mascotMessage,
     grade,
@@ -367,6 +372,8 @@ export function generateLifetimeReport(
     stamina,
     keyHeatmap,
     averageWpm,
+    accuracy: avgAccuracy,
+    sessions: sessions.length,
     targetWpm,
     mascotMessage,
     grade,
