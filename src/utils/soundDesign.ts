@@ -34,7 +34,7 @@ const glide = (from: number, to: number, seconds: number, amp: number, decay: nu
   };
 };
 
-/** Soft noise, like felt or wind: white noise through two gentle low-pass stages. */
+/** Soft noise, like felt: white noise through two gentle low-pass stages. */
 const hush = (cutoff: number, rate: number, seed = 1) => {
   const k = 1 - Math.exp((-TAU * cutoff) / rate);
   let s = seed;
@@ -68,7 +68,7 @@ const key = (from: number, to: number, decay: number, seconds: number, volume: n
 });
 
 // Notes from one key (C major pentatonic), so sounds that overlap still agree
-const [C3, G3, A3, C4, D4, E4, G4, A4, C5] = [130.81, 196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25];
+const [C3, G3, C4, D4, E4, G4, A4, C5] = [130.81, 196, 261.63, 293.66, 329.63, 392, 440, 523.25];
 
 export const EFFECTS = {
   click: key(330, 230, 70, 0.08, 0.4),
@@ -85,48 +85,10 @@ export const EFFECTS = {
   gameOver: chime(1.8, 0.4, [[C3, 0, 0.3], [155.56, 0.05, 0.25], [G3, 0.1, 0.22]], 2.4, 0.05),
 } satisfies Record<string, SoundDef>;
 
-/**
- * A slow breath of wind under a quiet pad. Pad notes and swells all fit the loop a whole number
- * of times and the wind is cross-faded into its own start, so there is no seam to hear.
- */
-const ambience = (chord: number[], windCutoff: number, wind: number, pad: number): SoundDef => {
-  const seconds = 20;
-  const rate = 8000;
-  const fit = (f: number) => Math.round(f * seconds) / seconds;
-  return {
-    seconds, rate, volume: 0.11,
-    make: () => {
-      const breeze = hush(windCutoff, rate, 7);
-      const count = seconds * rate;
-      const blend = rate * 4;
-      const raw = Float32Array.from({ length: count + blend }, breeze);
-      let i = 0;
-      return (t) => {
-        const x = Math.min(1, i / blend);
-        // Equal-power cross-fade: the tail that ran past the end melts into the beginning
-        const air = raw[i] * Math.sin((x * Math.PI) / 2) + (i < blend ? raw[count + i] * Math.cos((x * Math.PI) / 2) : 0);
-        i++;
-        const gust = 0.62 + 0.25 * Math.sin((TAU * t) / 10) + 0.13 * Math.sin((TAU * 3 * t) / 20 + 1.3);
-        let tone = 0;
-        chord.forEach((f, n) => {
-          const swell = 0.5 + 0.5 * Math.sin((TAU * (1 + (n % 2)) * t) / 20 + n * 1.9);
-          tone += (Math.sin(TAU * fit(f) * t) * swell * swell) / (1 + n * 0.35);
-        });
-        return air * gust * wind + tone * pad;
-      };
-    },
-  };
-};
-
-export const AMBIENCE = {
-  day: ambience([A3 / 2, G3, C4, E4, G4], 280, 0.9, 0.05),
-  night: ambience([87.31, C3, 174.61, A3, C4], 240, 1, 0.05),
-} satisfies Record<string, SoundDef>;
-
-/** Samples for one sound, with the last few milliseconds eased to zero unless it loops. */
-export function render(def: SoundDef, loop = false): Float32Array {
+/** Samples for one sound, with the last few milliseconds eased to zero. */
+export function render(def: SoundDef): Float32Array {
   const next = def.make();
   const count = Math.floor(def.seconds * def.rate);
   const tail = Math.floor(def.rate * 0.012);
-  return Float32Array.from({ length: count }, (_, i) => next(i / def.rate) * (loop ? 1 : Math.min(1, (count - 1 - i) / tail)));
+  return Float32Array.from({ length: count }, (_, i) => next(i / def.rate) * Math.min(1, (count - 1 - i) / tail));
 }

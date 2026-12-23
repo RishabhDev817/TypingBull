@@ -1,5 +1,5 @@
 import { Howl, Howler } from 'howler';
-import { AMBIENCE, EFFECTS, render, type SoundDef } from './soundDesign';
+import { EFFECTS, render, type SoundDef } from './soundDesign';
 
 /** A 16-bit mono WAV as a data URI: works offline and has nothing to download. */
 function toWav(samples: Float32Array, rate: number): string {
@@ -24,38 +24,14 @@ function toWav(samples: Float32Array, rate: number): string {
   return `data:audio/wav;base64,${btoa(binary)}`;
 }
 
-const load = (def: SoundDef, loop = false) =>
-  new Howl({ src: [toWav(render(def, loop), def.rate)], format: ['wav'], volume: loop ? 0 : def.volume, loop });
+const load = (def: SoundDef) => new Howl({ src: [toWav(render(def), def.rate)], format: ['wav'], volume: def.volume });
 
 const MUTE_KEY = 'tb_muted';
-const FADE_MS = 3500;
 
 type Effect = keyof typeof EFFECTS;
-type Ambience = keyof typeof AMBIENCE;
 
 // Sounds are made the first time they are needed, not while the page is loading
 const effects: Partial<Record<Effect, Howl>> = {};
-const beds: Partial<Record<Ambience, Howl>> = {};
-let bed: Ambience | null = null;
-let wanted: Ambience | null = null;
-const holds = new Set<string>();
-
-/** Bring the background sound in line with what is wanted, always by fading. */
-function settleAmbience() {
-  const next = holds.size || soundEngine.muted ? null : wanted;
-  if (next === bed) return;
-  const old = bed && beds[bed];
-  bed = next;
-  if (old) {
-    old.fade(old.volume(), 0, FADE_MS / 2);
-    old.once('fade', () => { if (old.volume() === 0) old.pause(); });
-  }
-  if (next) {
-    const howl = (beds[next] ??= load(AMBIENCE[next], true));
-    if (!howl.playing()) howl.play();
-    howl.fade(howl.volume(), AMBIENCE[next].volume, FADE_MS);
-  }
-}
 
 const readMuted = () => {
   try {
@@ -77,7 +53,6 @@ export const soundEngine = {
     } catch {
       /* storage unavailable: the choice lasts for this visit */
     }
-    settleAmbience();
   },
 
   play(effect: Effect) {
@@ -95,19 +70,6 @@ export const soundEngine = {
   playGameFall() { this.play('gameFall'); },
   playGameOver() { this.play('gameOver'); },
   playPop() { this.play('hoverPop'); },
-
-  /** Calm background for the time of day; null fades it out. Asking for the same one again changes nothing. */
-  setAmbience(kind: Ambience | null) {
-    wanted = kind;
-    settleAmbience();
-  },
-
-  /** Silence the background while something else needs quiet (a hidden tab, a game with its own music). */
-  holdAmbience(reason: string, on: boolean) {
-    if (on) holds.add(reason);
-    else holds.delete(reason);
-    settleAmbience();
-  },
 };
 
 Howler.mute(soundEngine.muted);

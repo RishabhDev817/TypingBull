@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { soundEngine } from '../utils/audio';
 import { useTheme } from '../context/ThemeContext';
 import { stripLocaleFromPathname } from '../i18n/utils';
 import { KEYSTROKE_EVENT, type KeystrokeDetail } from '../utils/typingEvents';
@@ -14,7 +13,7 @@ const clockHour = () => {
 
 /** The 3D valley behind the page. Follows the theme's time of day, the route, the pointer and typing. */
 export const LivingBackground: React.FC = () => {
-  const { mode, phase } = useTheme();
+  const { mode } = useTheme();
   const path = stripLocaleFromPathname(useLocation().pathname);
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<BackgroundScene | null>(null);
@@ -75,19 +74,6 @@ export const LivingBackground: React.FC = () => {
   }, [mode]);
 
   useEffect(() => { sceneRef.current?.setPath(path); }, [path]);
-
-  // Night has its own sound; the rest of the day shares one
-  useEffect(() => {
-    soundEngine.setAmbience(phase === 'night' ? 'night' : 'day');
-    return () => soundEngine.setAmbience(null);
-  }, [phase]);
-
-  useEffect(() => {
-    const onVisibility = () => soundEngine.holdAmbience('hidden', document.hidden);
-    onVisibility();
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, []);
 
   return <div ref={containerRef} id="3d-background-container" aria-hidden="true" className="fixed inset-0 -z-10 overflow-hidden pointer-events-none" />;
 };
